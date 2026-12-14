@@ -58,6 +58,7 @@ class GeoAtlasHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
 def run_server(port=PORT):
     handler = GeoAtlasHTTPRequestHandler
     http.server.ThreadingHTTPServer.allow_reuse_address = True
+    http.server.ThreadingHTTPServer.request_queue_size = 64  # nhiều máy mở cùng lúc không bị từ chối kết nối
     
     server_port = port
     while server_port < port + 10:

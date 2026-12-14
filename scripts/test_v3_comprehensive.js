@@ -68,7 +68,7 @@ check("BUG-26/27", "Thang màu Choropleth: Dân số 5 cấp (GD tr.17) & GRDP b
   const code = fs.readFileSync("js/atlas-engine.js", "utf-8");
   assert(code.includes("GRDP_PER_CAPITA_TIERS"), "GRDP_PER_CAPITA_TIERS lookup table defined");
   assert(code.includes("Atlat GD, tr.17 (Dân số và Mật độ dân số)"), "Density source citations correct");
-  assert(code.includes("Atlat GD, tr.18 (Kinh tế chung)"), "GRDP source citations correct");
+  assert(code.includes("Atlat GD, tr.18 (Kinh tế chung, năm 2024)"), "GRDP source citations correct");
   assert(code.includes("Dưới 100 ng/km²"), "Density tier 1 correct");
   assert(code.includes("Từ 1.000 ng/km² trở lên"), "Density tier 5 correct");
 });
@@ -335,7 +335,7 @@ check("BUG-46", "Nhận dạng biểu đồ: Tải ảnh bảng biểu đề bà
 
   // Check UI elements in HTML
   assert(indexHtml.includes('id="btn-upload-table-image"'), "btn-upload-table-image exists in toolbar");
-  assert(indexHtml.includes('tesseract.min.js'), "tesseract.min.js CDN included in head");
+  assert(!indexHtml.includes('tesseract'), "Bộ đọc ảnh chỉ tải khi người dùng quét ảnh, không tải sẵn trong index.html");
 
   // Check CSS styles
   const css = fs.readFileSync("css/styles.css", "utf-8");
@@ -352,7 +352,7 @@ check("BUG-46", "Nhận dạng biểu đồ: Tải ảnh bảng biểu đề bà
     "clearUploadedImage",
     "generateExamTableCanvasImage",
     "processTableImage",
-    "parseAndApplyOcrText",
+    "splitOcrText",
     "attachClipboardPaste"
   ];
   requiredFuncs.forEach(fn => {

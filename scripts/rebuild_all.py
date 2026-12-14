@@ -162,7 +162,6 @@ def build_outputs(dataset):
     fb = {
         "provinces34": round_coords(dataset["geo_provinces_34"]),
         "provinces63": round_coords(dataset["geo_provinces_63"]),
-        "provinces": round_coords(dataset["geo_provinces_63"]),
         "topography": dataset["geo_topography"],
         "climate": dataset["geo_climate"],
         "agriculture": dataset["geo_agriculture"],
@@ -177,7 +176,6 @@ def build_outputs(dataset):
             "questions": dataset["chart_exercises"],
             "keyword_guide": dataset["keyword_guide"],
         },
-        "keyword_guide": dataset["keyword_guide"],
     }
     fallback_js = render_js("GEO_ATLAS_FALLBACK_DATA", fb)
 

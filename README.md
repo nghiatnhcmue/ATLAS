@@ -26,9 +26,22 @@ Hệ thống số hóa Địa lý học tập và ôn luyện thi tốt nghiệp
 
 ## 🚀 Triển Khai Nhanh
 
-Dự án là Single Page Application (SPA) thuần túy (HTML5, Vanilla JavaScript, CSS3), không cần build step phức tạp:
-- Có thể chạy trực tiếp bằng Live Server hoặc bất kỳ static web server nào.
-- Hỗ trợ triển khai 1 click trên **GitHub Pages**, **Cloudflare Pages**, hoặc **Vercel**.
+Trang web tĩnh (HTML, JavaScript thuần, CSS), không cần máy chủ riêng.
+
+- **Chạy trên máy:** `python server.py` rồi mở địa chỉ hiện ra.
+- **Thư viện:** Leaflet, ECharts, KaTeX nằm sẵn trong `vendor/`, không tải từ CDN. Còn cần mạng cho phông chữ Google Fonts, quét ảnh (Tesseract) và trợ lí Gemini.
+- **Triển khai:** Cloudflare Workers đọc `wrangler.jsonc`. File không đưa lên web khai báo trong `.assetsignore`.
+
+### Khi sửa mã nguồn
+
+| Đã sửa | Việc cần làm |
+|:--|:--|
+| Class Tailwind trong `index.html` hoặc `js/` | `npm run build:css` để sinh lại `css/tailwind.css` |
+| `index.html` | `cp index.html 200.html` |
+| File JS hoặc CSS | Tăng số `?v=` trong `index.html` và số phiên bản trong hộp Điểm danh |
+| Dữ liệu gốc | `npm run build:data`, không sửa tay file được sinh ra |
+
+Chạy `npm ci` một lần, sau đó `npm test` trước khi đẩy mã.
 
 ---
 
@@ -36,4 +49,4 @@ Dự án là Single Page Application (SPA) thuần túy (HTML5, Vanilla JavaScri
 - Dữ liệu địa giới và thống kê: Đối chiếu chính xác theo Atlat Địa lý Việt Nam (Lê Huỳnh - Đặng Vũ Khắc, NXB Giáo Dục) và Atlat NXB ĐHQG Hà Nội.
 - Rà soát và sửa lỗi liên tục: toàn bộ lỗi đã xác minh được liệt kê và theo dõi tại [`docs/PROJECT_ANALYSIS.md`](docs/PROJECT_ANALYSIS.md) và [`docs/FIX_UPGRADE_PLAN.md`](docs/FIX_UPGRADE_PLAN.md) kèm kiểm chứng runtime.
 - Quy trình dữ liệu một nguồn: `scripts/rebuild_all.py` sinh `public/data/dataset.json` → `js/atlat-data.js` → `js/fallback-store.js`.
-- Kiểm thử: 6 bộ test tĩnh `scripts/test_*.js` + bộ smoke test runtime `scripts/smoke.mjs` (CI qua GitHub Actions).
+- Kiểm thử (`npm test`): các bộ test tĩnh `scripts/test_*.js`, kiểm tra dữ liệu `rebuild_all.py --check` và smoke test bằng Chrome thật `scripts/smoke.mjs`.

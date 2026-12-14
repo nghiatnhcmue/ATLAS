@@ -14,17 +14,17 @@ pages_spec = [
     (3, 1, "Trang 3: Kí hiệu chung"),
     (4, 2, "Trang 4: Hành chính (Phía Bắc & Bắc Trung Bộ)"),
     (5, 3, "Trang 5: Hành chính (Phía Nam) & Bảng diện tích, dân số 34 đơn vị"),
-    (6, 4, "Trang 6: Hình thể & Địa hình (Phía Bắc)"),
-    (7, 5, "Trang 7: Hình thể & Địa hình (Phía Nam) - Mốc toạ độ & Đường cơ sở"),
-    (8, 6, "Trang 8: Khí hậu chung & 15 Trạm khí tượng"),
-    (9, 7, "Trang 9: Các miền khí hậu & Lượng mưa, nhiệt độ"),
-    (10, 8, "Trang 10: Các hệ thống sông ngòi Việt Nam"),
-    (13, 11, "Trang 13: Địa chất & Khoáng sản"),
-    (18, 16, "Trang 18: Kinh tế chung - Các vùng kinh tế & Quy mô GRDP"),
+    (6, 4, "Trang 6: Việt Nam nhìn từ vũ trụ"),
+    (7, 5, "Trang 7: Hình thể, biển và hải đảo"),
+    (8, 6, "Trang 8: Khí hậu"),
+    (9, 7, "Trang 9: Biến đổi khí hậu"),
+    (10, 8, "Trang 10: Hệ thống sông, hồ"),
+    (13, 11, "Trang 13: Khoáng sản"),
+    (18, 16, "Trang 18: Kinh tế chung (GRDP, cơ cấu kinh tế)"),
     (19, 17, "Trang 19: Nông nghiệp chung"),
-    (21, 19, "Trang 21: Công nghiệp chung"),
-    (22, 20, "Trang 22: Các ngành công nghiệp trọng điểm"),
-    (23, 21, "Trang 23: Giao thông vận tải & Thương mại")
+    (21, 19, "Trang 21: Lâm nghiệp và thuỷ sản"),
+    (22, 20, "Trang 22: Công nghiệp chung"),
+    (23, 21, "Trang 23: Một số ngành công nghiệp")
 ]
 
 manifest = []

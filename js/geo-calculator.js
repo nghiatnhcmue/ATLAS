@@ -40,6 +40,15 @@ const GeoCalculator = (function () {
     return formatVN(Math.round(Number(val) || 0), 0);
   }
 
+  function formatStepQty(val) {
+    const n = Number(val) || 0;
+    return Math.abs(n) < 10 ? formatVN(n, 2) : formatIntVN(n);
+  }
+
+  function escapeAttr(val) {
+    return window.GeoUtils ? window.GeoUtils.escapeHtml(val) : String(val ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
   const FORMULAS = {
     // 1. Mật độ dân số
     density: {
@@ -76,7 +85,7 @@ const GeoCalculator = (function () {
           ["Cả nước (Năm 2024)", "100.300", "331.344"],
           ["Thành phố Hà Nội", "8.718", "3.360"],
           ["Thành phố Hồ Chí Minh (ĐNB)", "13.609", "6.773"],
-          ["Thành phố Bắc Ninh (ĐBSH - TP trực thuộc TW)", "3.509", "0.823"],
+          ["Thành phố Bắc Ninh (ĐBSH - TP trực thuộc TW)", "3.509", "4.719"],
           ["Hưng Yên (ĐBSH)", "3.209", "2.515"],
           ["Thành phố Hải Phòng (ĐBSH)", "4.103", "3.195"],
           ["Ninh Bình (ĐBSH)", "3.819", "3.943"],
@@ -91,7 +100,7 @@ const GeoCalculator = (function () {
           ["Thành phố Đà Nẵng (DHNTB)", "2.820", "11.860"],
           ["Khánh Hoà (DHNTB)", "1.882", "8.556"],
           ["Đắk Lắk (Tây Nguyên)", "2.831", "18.096"],
-          ["Lâm Đồng (Tây Nguyên)", "3.324", "24.233"],
+          ["Lâm Đồng (Tây Nguyên)", "3.377", "24.233"],
           ["Thành phố Đồng Nai", "4.428", "12.737"],
           ["Thành phố Cần Thơ (ĐBSCL)", "3.207", "6.361"],
           ["An Giang (ĐBSCL)", "3.679", "9.889"],
@@ -101,15 +110,16 @@ const GeoCalculator = (function () {
       solve: (vals) => {
         const popExact = vals.population.val * vals.population.unitObj.factor;
         const areaExact = vals.area.val * vals.area.unitObj.factor;
+        if (popExact < 0) return { error: "Dân số không được âm" };
         if (areaExact <= 0) return { error: "Mẫu số (diện tích) phải lớn hơn 0" };
 
         const density = popExact / areaExact;
         return {
           resultText: `${formatIntVN(density)} người/km²`,
           stepsLatex: [
-            `\\text{Bước 1: Quy đổi Dân số} = ${vals.population.val} ${vals.population.unitObj.latexMult} = ${formatIntVN(popExact)} \\text{ người}`,
-            `\\text{Bước 2: Quy đổi Diện tích} = ${vals.area.val} ${vals.area.unitObj.latexMult} = ${formatIntVN(areaExact)} \\text{ km}^2`,
-            `\\text{Bước 3: Mật độ} = \\frac{${formatIntVN(popExact)}}{${formatIntVN(areaExact)}} = ${density.toFixed(2)} \\approx \\mathbf{${formatIntVN(density)} \\text{ người/km}^2}`
+            `\\text{Bước 1: Quy đổi Dân số} = ${formatVN(vals.population.val)} ${vals.population.unitObj.latexMult} = ${formatStepQty(popExact)} \\text{ người}`,
+            `\\text{Bước 2: Quy đổi Diện tích} = ${formatVN(vals.area.val)} ${vals.area.unitObj.latexMult} = ${formatStepQty(areaExact)} \\text{ km}^2`,
+            `\\text{Bước 3: Mật độ} = \\frac{${formatStepQty(popExact)}}{${formatStepQty(areaExact)}} = ${formatVN(density, 2)} \\approx \\mathbf{${formatIntVN(density)} \\text{ người/km}^2}`
           ],
           note: density > 1000 ? "Mật độ rất cao (đặc trưng châu thổ sông Hồng hoặc vùng đô thị lớn)." : "Mật độ phản ánh phân bố dân cư theo điều kiện tự nhiên."
         };
@@ -121,7 +131,7 @@ const GeoCalculator = (function () {
       id: "natural_increase",
       name: "2. Tỉ lệ gia tăng dân số tự nhiên",
       desc: "Chênh lệch giữa tỉ suất sinh thô và tỉ suất tử thô trong năm.",
-      latex: `T_g = \\frac{\\text{Sinh (\\textperthousand)} - \\text{Tử (\\textperthousand)}}{10} \\quad (\\%)`,
+      latex: `T_g = \\frac{\\text{Sinh (‰)} - \\text{Tử (‰)}}{10} \\quad (\\%)`,
       inputs: [
         {
           key: "birth_rate",
@@ -157,14 +167,15 @@ const GeoCalculator = (function () {
       solve: (vals) => {
         const birth = vals.birth_rate.val;
         const death = vals.death_rate.val;
+        if (birth < 0 || death < 0) return { error: "Tỉ suất sinh và tử thô không được âm" };
         const tg = (birth - death) / 10;
         return {
-          resultText: `${tg.toFixed(2)}%`,
+          resultText: `${formatVN(tg, 2)}%`,
           stepsLatex: [
-            `\\text{Hiệu số sinh tử (\\textperthousand)} = ${birth} - ${death} = ${(birth - death).toFixed(1)}\\textperthousand`,
-            `\\text{Đổi sang phần trăm (\\%): } T_g = \\frac{${birth} - ${death}}{10} = \\mathbf{${tg.toFixed(2)}\\%}`
+            `\\text{Hiệu số sinh tử (‰)} = ${formatVN(birth)} - ${formatVN(death)} = ${formatVN(birth - death, 1)}\\text{‰}`,
+            `\\text{Đổi sang phần trăm (\\%): } T_g = \\frac{${formatVN(birth)} - ${formatVN(death)}}{10} = \\mathbf{${formatVN(tg, 2)}\\%}`
           ],
-          note: tg < 1.0 ? "Gia tăng dân số đã giảm xuống dưới 1.0%/năm, khẳng định thành tựu kế hoạch hóa gia đình." : "Tỉ lệ gia tăng dân số ở mức trung bình."
+          note: tg < 1.0 ? "Gia tăng dân số đã giảm xuống dưới 1,0%/năm, khẳng định thành tựu kế hoạch hóa gia đình." : "Tỉ lệ gia tăng dân số ở mức trung bình."
         };
       }
     },
@@ -221,16 +232,17 @@ const GeoCalculator = (function () {
       solve: (vals) => {
         const prodExactTạ = vals.production.val * vals.production.unitObj.factor;
         const areaExactHa = vals.crop_area.val * vals.crop_area.unitObj.factor;
+        if (prodExactTạ < 0) return { error: "Sản lượng không được âm" };
         if (areaExactHa <= 0) return { error: "Diện tích phải lớn hơn 0" };
 
         const yieldTaHa = prodExactTạ / areaExactHa;
         const yieldTanHa = yieldTaHa / 10;
         return {
-          resultText: `${yieldTaHa.toFixed(1)} tạ/ha (${yieldTanHa.toFixed(2)} tấn/ha)`,
+          resultText: `${formatVN(yieldTaHa, 1)} tạ/ha (${formatVN(yieldTanHa, 2)} tấn/ha)`,
           stepsLatex: [
-            `\\text{Bước 1: Quy đổi Sản lượng ra tạ} = ${vals.production.val} ${vals.production.unitObj.latexMult} = ${formatIntVN(prodExactTạ)} \\text{ tạ}`,
-            `\\text{Bước 2: Quy đổi Diện tích ra ha} = ${vals.crop_area.val} ${vals.crop_area.unitObj.latexMult} = ${formatIntVN(areaExactHa)} \\text{ ha}`,
-            `\\text{Bước 3: Năng suất} = \\frac{${formatIntVN(prodExactTạ)}}{${formatIntVN(areaExactHa)}} = \\mathbf{${yieldTaHa.toFixed(1)} \\text{ tạ/ha}} = \\mathbf{${yieldTanHa.toFixed(2)} \\text{ tấn/ha}}`
+            `\\text{Bước 1: Quy đổi Sản lượng ra tạ} = ${formatVN(vals.production.val)} ${vals.production.unitObj.latexMult} = ${formatStepQty(prodExactTạ)} \\text{ tạ}`,
+            `\\text{Bước 2: Quy đổi Diện tích ra ha} = ${formatVN(vals.crop_area.val)} ${vals.crop_area.unitObj.latexMult} = ${formatStepQty(areaExactHa)} \\text{ ha}`,
+            `\\text{Bước 3: Năng suất} = \\frac{${formatStepQty(prodExactTạ)}}{${formatStepQty(areaExactHa)}} = \\mathbf{${formatVN(yieldTaHa, 1)} \\text{ tạ/ha}} = \\mathbf{${formatVN(yieldTanHa, 2)} \\text{ tấn/ha}}`
           ],
           note: yieldTaHa > 60 ? "Năng suất cao vượt trội (áp dụng giống lúa thuần chất lượng cao và thâm canh tốt)." : "Năng suất đạt mức trung bình cả nước."
         };
@@ -289,18 +301,22 @@ const GeoCalculator = (function () {
       solve: (vals) => {
         const prodExact = vals.total_amount.val * vals.total_amount.unitObj.factor;
         const popExact = vals.population.val * vals.population.unitObj.factor;
+        if (prodExact < 0) return { error: "Tổng sản lượng / GDP không được âm" };
         if (popExact <= 0) return { error: "Dân số phải lớn hơn 0" };
 
         const bq = prodExact / popExact;
-        const unitName = vals.total_amount.unitObj.label.includes("USD") ? "USD/người/năm" : "kg/người/năm";
+        const isMoney = vals.total_amount.unitObj.label.includes("USD");
+        const unitName = isMoney ? "USD/người/năm" : "kg/người/năm";
         return {
-          resultText: `${bq.toFixed(1)} ${unitName}`,
+          resultText: `${formatVN(bq, 1)} ${unitName}`,
           stepsLatex: [
-            `\\text{Bước 1: Quy đổi Đại lượng} = ${vals.total_amount.val} ${vals.total_amount.unitObj.latexMult} = ${formatIntVN(prodExact)}`,
-            `\\text{Bước 2: Quy đổi Dân số} = ${vals.population.val} ${vals.population.unitObj.latexMult} = ${formatIntVN(popExact)}`,
-            `\\text{Bước 3: Bình quân} = \\frac{${formatIntVN(prodExact)}}{${formatIntVN(popExact)}} = \\mathbf{${bq.toFixed(1)} \\text{ ${unitName}}}`
+            `\\text{Bước 1: Quy đổi Đại lượng} = ${formatVN(vals.total_amount.val)} ${vals.total_amount.unitObj.latexMult} = ${formatStepQty(prodExact)}`,
+            `\\text{Bước 2: Quy đổi Dân số} = ${formatVN(vals.population.val)} ${vals.population.unitObj.latexMult} = ${formatStepQty(popExact)}`,
+            `\\text{Bước 3: Bình quân} = \\frac{${formatStepQty(prodExact)}}{${formatStepQty(popExact)}} = \\mathbf{${formatVN(bq, 1)} \\text{ ${unitName}}}`
           ],
-          note: bq > 400 ? "Mức bình quân vững chắc vượt chuẩn an ninh lương thực quốc gia." : "Cần tiếp tục mở rộng quy mô kinh tế."
+          note: isMoney
+            ? "GDP (GRDP) bình quân đầu người phản ánh trình độ phát triển kinh tế, không phản ánh chênh lệch thu nhập giữa các nhóm dân cư."
+            : (bq > 400 ? "Bình quân lương thực trên 400 kg/người/năm, bảo đảm an ninh lương thực và có dư để xuất khẩu hoặc chăn nuôi." : "Bình quân lương thực dưới 400 kg/người/năm, thường gặp ở vùng đông dân hoặc ít đất trồng lúa.")
         };
       }
     },
@@ -348,16 +364,19 @@ const GeoCalculator = (function () {
       solve: (vals) => {
         const x = vals.export_val.val;
         const m = vals.import_val.val;
+        if (x < 0) return { error: "Kim ngạch xuất khẩu X không được âm" };
         if (m <= 0) return { error: "Mẫu số (kim ngạch nhập khẩu M) phải lớn hơn 0 để tính tỉ lệ Xuất/Nhập" };
         const balance = x - m;
         const ratio = (x / m) * 100;
-        const status = balance >= 0 ? `Xuất siêu (Thặng dư) +${balance.toFixed(2)} tỷ USD` : `Nhập siêu (Thâm hụt) ${balance.toFixed(2)} tỷ USD`;
+        const status = Math.abs(balance) < 1e-9
+          ? `Cân bằng thương mại (0,00 tỷ USD)`
+          : (balance > 0 ? `Xuất siêu (Thặng dư) +${formatVN(balance, 2)} tỷ USD` : `Nhập siêu (Thâm hụt) ${formatVN(balance, 2)} tỷ USD`);
 
         return {
-          resultText: `${status} (Tỉ lệ X/M: ${ratio.toFixed(1)}%)`,
+          resultText: `${status} (Tỉ lệ X/M: ${formatVN(ratio, 1)}%)`,
           stepsLatex: [
-            `\\text{Cán cân thương mại: } B = X - M = ${x} - ${m} = \\mathbf{${balance >= 0 ? '+' : ''}${balance.toFixed(2)} \\text{ tỷ USD}}`,
-            `\\text{Tỉ lệ Xuất/Nhập: } \\frac{X}{M} \\times 100 = \\frac{${x}}{${m}} \\times 100 = \\mathbf{${ratio.toFixed(1)}\\%}`
+            `\\text{Cán cân thương mại: } B = X - M = ${formatVN(x)} - ${formatVN(m)} = \\mathbf{${balance > 0 ? '+' : ''}${formatVN(balance, 2)} \\text{ tỷ USD}}`,
+            `\\text{Tỉ lệ Xuất/Nhập: } \\frac{X}{M} \\times 100 = \\frac{${formatVN(x)}}{${formatVN(m)}} \\times 100 = \\mathbf{${formatVN(ratio, 1)}\\%}`
           ],
           note: balance >= 0 ? "Nước ta duy trì xuất siêu vững chắc, tăng cường dự trữ ngoại hối quốc gia." : "Cần kiểm soát nhập khẩu hàng hóa tiêu dùng không thiết yếu."
         };
@@ -406,15 +425,17 @@ const GeoCalculator = (function () {
       solve: (vals) => {
         const t = vals.total_turnover.val;
         const b = vals.balance_val.val;
+        if (t < 0) return { error: "Tổng kim ngạch XNK (T) không được âm" };
+        if (Math.abs(b) > t) return { error: "Trị tuyệt đối cán cân (|B|) không thể lớn hơn tổng kim ngạch (T = X + M)" };
         const x = (t + b) / 2;
         const m = (t - b) / 2;
 
         return {
-          resultText: `Xuất khẩu (X) = ${x.toFixed(2)} tỷ USD | Nhập khẩu (M) = ${m.toFixed(2)} tỷ USD`,
+          resultText: `Xuất khẩu (X) = ${formatVN(x, 2)} tỷ USD | Nhập khẩu (M) = ${formatVN(m, 2)} tỷ USD`,
           stepsLatex: [
-            `\\text{Hệ phương trình: } \\begin{cases} X + M = ${t} \\\\ X - M = ${b} \\end{cases}`,
-            `\\text{Tính Xuất khẩu: } X = \\frac{T + B}{2} = \\frac{${t} + (${b})}{2} = \\mathbf{${x.toFixed(2)} \\text{ tỷ USD}}`,
-            `\\text{Tính Nhập khẩu: } M = \\frac{T - B}{2} = \\frac{${t} - (${b})}{2} = \\mathbf{${m.toFixed(2)} \\text{ tỷ USD}}`
+            `\\text{Hệ phương trình: } \\begin{cases} X + M = ${formatVN(t)} \\\\ X - M = ${formatVN(b)} \\end{cases}`,
+            `\\text{Tính Xuất khẩu: } X = \\frac{T + B}{2} = \\frac{${formatVN(t)} + (${formatVN(b)})}{2} = \\mathbf{${formatVN(x, 2)} \\text{ tỷ USD}}`,
+            `\\text{Tính Nhập khẩu: } M = \\frac{T - B}{2} = \\frac{${formatVN(t)} - (${formatVN(b)})}{2} = \\mathbf{${formatVN(m, 2)} \\text{ tỷ USD}}`
           ],
           note: "Dạng bài tập tính toán trọng điểm hay xuất hiện trong Đề thi Tốt nghiệp THPT môn Địa lý."
         };
@@ -476,30 +497,32 @@ const GeoCalculator = (function () {
         const t2 = vals.total_val_2.val;
 
         if (t1 <= 0) return { error: "Tổng số Năm 1 phải lớn hơn 0" };
+        if (p1 < 0 || p1 > t1) return { error: "Thành phần Năm 1 (A1) phải nằm trong khoảng 0 đến T1" };
+        if (t2 <= 0) return { error: "Tổng số Năm 2 (T2) phải lớn hơn 0" };
+        if (p2 < 0 || p2 > t2) return { error: "Thành phần Năm 2 (A2) phải nằm trong khoảng 0 đến T2" };
 
         const share1 = (p1 / t1) * 100;
-        const hasYear2 = t2 > 0;
-        const share2 = hasYear2 ? (p2 / t2) * 100 : share1;
+        const share2 = (p2 / t2) * 100;
         const delta = share2 - share1;
 
-        if (!hasYear2 || (p1 === p2 && t1 === t2)) {
+        if (p1 === p2 && t1 === t2) {
           return {
-            resultText: `Tỉ trọng = ${share1.toFixed(2)}%`,
+            resultText: `Tỉ trọng = ${formatVN(share1, 2)}%`,
             stepsLatex: [
-              `\\text{Tỉ trọng} = \\frac{\\text{Thành phần A}}{\\text{Tổng số T}} \\times 100 = \\frac{${p1}}{${t1}} \\times 100 = \\mathbf{${share1.toFixed(2)}\\%}`
+              `\\text{Tỉ trọng} = \\frac{\\text{Thành phần A}}{\\text{Tổng số T}} \\times 100 = \\frac{${formatVN(p1)}}{${formatVN(t1)}} \\times 100 = \\mathbf{${formatVN(share1, 2)}\\%}`
             ],
             note: share1 > 50 ? "Chiếm tỷ trọng áp đảo (>50%) trong cơ cấu tổng thể." : "Thành phần cấu thành trong cơ cấu ngành."
           };
         }
 
-        const dirText = delta > 0 ? `tăng +${delta.toFixed(2)} điểm %` : (delta < 0 ? `giảm ${delta.toFixed(2)} điểm %` : "không đổi (0 điểm %)");
+        const dirText = delta > 0 ? `tăng +${formatVN(delta, 2)} điểm %` : (delta < 0 ? `giảm ${formatVN(Math.abs(delta), 2)} điểm %` : "không đổi (0 điểm %)");
 
         return {
-          resultText: `Năm 1: ${share1.toFixed(2)}% | Năm 2: ${share2.toFixed(2)}% => Chuyển dịch: ${dirText}`,
+          resultText: `Năm 1: ${formatVN(share1, 2)}% | Năm 2: ${formatVN(share2, 2)}% => Chuyển dịch: ${dirText}`,
           stepsLatex: [
-            `\\text{Bước 1 (Tỉ trọng Năm 1): } \\%_1 = \\frac{${p1}}{${t1}} \\times 100 = \\mathbf{${share1.toFixed(2)}\\%}`,
-            `\\text{Bước 2 (Tỉ trọng Năm 2): } \\%_2 = \\frac{${p2}}{${t2}} \\times 100 = \\mathbf{${share2.toFixed(2)}\\%}`,
-            `\\text{Bước 3 (Mức độ chuyển dịch cơ cấu): } \\Delta = \\%_2 - \\%_1 = ${share2.toFixed(2)}\\% - ${share1.toFixed(2)}\\% = \\mathbf{${delta >= 0 ? '+' : ''}${delta.toFixed(2)} \\text{ điểm \\%}}`
+            `\\text{Bước 1 (Tỉ trọng Năm 1): } \\%_1 = \\frac{${formatVN(p1)}}{${formatVN(t1)}} \\times 100 = \\mathbf{${formatVN(share1, 2)}\\%}`,
+            `\\text{Bước 2 (Tỉ trọng Năm 2): } \\%_2 = \\frac{${formatVN(p2)}}{${formatVN(t2)}} \\times 100 = \\mathbf{${formatVN(share2, 2)}\\%}`,
+            `\\text{Bước 3 (Mức độ chuyển dịch cơ cấu): } \\Delta = \\%_2 - \\%_1 = ${formatVN(share2, 2)}\\% - ${formatVN(share1, 2)}\\% = \\mathbf{${delta >= 0 ? '+' : ''}${formatVN(delta, 2)} \\text{ điểm \\%}}`
           ],
           note: `Lưu ý chuẩn SGK & Đề thi THPT: Đơn vị của chuyển dịch cơ cấu luôn là "điểm phần trăm" (điểm %), tuyệt đối không nhầm lẫn với "tốc độ tăng trưởng (%)".`
         };
@@ -552,17 +575,18 @@ const GeoCalculator = (function () {
         const v0 = vals.base_val.val;
         const vn = vals.current_val.val;
         if (v0 <= 0) return { error: "Năm gốc phải lớn hơn 0" };
+        if (vn < 0) return { error: "Giá trị năm so sánh không được âm" };
 
         const rate = (vn / v0) * 100;
         const diff = rate - 100;
         return {
-          resultText: `${rate.toFixed(1)}% (Tăng ${diff >= 0 ? '+' : ''}${diff.toFixed(1)}%)`,
+          resultText: `${formatVN(rate, 1)}% (${diff >= 0 ? "Tăng" : "Giảm"} ${formatVN(Math.abs(diff), 1)}%)`,
           stepsLatex: [
             `\\text{Năm gốc: } X_0 = 100\\%`,
-            `\\text{Tốc độ năm } n = \\frac{${vn}}{${v0}} \\times 100 = \\mathbf{${rate.toFixed(1)}\\%}`,
-            `\\text{Tăng trưởng ròng: } ${rate.toFixed(1)}\\% - 100\\% = \\mathbf{${diff.toFixed(1)}\\%} \\quad (\\times ${(vn/v0).toFixed(2)} \\text{ lần})`
+            `\\text{Tốc độ năm } n = \\frac{${formatVN(vn)}}{${formatVN(v0)}} \\times 100 = \\mathbf{${formatVN(rate, 1)}\\%}`,
+            `\\text{Tăng trưởng ròng: } ${formatVN(rate, 1)}\\% - 100\\% = \\mathbf{${formatVN(diff, 1)}\\%} \\quad (\\times ${formatVN(vn / v0, 2)} \\text{ lần})`
           ],
-          note: `Chỉ số sau giai đoạn so sánh tăng gấp ${(vn / v0).toFixed(2)} lần.`
+          note: `Giá trị năm so sánh bằng ${formatVN(vn / v0, 2)} lần năm gốc.`
         };
       }
     },
@@ -603,7 +627,7 @@ const GeoCalculator = (function () {
         }
       ],
       sampleTable: {
-        title: "Đặc trưng Khí hậu 15 Trạm Khí tượng Chuẩn Atlat GD (tr.8 - kèm Hoàng Sa & Trường Sa)",
+        title: "Đặc trưng Khí hậu 15 Trạm Khí tượng Chuẩn Atlat GD (tr.8 - kèm Hoàng Sa, Trường Sa & Phú Quốc, tổng 18 trạm)",
         headers: ["Trạm khí tượng", "Tmax (°C)", "Tmin (°C)", "Ttb (°C)", "Lượng mưa (mm)"],
         rows: [
           ["Hà Nội (Trạm Láng - Miền Bắc)", "29.8", "16.4", "23.8", "1676"],
@@ -631,11 +655,16 @@ const GeoCalculator = (function () {
         const tmin = vals.min_t.val;
         const avgt = vals.avg_t.val;
         const rainExact = vals.rainfall.val * vals.rainfall.unitObj.factor;
+        if (tmax < tmin) return { error: "Nhiệt độ cao nhất (Tmax) phải lớn hơn hoặc bằng nhiệt độ thấp nhất (Tmin)" };
+        if (rainExact < 0) return { error: "Lượng mưa không được âm" };
         const deltaT = tmax - tmin;
 
         let classification = "";
         let regionTag = "";
-        if (deltaT >= 9.0 || tmin < 18.0) {
+        if (deltaT <= 5.0 && tmin < 20.0) {
+          regionTag = "Miền Nam (vùng núi cao)";
+          classification = "Miền khí hậu phía Nam, vùng núi cao (biên độ nhiệt nhỏ ≤ 5°C như toàn miền, nhưng nền nhiệt hạ thấp theo độ cao, ví dụ Đà Lạt).";
+        } else if (deltaT >= 9.0 || tmin < 18.0) {
           regionTag = "Miền Bắc";
           classification = "Miền khí hậu phía Bắc (đặc trưng biên độ nhiệt lớn ≥ 9°C, có mùa đông lạnh với tháng lạnh < 18°C do gió mùa Đông Bắc).";
         } else if (deltaT <= 5.0 && tmin >= 20.0) {
@@ -647,12 +676,12 @@ const GeoCalculator = (function () {
         }
 
         return {
-          resultText: `Biên độ nhiệt: ${deltaT.toFixed(1)}°C | Ttb: ${avgt.toFixed(1)}°C | Mưa: ${formatIntVN(rainExact)} mm (${regionTag})`,
+          resultText: `Biên độ nhiệt: ${formatVN(deltaT, 1)}°C | Ttb: ${formatVN(avgt, 1)}°C | Mưa: ${formatIntVN(rainExact)} mm (${regionTag})`,
           stepsLatex: [
-            `\\text{Bước 1 (Biên độ nhiệt năm): } \\Delta T = T_{\\text{max}} - T_{\\text{min}} = ${tmax} - ${tmin} = \\mathbf{${deltaT.toFixed(1)}^{\\circ}\\text{C}}`,
-            `\\text{Bước 2 (Nhiệt độ TB năm): } T_{\\text{tb}} = \\mathbf{${avgt.toFixed(1)}^{\\circ}\\text{C}}`,
+            `\\text{Bước 1 (Biên độ nhiệt năm): } \\Delta T = T_{\\text{max}} - T_{\\text{min}} = ${formatVN(tmax)} - ${formatVN(tmin)} = \\mathbf{${formatVN(deltaT, 1)}^{\\circ}\\text{C}}`,
+            `\\text{Bước 2 (Nhiệt độ TB năm): } T_{\\text{tb}} = \\mathbf{${formatVN(avgt, 1)}^{\\circ}\\text{C}}`,
             `\\text{Bước 3 (Tổng lượng mưa cả năm): } = \\mathbf{${formatIntVN(rainExact)} \\text{ mm}}`,
-            `\\text{Kết luận phân loại: } \\mathbf{${regionTag}} \\text{ - } ${classification}`
+            `\\text{Kết luận phân loại: } \\mathbf{\\text{${regionTag}}} \\text{ - ${classification}}`
           ],
           note: classification
         };
@@ -670,17 +699,42 @@ const GeoCalculator = (function () {
           key: "map_distance_cm",
           label: "Khoảng cách đo trên bản đồ (cm)",
           defaultVal: 4.5,
+          mode: "scale",
           units: [{ label: "cm trên bản đồ", factor: 1, latexMult: "" }]
         },
         {
           key: "map_scale_den",
           label: "Mẫu số tỷ lệ bản đồ",
           defaultVal: 6000000,
+          mode: "scale",
           units: [
-            { label: "1 : 6.000.000 (Atlat chuẩn)", factor: 1, latexMult: "" },
-            { label: "1 : 3.000.000", factor: 1, latexMult: "" },
-            { label: "1 : 1.000.000", factor: 1, latexMult: "" }
+            { label: "1 : 6.000.000 (Atlat chuẩn)", factor: 1, latexMult: "", setVal: 6000000 },
+            { label: "1 : 9.000.000", factor: 1, latexMult: "", setVal: 9000000 },
+            { label: "1 : 3.000.000", factor: 1, latexMult: "", setVal: 3000000 },
+            { label: "1 : 1.000.000", factor: 1, latexMult: "", setVal: 1000000 },
+            { label: "Tỉ lệ khác (tự nhập)", factor: 1, latexMult: "" }
           ]
+        },
+        {
+          key: "tz_time_a",
+          label: "Giờ tại điểm A (giờ)",
+          defaultVal: 12,
+          mode: "timezone",
+          units: [{ label: "Giờ (0 - 24h)", factor: 1, latexMult: "" }]
+        },
+        {
+          key: "tz_zone_a",
+          label: "Múi giờ điểm A (GMT)",
+          defaultVal: 7,
+          mode: "timezone",
+          units: [{ label: "GMT (ví dụ +7)", factor: 1, latexMult: "" }]
+        },
+        {
+          key: "tz_zone_b",
+          label: "Múi giờ điểm B cần tìm (GMT)",
+          defaultVal: 0,
+          mode: "timezone",
+          units: [{ label: "GMT (ví dụ 0, +9, -5)", factor: 1, latexMult: "" }]
         }
       ],
       sampleTable: {
@@ -707,6 +761,32 @@ const GeoCalculator = (function () {
         ]
       },
       solve: (vals) => {
+        if (mapScaleSubMode === "timezone") {
+          const tA = vals.tz_time_a.val;
+          const mA = vals.tz_zone_a.val;
+          const mB = vals.tz_zone_b.val;
+          if (tA < 0 || tA >= 24) return { error: "Giờ tại điểm A phải nằm trong khoảng 0 đến dưới 24 giờ" };
+          if (mA < -12 || mA > 14 || mB < -12 || mB > 14) return { error: "Múi giờ GMT hợp lệ nằm trong khoảng -12 đến +14" };
+          const diff = mB - mA;
+          const rawB = tA + diff;
+          let dayShift = 0;
+          let tB = rawB;
+          while (tB < 0) { tB += 24; dayShift -= 1; }
+          while (tB >= 24) { tB -= 24; dayShift += 1; }
+          const hh = Math.floor(tB);
+          const mm = Math.round((tB - hh) * 60);
+          const timeStr = `${String(hh).padStart(2, "0")}h${String(mm).padStart(2, "0")}`;
+          const dayNote = dayShift === 0 ? "cùng ngày" : (dayShift > 0 ? "ngày hôm sau (+1 ngày)" : "ngày hôm trước (-1 ngày)");
+          return {
+            resultText: `${timeStr} (${dayNote})`,
+            stepsLatex: [
+              `\\text{Chênh lệch múi giờ: } M_B - M_A = ${formatVN(mB)} - (${formatVN(mA)}) = ${diff >= 0 ? "+" : ""}${formatVN(diff)} \\text{ giờ}`,
+              `\\text{Giờ thô tại B: } T_B = ${formatVN(tA)} + (${formatVN(diff)}) = ${formatVN(rawB, 2)}\\text{h} \\implies \\mathbf{${timeStr} \\text{ (${dayNote})}}`
+            ],
+            note: `Quy tắc múi giờ: đi về phía Đông (múi giờ lớn hơn) thì cộng thêm giờ, đi về phía Tây (múi giờ nhỏ hơn) thì trừ bớt giờ.`
+          };
+        }
+
         const dCm = vals.map_distance_cm.val;
         const scaleDen = vals.map_scale_den.val;
         if (scaleDen <= 0) return { error: "Mẫu số tỉ lệ bản đồ phải lớn hơn 0" };
@@ -715,10 +795,10 @@ const GeoCalculator = (function () {
         const kmPerCm = scaleDen / 100000;
 
         return {
-          resultText: `Khoảng cách thực tế: ${dKm.toFixed(1)} km`,
+          resultText: `Khoảng cách thực tế: ${formatVN(dKm, 1)} km`,
           stepsLatex: [
-            `\\text{Tỷ lệ } 1 : ${formatIntVN(scaleDen)} \\implies 1\\text{ cm trên bản đồ} = \\frac{${scaleDen}}{100.000} = \\mathbf{${kmPerCm} \\text{ km thực địa}}`,
-            `\\text{Khoảng cách thực tế: } D = ${dCm} \\times ${kmPerCm} = \\mathbf{${dKm.toFixed(1)} \\text{ km}}`
+            `\\text{Tỷ lệ } 1 : ${formatIntVN(scaleDen)} \\implies 1\\text{ cm trên bản đồ} = \\frac{${formatVN(scaleDen)}}{100.000} = \\mathbf{${formatVN(kmPerCm)} \\text{ km thực địa}}`,
+            `\\text{Khoảng cách thực tế: } D = ${formatVN(dCm)} \\times ${formatVN(kmPerCm)} = \\mathbf{${formatVN(dKm, 1)} \\text{ km}}`
           ],
           note: `Ở tỷ lệ Atlat 1:6.000.000, chỉ cần nhân khoảng cách đo được trên thước (cm) với 60 để ra ngay km thực địa!`
         };
@@ -727,8 +807,17 @@ const GeoCalculator = (function () {
   };
 
   let currentFormulaKey = "density";
+  let mapScaleSubMode = "scale"; // "scale" | "timezone"
   let inputValues = {};
   let currentSolutionData = null;
+
+  function setMapSubMode(mode) {
+    mapScaleSubMode = mode === "timezone" ? "timezone" : "scale";
+    if (currentFormulaKey === "map_scale_timezone") {
+      renderInputs(FORMULAS.map_scale_timezone);
+      calculateAndRender();
+    }
+  }
 
   function init() {
     renderFormulaSelect();
@@ -780,7 +869,7 @@ const GeoCalculator = (function () {
 
     if (window.katex) {
       try {
-        katex.render(formula.latex, box, { displayMode: true, throwOnError: false });
+        katex.render(formula.latex, box, { displayMode: true, throwOnError: false, strict: "ignore" });
       } catch (e) {
         box.innerText = formula.latex;
       }
@@ -796,19 +885,16 @@ const GeoCalculator = (function () {
     const t = formula.sampleTable;
     const headersHtml = t.headers.map(h => `<th class="px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-center">${h}</th>`).join("");
     const rowsHtml = t.rows.map(row => {
+      const payload = JSON.stringify(row).replace(/"/g, '&quot;');
       const cells = row.map((c, idx) => {
         const isHeaderCol = idx === 0;
         return `
-          <td 
-            onclick="GeoCalculator.bindSampleRow('${formula.id}', ${JSON.stringify(row).replace(/"/g, '&quot;')})"
-            class="px-3 py-2 text-xs ${isHeaderCol ? 'font-semibold text-slate-900 dark:text-white text-left' : 'font-mono tabular-nums text-blue-600 dark:text-blue-400 text-center cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/40'} border-b border-slate-100 dark:border-slate-800"
-            title="Bấm vào hàng này để tự động nạp số liệu vào máy tính"
-          >
-            ${c}
+          <td class="px-3 py-2 text-xs ${isHeaderCol ? 'font-semibold text-slate-900 dark:text-white text-left' : 'font-mono tabular-nums text-blue-600 dark:text-blue-400 text-center'} border-b border-slate-100 dark:border-slate-800">
+            ${escapeAttr(showDecimalComma(c))}
           </td>
         `;
       }).join("");
-      return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition cursor-pointer">${cells}</tr>`;
+      return `<tr tabindex="0" role="button" aria-label="Nạp số liệu ${escapeAttr(row[0])}" onclick="GeoCalculator.bindSampleRow('${formula.id}', ${payload})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();GeoCalculator.bindSampleRow('${formula.id}', ${payload});}" class="hover:bg-blue-50/70 dark:hover:bg-slate-800/60 focus:outline-none focus:bg-blue-50 dark:focus:bg-slate-800 transition cursor-pointer" title="Bấm vào hàng này để tự động nạp số liệu vào máy tính">${cells}</tr>`;
     }).join("");
 
     container.innerHTML = `
@@ -828,29 +914,60 @@ const GeoCalculator = (function () {
             <tbody>${rowsHtml}</tbody>
           </table>
         </div>
-        <p class="text-[10px] text-slate-400 dark:text-slate-500 italic">
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 italic">
           💡 Mẹo: Bấm trực tiếp vào bất kỳ hàng nào trong bảng trên để nạp số liệu vào máy tính!
         </p>
       </div>
     `;
   }
 
-  function parseVNNumber(val) {
-    if (typeof val === 'number') return isNaN(val) ? 0 : val;
-    if (!val) return 0;
-    let clean = String(val).replace(/[\u00A0\u2009\u202F\s]/g, '').trim();
-    if (clean.includes(',') && !clean.includes('.')) {
+  function tryParseVNNumber(val) {
+    if (typeof val === 'number') return Number.isNaN(val) ? { ok: false, value: 0 } : { ok: true, value: val };
+    if (val === null || val === undefined || String(val).trim() === '') return { ok: true, value: 0 };
+    let clean = String(val).replace(/[\u00A0\u2009\u202F\s]/g, '').replace(/\u2212/g, '-').replace(/%$/, '').trim();
+    if (!/^[+-]?[\d.,]+$/.test(clean)) return { ok: false, value: 0 };
+    const dots = (clean.match(/\./g) || []).length;
+    const commas = (clean.match(/,/g) || []).length;
+    if (dots && commas) {
+      // Dấu phân cách nằm sau là dấu thập phân (vd 1,234.5 -> 1234.5; 1.234,5 -> 1234.5)
+      if (clean.lastIndexOf('.') > clean.lastIndexOf(',')) {
+        clean = clean.replace(/,/g, '');
+      } else {
+        clean = clean.replace(/\./g, '').replace(',', '.');
+      }
+    } else if (commas > 1) {
+      clean = clean.replace(/,/g, '');
+    } else if (dots > 1) {
+      clean = clean.replace(/\./g, '');
+    } else {
       clean = clean.replace(',', '.');
-    } else if (clean.includes('.') && clean.includes(',')) {
-      clean = clean.replace(/\./g, '').replace(',', '.');
     }
     const n = parseFloat(clean);
-    return isNaN(n) ? 0 : n;
+    return Number.isNaN(n) ? { ok: false, value: 0 } : { ok: true, value: n };
   }
 
+  function parseVNNumber(val) {
+    return tryParseVNNumber(val).value;
+  }
 
+  // Số trong bảng mẫu lưu với dấu chấm thập phân; khi hiện ra thì dùng dấu phẩy
+  function showDecimalComma(cell) {
+    return /^[+-]?\d+\.\d+$/.test(String(cell)) ? String(cell).replace(".", ",") : String(cell);
+  }
 
-    function formatLatexNumber(latexStr) {
+  // Tỉ lệ bản đồ: chọn đúng dòng trong danh sách theo mẫu số đang dùng
+  function syncPresetUnit(inp) {
+    const presets = inp.units.filter(u => u.setVal !== undefined);
+    if (!presets.length) return false;
+    let idx = inp.units.findIndex(u => u.setVal === inputValues[inp.key].val);
+    if (idx < 0) idx = inp.units.findIndex(u => u.setVal === undefined);
+    const changed = idx !== inputValues[inp.key].unitIdx;
+    inputValues[inp.key].unitIdx = idx;
+    inputValues[inp.key].unitObj = inp.units[idx];
+    return changed;
+  }
+
+  function formatLatexNumber(latexStr) {
     if (typeof latexStr !== "string") return latexStr;
     // Thay số thập phân a,b thành a{,}b trong LaTeX để KaTeX không tạo khoảng trống phân cách
     return latexStr.replace(/(\d+),(\d+)/g, "$1{,}$2");
@@ -860,26 +977,46 @@ const GeoCalculator = (function () {
     const container = document.getElementById("calc-inputs-container");
     if (!container) return;
 
-    container.innerHTML = formula.inputs.map(inp => {
+    const subModeToggle = formula.id === "map_scale_timezone" ? `
+      <div class="flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl mb-1">
+        <button type="button" onclick="GeoCalculator.setMapSubMode('scale')" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition ${mapScaleSubMode === 'scale' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">
+          📏 Tỉ lệ bản đồ
+        </button>
+        <button type="button" onclick="GeoCalculator.setMapSubMode('timezone')" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition ${mapScaleSubMode === 'timezone' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">
+          🕒 Múi giờ quốc tế
+        </button>
+      </div>
+    ` : "";
+
+    const visibleInputs = formula.id === "map_scale_timezone"
+      ? formula.inputs.filter(inp => inp.mode === mapScaleSubMode)
+      : formula.inputs;
+
+    container.innerHTML = subModeToggle + visibleInputs.map(inp => {
+      syncPresetUnit(inp);
       const current = inputValues[inp.key];
       const unitOptions = inp.units.map((u, idx) => `
         <option value="${idx}" ${idx === current.unitIdx ? 'selected' : ''}>${u.label}</option>
       `).join("");
 
-      const displayVal = current.raw !== undefined ? current.raw : current.val;
+      const displayVal = current.raw !== undefined ? current.raw : String(current.val).replace(".", ",");
+      const inputId = `calc-input-${inp.key}`;
 
       return `
         <div class="space-y-1.5">
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">${inp.label}:</label>
+          <label for="${inputId}" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">${inp.label}:</label>
           <div class="flex items-center space-x-2">
             <input 
               type="text" 
+              id="${inputId}"
               inputmode="decimal"
-              value="${displayVal}" 
+              value="${escapeAttr(displayVal)}" 
               oninput="GeoCalculator.onInputChange('${inp.key}', this.value)"
               class="flex-1 p-2 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
             <select 
+              id="${inputId}-unit"
+              aria-label="Đơn vị của ${inp.label}"
               onchange="GeoCalculator.onUnitChange('${inp.key}', this.value)"
               class="p-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 focus:outline-none shrink-0"
             >
@@ -893,8 +1030,15 @@ const GeoCalculator = (function () {
 
   function onInputChange(key, val) {
     if (inputValues[key]) {
-      inputValues[key].val = parseVNNumber(val);
+      const parsed = tryParseVNNumber(val);
+      inputValues[key].val = parsed.value;
+      inputValues[key].invalid = !parsed.ok;
       inputValues[key].raw = val;
+      const inp = FORMULAS[currentFormulaKey].inputs.find(i => i.key === key);
+      if (inp && syncPresetUnit(inp)) {
+        const unitSelect = document.getElementById(`calc-input-${key}-unit`);
+        if (unitSelect) unitSelect.value = String(inputValues[key].unitIdx);
+      }
       calculateAndRender();
     }
   }
@@ -905,6 +1049,13 @@ const GeoCalculator = (function () {
     if (inp && inputValues[key]) {
       inputValues[key].unitIdx = parseInt(unitIdx, 10);
       inputValues[key].unitObj = inp.units[parseInt(unitIdx, 10)];
+      const preset = inputValues[key].unitObj.setVal;
+      if (preset !== undefined) {
+        inputValues[key].val = preset;
+        delete inputValues[key].raw;
+        const field = document.getElementById(`calc-input-${key}`);
+        if (field) field.value = String(preset);
+      }
       calculateAndRender();
     }
   }
@@ -916,9 +1067,19 @@ const GeoCalculator = (function () {
     }
   }
 
+  function setInputUnit(formula, key, unitIdx) {
+    const inp = formula.inputs.find(i => i.key === key);
+    if (!inp || !inputValues[key]) return;
+    const safeIdx = inp.units[unitIdx] ? unitIdx : 0;
+    inputValues[key].unitIdx = safeIdx;
+    inputValues[key].unitObj = inp.units[safeIdx];
+  }
+
   function bindSampleRow(formulaId, row) {
     const formula = FORMULAS[formulaId];
     if (!formula || !Array.isArray(row)) return;
+    Object.values(inputValues).forEach(v => { delete v.raw; delete v.invalid; });
+    formula.inputs.forEach(inp => setInputUnit(formula, inp.key, 0));
 
     if (formulaId === "density") {
       inputValues.population.val = parseFloat(row[1]) || 0;
@@ -932,12 +1093,15 @@ const GeoCalculator = (function () {
     } else if (formulaId === "per_capita") {
       inputValues.total_amount.val = parseFloat(row[1]) || 0;
       inputValues.population.val = parseFloat(row[2]) || 0;
+      const isGrdp = String(row[0] || "").toUpperCase().includes("GRDP");
+      setInputUnit(formula, "total_amount", isGrdp ? 2 : 0); // 2 = Tỷ USD (GDP), 0 = Triệu tấn (lương thực)
+      setInputUnit(formula, "population", 0); // Triệu người
     } else if (formulaId === "trade_balance") {
       inputValues.export_val.val = parseFloat(row[1]) || 0;
       inputValues.import_val.val = parseFloat(row[2]) || 0;
     } else if (formulaId === "trade_system") {
       inputValues.total_turnover.val = parseFloat(row[1]) || 0;
-      inputValues.balance_val.val = parseFloat(row[2].replace('+', '')) || 0;
+      inputValues.balance_val.val = parseFloat(String(row[2]).replace('+', '')) || 0;
     } else if (formulaId === "structure_share") {
       inputValues.part_val_1.val = parseFloat(row[1]) || 0;
       inputValues.total_val_1.val = parseFloat(row[2]) || 0;
@@ -959,13 +1123,18 @@ const GeoCalculator = (function () {
       inputValues.avg_t.val = parseFloat(row[3]) || 0;
       inputValues.rainfall.val = parseFloat(row[4]) || 0;
     } else if (formulaId === "map_scale_timezone") {
-      const d = parseFloat(row[1]) || 0;
-      if (d > 0) {
-        inputValues.map_distance_cm.val = d;
-        if (String(row[0]).includes("1:9.000.000")) {
-          inputValues.map_scale_den.val = 9000000;
-        } else {
-          inputValues.map_scale_den.val = 6000000;
+      const tzMatch = String(row[2] || "").match(/Múi giờ số\s*([+-]?\d+)/i);
+      if (tzMatch) {
+        mapScaleSubMode = "timezone";
+        inputValues.tz_time_a.val = 12;
+        inputValues.tz_zone_a.val = 7;
+        inputValues.tz_zone_b.val = parseInt(tzMatch[1], 10);
+      } else {
+        const d = parseFloat(row[1]) || 0;
+        if (d > 0) {
+          mapScaleSubMode = "scale";
+          inputValues.map_distance_cm.val = d;
+          inputValues.map_scale_den.val = String(row[0]).includes("1:9.000.000") ? 9000000 : 6000000;
         }
       }
     }
@@ -979,7 +1148,13 @@ const GeoCalculator = (function () {
     if (!resultBox) return;
 
     const formula = FORMULAS[currentFormulaKey];
-    const res = formula.solve(inputValues);
+    const activeInputs = formula.id === "map_scale_timezone"
+      ? formula.inputs.filter(i => i.mode === mapScaleSubMode)
+      : formula.inputs;
+    const badInput = activeInputs.find(i => inputValues[i.key]?.invalid);
+    const res = badInput
+      ? { error: `Giá trị ở ô "${badInput.label}" chưa đúng định dạng số.` }
+      : formula.solve(inputValues);
 
     if (res.error) {
       resultBox.innerHTML = `
@@ -1008,7 +1183,7 @@ const GeoCalculator = (function () {
       <div class="bg-gradient-to-br from-blue-50 to-indigo-50/60 dark:from-slate-800 dark:to-slate-800/80 p-4 rounded-xl border border-blue-200 dark:border-slate-700 space-y-3 shadow-sm">
         <div class="flex items-center justify-between">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 block mb-0.5">Kết quả tính toán:</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 block mb-0.5">Kết quả tính toán:</span>
             <div class="text-base sm:text-lg font-black text-blue-900 dark:text-blue-200 font-mono tabular-nums">
               ${res.resultText}
             </div>
@@ -1024,8 +1199,8 @@ const GeoCalculator = (function () {
         </div>
 
         <div class="space-y-1.5 pt-2 border-t border-blue-200/60 dark:border-slate-700">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Lời giải từng bước (KaTeX):</span>
-          <div class="bg-white/90 dark:bg-slate-900/90 p-3 rounded-lg border border-slate-200 dark:border-slate-800 space-y-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Lời giải từng bước (KaTeX):</span>
+          <div class="bg-white/90 dark:bg-slate-900/90 p-3 rounded-lg border border-slate-200 dark:border-slate-800 space-y-1.5 overflow-x-auto">
             ${stepsHtml}
           </div>
         </div>
@@ -1045,7 +1220,7 @@ const GeoCalculator = (function () {
         if (el) {
           try {
             const formattedStep = formatLatexNumber(step);
-            katex.render(formattedStep, el, { throwOnError: false });
+            katex.render(formattedStep, el, { throwOnError: false, strict: "ignore" });
           } catch (e) {
             el.innerText = step;
           }
@@ -1058,6 +1233,12 @@ const GeoCalculator = (function () {
     if (!currentSolutionData) return;
     const cleanSteps = currentSolutionData.steps.map(s => {
       return "  + " + s
+        .replace(/\\begin\{cases\}/g, "")
+        .replace(/\\end\{cases\}/g, "")
+        .replace(/\\\\/g, " ; ")
+        .replace(/\\Delta/g, "Δ")
+        .replace(/\^\{\\circ\}/g, "°")
+        .replace(/\\implies/g, "=>")
         .replace(/\\text\{([^}]+)\}/g, "$1")
         .replace(/\\mathbf\{([^}]+)\}/g, "$1")
         .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "($1)/($2)")
@@ -1073,22 +1254,26 @@ const GeoCalculator = (function () {
 
     const textToCopy = `[GeoAtlas - Máy Tính Địa Lý THPT]\nCông thức: ${currentSolutionData.formulaName}\n- Đáp số: ${currentSolutionData.resultText}\n- Các bước giải:\n${cleanSteps}\n${currentSolutionData.note ? "- Nhận xét Địa lý: " + currentSolutionData.note : ""}`;
 
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(textToCopy).then(() => {
-        if (typeof window.showAppToast === "function") {
-          window.showAppToast("📋 Đã sao chép lời giải chi tiết vào bộ nhớ tạm!");
-        }
-      });
-    } else {
+    const fallbackCopy = () => {
       const ta = document.createElement("textarea");
       ta.value = textToCopy;
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      if (typeof window.showAppToast === "function") {
-        window.showAppToast("📋 Đã sao chép lời giải chi tiết vào bộ nhớ tạm!");
+      try {
+        document.execCommand("copy");
+        window.showAppToast?.("📋 Đã sao chép lời giải chi tiết vào bộ nhớ tạm!");
+      } catch (_) {
+        window.showAppToast?.("⚠️ Không thể sao chép tự động trên trình duyệt này.");
       }
+      document.body.removeChild(ta);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(textToCopy)
+        .then(() => window.showAppToast?.("📋 Đã sao chép lời giải chi tiết vào bộ nhớ tạm!"))
+        .catch(fallbackCopy);
+    } else {
+      fallbackCopy();
     }
   }
 
@@ -1097,6 +1282,7 @@ const GeoCalculator = (function () {
   return {
     init,
     selectFormula,
+    setMapSubMode,
     onInputChange,
     onUnitChange,
     bindSampleRow,

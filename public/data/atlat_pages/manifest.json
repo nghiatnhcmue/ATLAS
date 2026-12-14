@@ -33,7 +33,7 @@
   },
   {
     "page": 6,
-    "title": "Trang 6: Hình thể & Địa hình (Phía Bắc)",
+    "title": "Trang 6: Việt Nam nhìn từ vũ trụ",
     "file": "public/data/atlat_pages/page_06.jpg",
     "width": 774,
     "height": 1100,
@@ -41,7 +41,7 @@
   },
   {
     "page": 7,
-    "title": "Trang 7: Hình thể & Địa hình (Phía Nam) - Mốc toạ độ & Đường cơ sở",
+    "title": "Trang 7: Hình thể, biển và hải đảo",
     "file": "public/data/atlat_pages/page_07.jpg",
     "width": 774,
     "height": 1100,
@@ -49,7 +49,7 @@
   },
   {
     "page": 8,
-    "title": "Trang 8: Khí hậu chung & 15 Trạm khí tượng",
+    "title": "Trang 8: Khí hậu",
     "file": "public/data/atlat_pages/page_08.jpg",
     "width": 763,
     "height": 1100,
@@ -57,7 +57,7 @@
   },
   {
     "page": 9,
-    "title": "Trang 9: Các miền khí hậu & Lượng mưa, nhiệt độ",
+    "title": "Trang 9: Biến đổi khí hậu",
     "file": "public/data/atlat_pages/page_09.jpg",
     "width": 782,
     "height": 1100,
@@ -65,7 +65,7 @@
   },
   {
     "page": 10,
-    "title": "Trang 10: Các hệ thống sông ngòi Việt Nam",
+    "title": "Trang 10: Hệ thống sông, hồ",
     "file": "public/data/atlat_pages/page_10.jpg",
     "width": 774,
     "height": 1100,
@@ -73,7 +73,7 @@
   },
   {
     "page": 13,
-    "title": "Trang 13: Địa chất & Khoáng sản",
+    "title": "Trang 13: Khoáng sản",
     "file": "public/data/atlat_pages/page_13.jpg",
     "width": 774,
     "height": 1100,
@@ -81,7 +81,7 @@
   },
   {
     "page": 18,
-    "title": "Trang 18: Kinh tế chung - Các vùng kinh tế & Quy mô GRDP",
+    "title": "Trang 18: Kinh tế chung (GRDP, cơ cấu kinh tế)",
     "file": "public/data/atlat_pages/page_18.jpg",
     "width": 774,
     "height": 1100,
@@ -97,7 +97,7 @@
   },
   {
     "page": 21,
-    "title": "Trang 21: Công nghiệp chung",
+    "title": "Trang 21: Lâm nghiệp và thuỷ sản",
     "file": "public/data/atlat_pages/page_21.jpg",
     "width": 760,
     "height": 1100,
@@ -105,7 +105,7 @@
   },
   {
     "page": 22,
-    "title": "Trang 22: Các ngành công nghiệp trọng điểm",
+    "title": "Trang 22: Công nghiệp chung",
     "file": "public/data/atlat_pages/page_22.jpg",
     "width": 782,
     "height": 1100,
@@ -113,7 +113,7 @@
   },
   {
     "page": 23,
-    "title": "Trang 23: Giao thông vận tải & Thương mại",
+    "title": "Trang 23: Một số ngành công nghiệp",
     "file": "public/data/atlat_pages/page_23.jpg",
     "width": 771,
     "height": 1100,
