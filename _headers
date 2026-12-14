@@ -24,14 +24,15 @@
   Cache-Control: public, max-age=300, must-revalidate
   Access-Control-Allow-Origin: *
 
+# Thư viện bên thứ ba (đổi bản thì đổi tên thư mục): Cache 7 ngày
+/vendor/*
+  Cache-Control: public, max-age=604800
+
 # 4. HTML chính (Single-Page Application): Tuyệt đối không cache
 /
   Cache-Control: no-cache, no-store, must-revalidate
 
 /index.html
-  Cache-Control: no-cache, no-store, must-revalidate
-
-/200.html
   Cache-Control: no-cache, no-store, must-revalidate
 
 # 5. Global Security Headers (Khai báo duy nhất 1 lần cho mọi route, chống duplicate)
