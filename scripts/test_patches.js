@@ -11,26 +11,16 @@ console.log(' - "Đắk Lắk" ->', normalizeVN('Đắk Lắk'));
 console.assert(normalizeVN('Cẩm Phả') === 'cam pha', 'normalizeVN failed for Cẩm Phả');
 console.assert(normalizeVN('Bô-xít') === 'bo-xit', 'normalizeVN failed for Bô-xít');
 
-// 2. Test parseVNNumber
-function parseVNNumber(val) {
-  if (typeof val === 'number') return val;
-  let s = String(val || '').trim().replace(/\s+/g, '').replace(/%/g, '');
-  if (s.includes('.') && s.includes(',')) {
-    s = s.replace(/\./g, '').replace(',', '.');
-  } else if (s.includes(',')) {
-    s = s.replace(',', '.');
-  }
-  const num = parseFloat(s);
-  return isNaN(num) ? null : num;
+// 2. Test parseVNNumber (hàm thật trong js/geo-calculator.js)
+const assert = require('assert');
+const { parseVNNumber } = require('./lib/load-modules').loadModules('js/geo-calculator.js').GeoCalculator;
+for (const [input, expected] of [
+  ['1.254,5', 1254.5], ['18,4', 18.4], ['18.4', 18.4], ['+28,0%', 28], ['-12,6', -12.6], ['\u221212,6', -12.6],
+  ['1.234.567', 1234567], ['1,234,567', 1234567], ['1 234,5', 1234.5], ['', 0]
+]) {
+  assert.strictEqual(parseVNNumber(input), expected, `parseVNNumber("${input}")`);
 }
-console.log('\n[+] parseVNNumber tests:');
-console.log(' - "1.254,5" ->', parseVNNumber('1.254,5'));
-console.log(' - "18,4" ->', parseVNNumber('18,4'));
-console.log(' - "18.4" ->', parseVNNumber('18.4'));
-console.log(' - "+28,0%" ->', parseVNNumber('+28,0%'));
-console.assert(parseVNNumber('1.254,5') === 1254.5, 'parseVNNumber failed for 1.254,5');
-console.assert(parseVNNumber('18,4') === 18.4, 'parseVNNumber failed for 18,4');
-console.assert(parseVNNumber('+28,0%') === 28.0, 'parseVNNumber failed for +28,0%');
+console.log('[+] parseVNNumber: OK');
 
 // 3. Test Single-pass Regex Highlight
 const rawPrompt = 'Biểu đồ nào thể hiện tốc độ tăng trưởng và tăng trưởng sản lượng?';
