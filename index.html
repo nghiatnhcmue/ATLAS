@@ -49,8 +49,6 @@
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
 
-<!-- Tesseract.js CDN (Client-side OCR for Chart Table Image Recognition) -->
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
 
   <!-- Anti-cache meta headers for live updates -->
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -66,7 +64,7 @@
   <!-- ====================================================================== -->
   <!-- TOP HEADER (HEIGHT: 56px/64px, RESPONSIVE & Z-INDEX: 2000)             -->
   <!-- ====================================================================== -->
-  <header class="h-14 sm:h-16 shrink-0 app-header bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-2 sm:px-6 flex items-center justify-between shadow-sm gap-1.5 sm:gap-2 max-w-full overflow-hidden">
+  <header class="shrink-0 app-header bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 py-1.5 lg:py-0 lg:h-16 flex flex-wrap lg:flex-nowrap items-center justify-between shadow-sm gap-1.5 sm:gap-2 max-w-full overflow-hidden">
     
     <!-- Brand Identity -->
     <div class="flex items-center space-x-2 sm:space-x-3 shrink-0">
@@ -78,46 +76,47 @@
           <span class="font-bold text-xs sm:text-base tracking-tight text-slate-900 dark:text-white">
             GeoAtlas <span class="hidden sm:inline">Interactive</span>
           </span>
-          <span class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-900 hidden lg:inline-flex">
+          <span class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-900 hidden xl:inline-flex">
             Chuẩn Thi THPT 2026 • GDPT 2018
           </span>
         </div>
-        <p class="text-[10px] sm:text-[11px] text-slate-500 hidden md:block">Kỹ năng Atlat &bull; Nhận dạng Biểu đồ &bull; Máy tính Địa lý</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden md:block lg:hidden xl:block">Kỹ năng Atlat &bull; Nhận dạng Biểu đồ &bull; Máy tính Địa lý</p>
       </div>
     </div>
 
-    <!-- Center: 3 Segmented Pill Controls (Responsive on Mobile) -->
-    <nav class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 sm:p-1 rounded-xl border border-slate-200 dark:border-slate-700 shadow-inner overflow-x-auto no-scrollbar min-w-0">
+    <!-- Center: 3 phân hệ. Dưới 1024px nằm riêng một hàng và chia đều; nhãn đầy đủ chỉ hiện khi đủ chỗ -->
+    <nav aria-label="Phân hệ" class="order-last lg:order-none w-full lg:w-auto flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 sm:p-1 rounded-xl border border-slate-200 dark:border-slate-700 shadow-inner shrink-0">
       <button 
         data-tab-target="mode-atlas" 
-        class="mode-nav-btn segmented-pill-btn px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 sm:space-x-1.5 bg-blue-600 text-white shadow-sm shrink-0"
+        class="mode-nav-btn segmented-pill-btn px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-xs font-semibold flex flex-1 lg:flex-none items-center justify-center space-x-1 sm:space-x-1.5 whitespace-nowrap bg-blue-600 text-white shadow-sm"
+        aria-current="page"
       >
         <span>🗺️</span>
-        <span class="hidden md:inline">1. Atlat Số Thông Minh</span>
-        <span class="md:hidden text-[11px]">Atlat Số</span>
+        <span class="hidden min-[1760px]:inline">1. Atlat Số Thông Minh</span>
+        <span class="min-[1760px]:hidden">1. Atlat Số</span>
       </button>
 
       <button 
         data-tab-target="mode-charts" 
-        class="mode-nav-btn segmented-pill-btn px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 sm:space-x-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white shrink-0"
+        class="mode-nav-btn segmented-pill-btn px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-xs font-semibold flex flex-1 lg:flex-none items-center justify-center space-x-1 sm:space-x-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
       >
         <span>📊</span>
-        <span class="hidden md:inline">2. Nhận Dạng Biểu Đồ</span>
-        <span class="md:hidden text-[11px]">Biểu Đồ</span>
+        <span class="hidden min-[1760px]:inline">2. Nhận Dạng Biểu Đồ</span>
+        <span class="min-[1760px]:hidden">2. Biểu Đồ</span>
       </button>
 
       <button 
         data-tab-target="mode-calc" 
-        class="mode-nav-btn segmented-pill-btn px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 sm:space-x-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white shrink-0"
+        class="mode-nav-btn segmented-pill-btn px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-xs font-semibold flex flex-1 lg:flex-none items-center justify-center space-x-1 sm:space-x-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
       >
         <span>🧮</span>
-        <span class="hidden md:inline">3. Máy Tính & Công Thức</span>
-        <span class="md:hidden text-[11px]">Máy Tính</span>
+        <span class="hidden min-[1760px]:inline">3. Máy Tính & Công Thức</span>
+        <span class="min-[1760px]:hidden">3. Máy Tính</span>
       </button>
     </nav>
 
     <!-- Hộp Tìm Kiếm & Hỏi Đáp Thông Minh (Smart Geo-Search & Expert Assistant) -->
-    <div class="relative hidden lg:flex items-center w-52 xl:w-72 mx-2">
+    <div class="relative hidden lg:flex items-center w-52 min-[1760px]:w-64">
       <div class="relative w-full">
         <span class="absolute inset-y-0 left-0 flex items-center pl-2.5 pointer-events-none text-indigo-500 text-xs">✨</span>
         <input 
@@ -145,7 +144,7 @@
         <span>✨</span>
         <span class="hidden sm:inline">Hỏi Đáp</span>
       </button>
-      <div class="hidden xl:flex items-center space-x-1.5 text-xs px-3 py-1.5 rounded-full bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300 border border-red-200 dark:border-red-900 font-semibold shadow-sm">
+      <div class="hidden min-[1440px]:flex items-center space-x-1.5 text-xs px-3 py-1.5 rounded-full bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300 border border-red-200 dark:border-red-900 font-semibold shadow-sm">
         <span>🇻🇳</span>
         <span>Hoàng Sa & Trường Sa: Chủ quyền Việt Nam</span>
       </div>
@@ -224,19 +223,19 @@
             <select id="atlat-book-page-select" onchange="AtlasEngine.selectAtlatBookPage(this.value)" class="text-xs font-semibold py-1 px-2 rounded-md border-0 bg-transparent text-slate-800 dark:text-slate-100 max-w-[180px] sm:max-w-[260px] truncate focus:ring-1 focus:ring-blue-500">
               <option value="1">Trang 1: Bìa Atlat Địa lí Việt Nam 2026</option>
               <option value="3">Trang 3: Kí hiệu chung</option>
-              <option value="4" selected>Trang 4: Hành chính (Phía Bắc & Bắc Trung Bộ)</option>
-              <option value="5">Trang 5: Hành chính (Phía Nam) & Bảng 34 đơn vị</option>
-              <option value="6">Trang 6: Hình thể & Địa hình (Phía Bắc)</option>
-              <option value="7">Trang 7: Hình thể (Phía Nam) & Đường cơ sở</option>
-              <option value="8">Trang 8: Khí hậu chung & 15 Trạm khí tượng</option>
-              <option value="9">Trang 9: Các miền khí hậu & Lượng mưa, nhiệt độ</option>
-              <option value="10">Trang 10: Các hệ thống sông ngòi Việt Nam</option>
-              <option value="13">Trang 13: Địa chất & Khoáng sản</option>
-              <option value="18">Trang 18: Kinh tế chung & Quy mô GRDP</option>
+              <option value="4" selected>Trang 4: Hành chính (Phía Bắc &amp; Bắc Trung Bộ)</option>
+              <option value="5">Trang 5: Hành chính (Phía Nam) &amp; Bảng diện tích, dân số 34 đơn vị</option>
+              <option value="6">Trang 6: Việt Nam nhìn từ vũ trụ</option>
+              <option value="7">Trang 7: Hình thể, biển và hải đảo</option>
+              <option value="8">Trang 8: Khí hậu</option>
+              <option value="9">Trang 9: Biến đổi khí hậu</option>
+              <option value="10">Trang 10: Hệ thống sông, hồ</option>
+              <option value="13">Trang 13: Khoáng sản</option>
+              <option value="18">Trang 18: Kinh tế chung (GRDP, cơ cấu kinh tế)</option>
               <option value="19">Trang 19: Nông nghiệp chung</option>
-              <option value="21">Trang 21: Công nghiệp chung</option>
-              <option value="22">Trang 22: Các ngành công nghiệp trọng điểm</option>
-              <option value="23">Trang 23: Giao thông vận tải & Thương mại</option>
+              <option value="21">Trang 21: Lâm nghiệp và thuỷ sản</option>
+              <option value="22">Trang 22: Công nghiệp chung</option>
+              <option value="23">Trang 23: Một số ngành công nghiệp</option>
             </select>
             <button onclick="AtlasEngine.nextAtlatBookPage()" title="Trang tiếp" class="p-1 sm:px-2 rounded-md hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold transition">▶</button>
           </div>
@@ -564,8 +563,9 @@
             <select onchange="AtlasEngine.renderIndustrialCenters(this.value)" class="w-full text-xs p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none">
               <option value="all">-- Phân cấp quy mô GRDP (Atlat GD, tr.18) --</option>
               <option value="very_large">Từ 1 000 nghìn tỉ đồng trở lên (TP.HCM, Hà Nội)</option>
-              <option value="large">Từ 300 đến dưới 1 000 nghìn tỉ (Hải Phòng, Biên Hòa, Vũng Tàu...)</option>
-              <option value="medium">Từ 100 đến dưới 300 nghìn tỉ (Đà Nẵng, Cần Thơ, Nha Trang...)</option>
+              <option value="large">Từ 300 đến dưới 1 000 nghìn tỉ (Hải Phòng, Bắc Ninh, Đồng Nai...)</option>
+              <option value="medium">Từ 100 đến dưới 300 nghìn tỉ (Đà Nẵng, Cần Thơ, Nghệ An...)</option>
+              <option value="small">Dưới 100 nghìn tỉ (Huế, Sơn La, Lai Châu...)</option>
             </select>
           </div>
 
@@ -613,7 +613,7 @@
 
             <!-- Lớp trang chính hiện tại -->
             <div id="atlat-book-main-layer" class="atlat-book-layer atlat-main-layer">
-              <img id="atlat-book-page-img" src="./public/data/atlat_pages/page_04.jpg?v=2026.3.16" alt="Trang 4: Hành chính (Phía Bắc & Bắc Trung Bộ)" class="max-w-none shadow-2xl rounded-sm pointer-events-none select-none" />
+              <img id="atlat-book-page-img" alt="Trang 4: Hành chính (Phía Bắc & Bắc Trung Bộ)" class="max-w-none shadow-2xl rounded-sm pointer-events-none select-none" />
               <!-- Đổ bóng gáy sách chuẩn mực -->
               <div class="atlat-book-spine-shadow"></div>
             </div>
@@ -1318,6 +1318,7 @@
   </div>
 
   <!-- Core JavaScript Modules (Master Embedded Atlat Data first) with Cache-Buster -->
+  <script src="./js/geo-utils.js?v=2026.3.16"></script>
   <script src="./js/atlat-data.js?v=2026.3.16"></script>
   <script src="./js/atlas-engine.js?v=2026.3.16"></script>
   <script src="./js/chart-trainer.js?v=2026.3.16"></script>

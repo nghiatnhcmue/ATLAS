@@ -41,6 +41,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // Đóng modal khi bấm Escape hoặc click nền mờ ngoài modal
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      // Hộp trợ lí nằm trên cùng nên đóng trước, các hộp bên dưới giữ nguyên
+      if (window.GeoSmartAssistant?.closeTopmost()) return;
       AtlasEngine.closeSymbolHandbook();
       AtlasEngine.closeCompareModal();
       AtlasEngine.closeMiniGame();
@@ -76,9 +78,11 @@ function setupModes() {
       modeButtons.forEach(b => {
         b.classList.remove("bg-blue-600", "text-white", "shadow-sm");
         b.classList.add("text-slate-600", "dark:text-slate-400");
+        b.removeAttribute("aria-current");
       });
       btn.classList.remove("text-slate-600", "dark:text-slate-400");
       btn.classList.add("bg-blue-600", "text-white", "shadow-sm");
+      btn.setAttribute("aria-current", "page");
 
       // Cập nhật hiển thị view
       modeViews.forEach(v => v.classList.add("hidden"));
@@ -151,7 +155,7 @@ function setupSearch() {
 
 /**
  * Hiển thị thông báo khi hệ thống kích hoạt TẦNG 3 Dữ liệu Hạt giống (CORS / Offline)
- * Đặt z-index: 2000 (app-toast)
+ * z-index 9900: nổi trên mọi hộp thoại (hộp trợ lí 9500, cài đặt AI 9600)
  */
 let offlineToastShown = false;
 window.showOfflineToast = function () {
@@ -160,7 +164,7 @@ window.showOfflineToast = function () {
 
   const toast = document.createElement("div");
   toast.id = "geoatlas-offline-toast";
-  toast.className = "fixed bottom-4 right-4 z-[2000] app-toast flex items-center space-x-3 px-4 py-3 bg-amber-500 text-white rounded-2xl shadow-xl border border-amber-400 font-sans text-xs font-semibold animate-bounce transition-all duration-300";
+  toast.className = "fixed bottom-4 right-4 z-[9900] app-toast flex items-center space-x-3 px-4 py-3 bg-amber-500 text-white rounded-2xl shadow-xl border border-amber-400 font-sans text-xs font-semibold animate-bounce transition-all duration-300";
   toast.innerHTML = `
     <span class="text-base">🛡️</span>
     <div>
@@ -190,8 +194,12 @@ window.showAppToast = function (msg) {
 
   const toast = document.createElement("div");
   toast.id = "geoatlas-app-toast";
-  toast.className = "fixed bottom-5 left-1/2 -translate-x-1/2 z-[2000] app-toast flex items-center space-x-2 px-4 py-2.5 bg-slate-900/95 text-white dark:bg-slate-100 dark:text-slate-900 rounded-xl shadow-xl text-xs font-semibold border border-slate-700 dark:border-slate-300 transition-all duration-300";
-  toast.innerHTML = `<span>${msg}</span>`;
+  toast.className = "fixed bottom-5 left-1/2 -translate-x-1/2 z-[9900] app-toast flex items-center space-x-2 px-4 py-2.5 bg-slate-900/95 text-white dark:bg-slate-100 dark:text-slate-900 rounded-xl shadow-xl text-xs font-semibold border border-slate-700 dark:border-slate-300 transition-all duration-300";
+  toast.setAttribute("role", "status");
+  // textContent: thông báo có thể chứa chữ người dùng vừa gõ (ví dụ ô tìm tỉnh)
+  const text = document.createElement("span");
+  text.textContent = msg;
+  toast.appendChild(text);
 
   document.body.appendChild(toast);
 

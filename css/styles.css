@@ -106,8 +106,13 @@ table, .tabular-nums, font-mono {
 .app-header {
   z-index: 2000 !important;
 }
-.app-modal, .app-toast {
+.app-modal {
   z-index: 2000 !important;
+}
+
+/* Nổi trên mọi hộp thoại, kể cả hộp trợ lí (9500) và cài đặt AI (9600) */
+.app-toast {
+  z-index: 9900 !important;
 }
 
 /* ==========================================================================
@@ -510,9 +515,9 @@ table, .tabular-nums, font-mono {
     overflow-y: visible !important;
   }
 
-  /* Compact header on mobile */
+  /* Header hai hàng trên điện thoại, máy tính bảng: hàng dưới dành cho 3 phân hệ */
   .app-header {
-    height: 3.5rem !important; /* 56px */
+    height: auto !important;
     padding-left: 0.75rem !important;
     padding-right: 0.75rem !important;
   }
@@ -915,7 +920,7 @@ html, body {
 
 /* Nút zoom bản đồ ở góc trên bên trái tách biệt khỏi toolbar */
 .leaflet-top.leaflet-left {
-  top: 10px;
+  top: 56px;
   left: 10px;
   z-index: 850;
 }
