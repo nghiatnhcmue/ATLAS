@@ -184,8 +184,19 @@ const AtlasEngine = (function () {
     agriculture: false,     // Lớp 4
     minerals_power: false,  // Lớp 5
     industrial: false,      // Lớp 6
-    transportation: false   // Lớp 7 (Atlat GD, tr.23)
+    transportation: false   // Lớp 7 (Atlat GD, tr.24)
   };
+
+  // Mỗi lần bật/tắt lớp thì tăng số này. Hàm vẽ so lại sau khi chờ tải dữ liệu để biết
+  // người dùng đã tắt lớp trong lúc chờ hay chưa, tránh vẽ lại một lớp đã tắt.
+  const layerToggleCount = {};
+  function setLayerActive(name, visible) {
+    activeLayers[name] = !!visible;
+    layerToggleCount[name] = (layerToggleCount[name] || 0) + 1;
+  }
+  function wasTurnedOffWhileLoading(name, countBeforeLoading) {
+    return (layerToggleCount[name] || 0) !== countBeforeLoading && !activeLayers[name];
+  }
 
   // BUG-02: 6 Vùng Kinh Tế Chuẩn Atlat GD, tr.5 & tr.18
   const REGION_COLORS = {
@@ -250,6 +261,71 @@ const AtlasEngine = (function () {
     "Cao Bằng": 4, "Lạng Sơn": 4, "Tuyên Quang": 4, "Lào Cai": 4, "Điện Biên": 4, "Lai Châu": 4, "Sơn La": 4, "Hà Tĩnh": 4, "Quảng Trị": 4, "Hà Giang": 4, "Bắc Kạn": 4, "Yên Bái": 4, "Hòa Bình": 4, "Quảng Bình": 4
   };
 
+  // 34 đơn vị hành chính: đọc trực tiếp trên Atlat GD tr.18, số liệu năm 2024.
+  //   perCapita: màu nền   = GRDP bình quân đầu người (1: từ 125; 2: 100 - dưới 125; 3: 75 - dưới 100; 4: dưới 75 triệu đồng)
+  //   scale:     vòng tròn = quy mô GRDP              (1: từ 1 000; 2: 300 - dưới 1 000; 3: 100 - dưới 300; 4: dưới 100 nghìn tỉ đồng)
+  // Cột scale phải khớp scale_tier trong scripts/build_34_economic_centers.py (có test kiểm tra).
+  const GRDP_TIERS_34 = {
+    "Hà Nội": { perCapita: 1, scale: 1 }, "Hồ Chí Minh": { perCapita: 1, scale: 1 },
+    "Bắc Ninh": { perCapita: 1, scale: 2 }, "Quảng Ninh": { perCapita: 1, scale: 2 },
+    "Hải Phòng": { perCapita: 1, scale: 2 }, "Đồng Nai": { perCapita: 1, scale: 2 },
+    "Thái Nguyên": { perCapita: 2, scale: 3 }, "Khánh Hoà": { perCapita: 2, scale: 3 }, "Tây Ninh": { perCapita: 2, scale: 2 },
+    "Lào Cai": { perCapita: 3, scale: 3 }, "Phú Thọ": { perCapita: 3, scale: 2 }, "Hưng Yên": { perCapita: 3, scale: 3 },
+    "Ninh Bình": { perCapita: 3, scale: 2 }, "Thanh Hoá": { perCapita: 3, scale: 2 }, "Hà Tĩnh": { perCapita: 3, scale: 3 },
+    "Đà Nẵng": { perCapita: 3, scale: 3 }, "Quảng Ngãi": { perCapita: 3, scale: 3 }, "Gia Lai": { perCapita: 3, scale: 3 },
+    "Lâm Đồng": { perCapita: 3, scale: 2 }, "Vĩnh Long": { perCapita: 3, scale: 3 }, "Đồng Tháp": { perCapita: 3, scale: 3 },
+    "Cần Thơ": { perCapita: 3, scale: 3 },
+    "Cao Bằng": { perCapita: 4, scale: 4 }, "Tuyên Quang": { perCapita: 4, scale: 4 }, "Lạng Sơn": { perCapita: 4, scale: 4 },
+    "Điện Biên": { perCapita: 4, scale: 4 }, "Lai Châu": { perCapita: 4, scale: 4 }, "Sơn La": { perCapita: 4, scale: 4 },
+    "Huế": { perCapita: 4, scale: 4 }, "Nghệ An": { perCapita: 4, scale: 3 }, "Quảng Trị": { perCapita: 4, scale: 3 },
+    "Đắk Lắk": { perCapita: 4, scale: 3 }, "An Giang": { perCapita: 4, scale: 3 }, "Cà Mau": { perCapita: 4, scale: 3 }
+  };
+  const GRDP_PER_CAPITA_LABELS = {
+    1: "Từ 125 triệu đồng/người trở lên",
+    2: "100 đến dưới 125 triệu đồng/người",
+    3: "75 đến dưới 100 triệu đồng/người",
+    4: "Dưới 75 triệu đồng/người"
+  };
+  const GRDP_SCALE_LABELS = {
+    1: "Từ 1 000 nghìn tỉ đồng trở lên",
+    2: "300 đến dưới 1 000 nghìn tỉ đồng",
+    3: "100 đến dưới 300 nghìn tỉ đồng",
+    4: "Dưới 100 nghìn tỉ đồng"
+  };
+
+  const provinceKey = (name) => normalizeVN(stripProvincePrefix(name));
+  const indexByProvince = (table) => Object.keys(table).reduce((out, name) => {
+    out[provinceKey(name)] = table[name];
+    return out;
+  }, {});
+  const GRDP_TIERS_34_BY_KEY = indexByProvince(GRDP_TIERS_34);
+  const GRDP_TIERS_63_BY_KEY = indexByProvince(GRDP_PER_CAPITA_TIERS);
+
+  const NO_DATA_COLOR = "#cbd5e1";
+
+  // Trả về { perCapita, scale }; giá trị null nghĩa là Atlat không có số liệu cho đơn vị đó.
+  // Đơn vị mới trùng tên tỉnh cũ (Lâm Đồng, Gia Lai...) nên phải phân biệt bằng trường merged_from.
+  function getGrdpTiers(p) {
+    const key = provinceKey(p.name);
+    if (Array.isArray(p.merged_from)) return GRDP_TIERS_34_BY_KEY[key] || { perCapita: null, scale: null };
+    return { perCapita: GRDP_TIERS_63_BY_KEY[key] || null, scale: null };
+  }
+
+  // Đơn vị cũ → đơn vị mới, để chú thích thêm cho những đối tượng còn ghi tên tỉnh trước 01/7/2025
+  const MERGED_INTO = {
+    "Hà Giang": "Tuyên Quang", "Yên Bái": "Lào Cai", "Bắc Kạn": "Thái Nguyên", "Vĩnh Phúc": "Phú Thọ", "Hòa Bình": "Phú Thọ",
+    "Bắc Giang": "Bắc Ninh", "Hải Dương": "Hải Phòng", "Thái Bình": "Hưng Yên", "Hà Nam": "Ninh Bình", "Nam Định": "Ninh Bình",
+    "Quảng Bình": "Quảng Trị", "Quảng Nam": "Đà Nẵng", "Kon Tum": "Quảng Ngãi", "Bình Định": "Gia Lai", "Phú Yên": "Đắk Lắk",
+    "Ninh Thuận": "Khánh Hoà", "Bình Thuận": "Lâm Đồng", "Đắk Nông": "Lâm Đồng", "Long An": "Tây Ninh", "Bình Phước": "Đồng Nai",
+    "Bình Dương": "TP. Hồ Chí Minh", "Bà Rịa - Vũng Tàu": "TP. Hồ Chí Minh", "Bến Tre": "Vĩnh Long", "Trà Vinh": "Vĩnh Long",
+    "Tiền Giang": "Đồng Tháp", "Kiên Giang": "An Giang", "Hậu Giang": "Cần Thơ", "Sóc Trăng": "Cần Thơ", "Bạc Liêu": "Cà Mau"
+  };
+  const MERGED_INTO_BY_KEY = indexByProvince(MERGED_INTO);
+  function withCurrentProvince(name) {
+    const now = provinceMode === "34" ? MERGED_INTO_BY_KEY[provinceKey(name)] : null;
+    return now ? `${name} cũ (nay thuộc ${now})` : (name || "");
+  }
+
   const CHOROPLETH_PALETTES = {
     density: {
       id: "density",
@@ -267,14 +343,14 @@ const AtlasEngine = (function () {
     grdp: {
       id: "grdp",
       title: "GRDP bình quân đầu người (triệu đồng)",
-      source: "Atlat GD, tr.18 (Kinh tế chung)",
+      source: "Atlat GD, tr.18 (Kinh tế chung, năm 2024)",
       ranges: [
         { max: 1, color: "#1e3a8a", label: "Từ 125 triệu đồng trở lên" },
         { max: 2, color: "#2563eb", label: "100 đến dưới 125 triệu đồng" },
         { max: 3, color: "#f59e0b", label: "75 đến dưới 100 triệu đồng" },
         { max: 4, color: "#fef08a", label: "Dưới 75 triệu đồng" }
       ],
-      getValue: (p) => GRDP_PER_CAPITA_TIERS[p.name] || 3
+      getValue: (p) => getGrdpTiers(p).perCapita
     },
     area: {
       id: "area",
@@ -285,7 +361,7 @@ const AtlasEngine = (function () {
         { max: 5000, color: "#c4b5fd", label: "2 000 - 5 000 km²" },
         { max: 8000, color: "#8b5cf6", label: "5 000 - 8 000 km²" },
         { max: 12000, color: "#6d28d9", label: "8 000 - 12 000 km²" },
-        { max: Infinity, color: "#4c1d95", label: "> 12 000 km² (Nghệ An, Sơn La, Gia Lai...)" }
+        { max: Infinity, color: "#4c1d95", label: "> 12 000 km² (Lâm Đồng, Gia Lai, Đắk Lắk...)" }
       ],
       getValue: (p) => Number(p.area) || 0
     }
@@ -875,7 +951,8 @@ const AtlasEngine = (function () {
   }
 
   // Chuyển đổi 4 Chuyên Đề Bản Đồ Tự Vẽ 100% Theo Chuẩn Atlat (Không Dùng Bất Kỳ API Ngoài Nào)
-  function setAtlatTheme(theme) {
+  // filters (tuỳ chọn): bộ lọc con cho lớp của chuyên đề, ví dụ { topography: "rivers" }
+  function setAtlatTheme(theme, filters = {}) {
     if (!map) return;
     // Chuẩn hoá theme: admin, physical, climate, economic
     if (theme === "vector" || theme === "osm") theme = "admin";
@@ -910,7 +987,7 @@ const AtlasEngine = (function () {
       } else {
         if (map.hasLayer(layerObj)) map.removeLayer(layerObj);
       }
-      activeLayers[chkId.replace("layer-chk-", "")] = isVis;
+      setLayerActive(chkId.replace("layer-chk-", ""), isVis);
       const chk = document.getElementById(chkId);
       if (chk) chk.checked = isVis;
     }
@@ -922,7 +999,7 @@ const AtlasEngine = (function () {
       setSubLayer(layerAgriculture, "layer-chk-agriculture", false);
       setSubLayer(layerTransportation, "layer-chk-transportation", false);
       setSubLayer(layerTopography, "layer-chk-topography", true);
-      ensureLayerData("topography").then(() => renderTopographyLayer());
+      ensureLayerData("topography").then(() => { if (activeLayers.topography) renderTopographyLayer(filters.topography); });
     } else if (theme === "climate") {
       setSubLayer(layerTopography, "layer-chk-topography", false);
       setSubLayer(layerIndustrial, "layer-chk-industrial", false);
@@ -930,7 +1007,7 @@ const AtlasEngine = (function () {
       setSubLayer(layerAgriculture, "layer-chk-agriculture", false);
       setSubLayer(layerTransportation, "layer-chk-transportation", false);
       setSubLayer(layerClimate, "layer-chk-climate", true);
-      ensureLayerData("climate").then(() => renderClimateLayer());
+      ensureLayerData("climate").then(() => { if (activeLayers.climate) renderClimateLayer(filters.climate); });
     } else if (theme === "economic") {
       setSubLayer(layerTopography, "layer-chk-topography", false);
       setSubLayer(layerClimate, "layer-chk-climate", false);
@@ -939,8 +1016,8 @@ const AtlasEngine = (function () {
       setSubLayer(layerIndustrial, "layer-chk-industrial", true);
       setSubLayer(layerMineralsPower, "layer-chk-minerals_power", true);
       Promise.all([ensureLayerData("industrial"), ensureLayerData("power")]).then(() => {
-        renderIndustrialCenters();
-        renderMineralsPowerLayer();
+        if (activeLayers.industrial) renderIndustrialCenters(filters.industrial);
+        if (activeLayers.minerals_power) renderMineralsPowerLayer(filters.minerals_power);
       });
     } else if (theme === "admin") {
       setSubLayer(layerTopography, "layer-chk-topography", false);
@@ -1108,7 +1185,7 @@ const AtlasEngine = (function () {
           layer.bindTooltip(`
             <div class="p-1 font-sans">
               <div class="font-bold text-xs text-red-600">🇻🇳 Đường cơ sở bờ biển Việt Nam</div>
-              <div class="text-[10px] text-slate-500">Nối liền các mốc từ A1 (Hòn Nhạn, Kiên Giang) qua đảo Cồn Cỏ (A11) đến Mũi Trà Cổ (A24, Quảng Ninh) theo chuẩn Atlat GD</div>
+              <div class="text-[10px] text-slate-500">Nối liền các mốc từ A1 (Hòn Nhạn, An Giang) qua đảo Cồn Cỏ (A11) đến Mũi Trà Cổ (A24, Quảng Ninh) theo chuẩn Atlat GD</div>
             </div>
           `, { permanent: false, sticky: true });
         } else {
@@ -1120,11 +1197,11 @@ const AtlasEngine = (function () {
                 <h4>${p.name}</h4>
               </div>
               <div class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed space-y-1">
-                <div>Tỉnh / Thành: <strong>${p.province}</strong></div>
+                <div>Tỉnh / Thành: <strong>${withCurrentProvince(p.province)}</strong></div>
                 <div>Tọa độ: <strong>${lat}°B, ${lng}°Đ</strong></div>
                 <div>Mô tả: ${p.desc}</div>
               </div>
-              <div class="mt-2 text-[10px] font-bold text-blue-600 dark:text-blue-400">Tham chiếu: Atlat GD, tr.7 & 9</div>
+              <div class="mt-2 text-[10px] font-bold text-blue-600 dark:text-blue-400">Tham chiếu: Atlat GD, tr.7</div>
             </div>
           `);
         }
@@ -1383,7 +1460,7 @@ const AtlasEngine = (function () {
           const pal = CHOROPLETH_PALETTES[currentChoroplethMode];
           const val = pal.getValue(p);
           const matched = pal.ranges.find(r => val <= r.max) || pal.ranges[pal.ranges.length - 1];
-          color = matched.color;
+          color = val === null ? NO_DATA_COLOR : matched.color;
         } else if (currentBaseMapMode === "physical") {
           const elevKey = PROVINCE_ELEVATION[p.name] || (p.region_name === "Tây Nguyên" ? "plateau" : "plain_low");
           color = ELEVATION_COLORS[elevKey] || "#86efac";
@@ -1465,16 +1542,20 @@ const AtlasEngine = (function () {
 
         let choroplethBadge = '';
         if (currentChoroplethMode === "density") {
-          choroplethBadge = `<div class="text-[10px] text-rose-600 dark:text-rose-400 font-bold mt-0.5">👥 Mật độ: ${Number(p.density).toLocaleString()} ng/km²</div>`;
+          choroplethBadge = `<div class="text-[10px] text-rose-600 dark:text-rose-400 font-bold mt-0.5">👥 Mật độ: ${formatVNNum(p.density)} người/km²</div>`;
         } else if (currentChoroplethMode === "grdp") {
-          // B-05: ưu tiên lookup chuẩn hoá tên; chỉ dùng p.grdp khi là giá trị thật (khác placeholder 100)
-          const rawGrdp = Number(p.grdp);
-          const grdpVal = GRDP_NORM_LOOKUP[normalizeVN(stripProvincePrefix(p.name))] || (rawGrdp > 0 && rawGrdp !== 100 ? rawGrdp : null);
-          choroplethBadge = grdpVal != null
-            ? `<div class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">💰 GRDP: ${formatVNNum(grdpVal)} nghìn tỉ đồng</div>`
-            : `<div class="text-[10px] text-slate-500 dark:text-slate-400 font-bold mt-0.5">💰 GRDP: Chưa có số liệu 34 đơn vị mới</div>`;
+          // Màu nền là GRDP BÌNH QUÂN đầu người; quy mô (tổng) GRDP ghi riêng để không lẫn hai chỉ tiêu.
+          // GRDP_LOOKUP là tổng GRDP của từng tỉnh CŨ nên chỉ dùng ở chế độ 63 tỉnh.
+          const tiers = getGrdpTiers(p);
+          const oldTotal = Array.isArray(p.merged_from) ? null : GRDP_NORM_LOOKUP[provinceKey(p.name)];
+          const lines = [`💰 Bình quân đầu người: ${GRDP_PER_CAPITA_LABELS[tiers.perCapita] || "chưa có số liệu"}`];
+          if (tiers.scale) lines.push(`🏦 Quy mô GRDP: ${GRDP_SCALE_LABELS[tiers.scale]}`);
+          else if (oldTotal) lines.push(`🏦 Tổng GRDP (tham khảo): ${formatVNNum(oldTotal)} nghìn tỉ đồng`);
+          choroplethBadge = lines
+            .map(line => `<div class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">${line}</div>`)
+            .join("");
         } else if (currentChoroplethMode === "area") {
-          choroplethBadge = `<div class="text-[10px] text-purple-600 dark:text-purple-400 font-bold mt-0.5">📐 Diện tích: ${Number(p.area).toLocaleString()} km²</div>`;
+          choroplethBadge = `<div class="text-[10px] text-purple-600 dark:text-purple-400 font-bold mt-0.5">📐 Diện tích: ${formatVNNum(p.area)} km²</div>`;
         }
 
         const isCity = checkIsCity(p);
@@ -1604,12 +1685,14 @@ const AtlasEngine = (function () {
 
   async function renderTopographyLayer(categoryFilter = "all") {
     currentTopoFilter = categoryFilter;
+    const toggles = layerToggleCount["topography"] || 0;
     if (!geoData.topography) await ensureLayerData("topography");
     if (!geoData.topography) return;
+    if (wasTurnedOffWhileLoading("topography", toggles)) return;
 
     if (map && !map.hasLayer(layerTopography)) {
       map.addLayer(layerTopography);
-      activeLayers["topography"] = true;
+      setLayerActive("topography", true);
       const chk = document.getElementById("layer-chk-topography");
       if (chk) chk.checked = true;
     }
@@ -1756,12 +1839,14 @@ const AtlasEngine = (function () {
 
   async function renderClimateLayer(categoryFilter = "all") {
     currentClimateFilter = categoryFilter;
+    const toggles = layerToggleCount["climate"] || 0;
     if (!geoData.climate) await ensureLayerData("climate");
     if (!geoData.climate) return;
+    if (wasTurnedOffWhileLoading("climate", toggles)) return;
 
     if (map && !map.hasLayer(layerClimate)) {
       map.addLayer(layerClimate);
-      activeLayers["climate"] = true;
+      setLayerActive("climate", true);
       const chk = document.getElementById("layer-chk-climate");
       if (chk) chk.checked = true;
     }
@@ -1988,12 +2073,14 @@ const AtlasEngine = (function () {
   // LỚP 4: NÔNG, LÂM, THỦY SẢN & NGƯ TRƯỜNG (Atlat GD, tr.19 - 21)
   // ===========================================================================
   async function renderAgricultureLayer(categoryFilter = "all") {
+    const toggles = layerToggleCount["agriculture"] || 0;
     if (!geoData.agriculture) await ensureLayerData("agriculture");
     if (!geoData.agriculture) return;
+    if (wasTurnedOffWhileLoading("agriculture", toggles)) return;
 
     if (map && !map.hasLayer(layerAgriculture)) {
       map.addLayer(layerAgriculture);
-      activeLayers["agriculture"] = true;
+      setLayerActive("agriculture", true);
       const chk = document.getElementById("layer-chk-agriculture");
       if (chk) chk.checked = true;
     }
@@ -2014,6 +2101,7 @@ const AtlasEngine = (function () {
         const p = f.properties || {};
         if (p.hidden || p.status === "missing") return false;
         if (categoryFilter === "all") return true;
+        if (categoryFilter === "forestry_fishery") return p.category === "forestry" || p.category === "fishery";
         return p.category === categoryFilter;
       },
       pointToLayer: (feature, latlng) => {
@@ -2061,12 +2149,14 @@ const AtlasEngine = (function () {
   // LỚP 5: KHOÁNG SẢN & NĂNG LƯỢNG (Atlat GD, tr.13 & tr.23)
   // ===========================================================================
   async function renderMineralsPowerLayer(filterType = "all") {
+    const toggles = layerToggleCount["minerals_power"] || 0;
     if (!geoData.minerals) await ensureLayerData("minerals");
     if (!geoData.power) await ensureLayerData("power");
+    if (wasTurnedOffWhileLoading("minerals_power", toggles)) return;
 
     if (map && !map.hasLayer(layerMineralsPower)) {
       map.addLayer(layerMineralsPower);
-      activeLayers["minerals_power"] = true;
+      setLayerActive("minerals_power", true);
       const chk = document.getElementById("layer-chk-minerals_power");
       if (chk) chk.checked = true;
     }
@@ -2186,7 +2276,7 @@ const AtlasEngine = (function () {
           const capText = p.capacity_group || p.capacity_tier || "Dưới 1.000 MW";
           const capColor = isThermal ? "text-rose-600 dark:text-rose-400" : "text-blue-600 dark:text-blue-400";
           
-          let cleanProv = String(p.province || "").replace(/^Tỉnh\s+/i, "").trim();
+          let cleanProv = withCurrentProvince(String(p.province || "").replace(/^Tỉnh\s+/i, "").trim());
 
           const powerTooltipHtml = `
             <div class="p-1.5 text-left font-sans min-w-[240px] max-w-[300px] space-y-1.5">
@@ -2235,12 +2325,14 @@ const AtlasEngine = (function () {
   // LỚP 6: KINH TẾ & CÔNG NGHIỆP - GRDP 4 KHU VỰC (Atlat GD, tr.18 & tr.22)
   // ===========================================================================
   async function renderIndustrialCenters(scaleFilter = "all") {
+    const toggles = layerToggleCount["industrial"] || 0;
     if (!geoData.industrial) await ensureLayerData("industrial");
     if (!geoData.industrial) return;
+    if (wasTurnedOffWhileLoading("industrial", toggles)) return;
 
     if (map && !map.hasLayer(layerIndustrial)) {
       map.addLayer(layerIndustrial);
-      activeLayers["industrial"] = true;
+      setLayerActive("industrial", true);
       const chk = document.getElementById("layer-chk-industrial");
       if (chk) chk.checked = true;
     }
@@ -2248,7 +2340,7 @@ const AtlasEngine = (function () {
     layerIndustrial.clearLayers();
 
     // B-03: UI gửi very_large/large/medium, dữ liệu dùng tier_1..tier_4 → map sang tier
-    const SCALE_FILTER_MAP = { very_large: "tier_1", large: "tier_2", medium: ["tier_3", "tier_4"] };
+    const SCALE_FILTER_MAP = { very_large: "tier_1", large: "tier_2", medium: "tier_3", small: "tier_4" };
 
     const currentZoom = map.getZoom();
     const zoomScale = currentZoom < 6 ? 0.65 : 1.0;
@@ -2257,10 +2349,8 @@ const AtlasEngine = (function () {
       pane: 'pointMarkerPane',
       filter: (f) => {
         if (scaleFilter === "all") return true;
-        const mapped = SCALE_FILTER_MAP[scaleFilter];
         const tier = f.properties.scale_tier || f.properties.scale;
-        if (Array.isArray(mapped)) return mapped.includes(tier);
-        return mapped === tier || tier === scaleFilter;
+        return tier === (SCALE_FILTER_MAP[scaleFilter] || scaleFilter);
       },
       pointToLayer: (feature, latlng) => {
         const p = feature.properties;
@@ -2283,7 +2373,7 @@ const AtlasEngine = (function () {
         const sectorsText = (p.sectors || []).map(s => `
           <div class="flex items-center justify-between space-x-2 text-[10px]">
             <span class="flex items-center space-x-1"><span class="w-2 h-2 rounded-full inline-block shrink-0" style="background:${s.color}"></span><span>${s.sector || s.name}</span></span>
-            <span class="font-bold font-mono">${s.share}%</span>
+            <span class="font-bold font-mono">${p.share_note ? "≈ " : ""}${formatVNNum(s.share)}%</span>
           </div>
         `).join("");
 
@@ -2297,7 +2387,7 @@ const AtlasEngine = (function () {
             <div class="space-y-0.5 pt-1 border-t border-slate-100 dark:border-slate-800 text-slate-700 dark:text-slate-300">
               ${sectorsText}
             </div>
-            <div class="text-[9px] text-slate-400 mt-1 font-mono">${p.source || 'Atlat GD, tr.18'}</div>
+            <div class="text-[9px] text-slate-400 mt-1">${p.share_note || p.source || 'Atlat GD, tr.18'}</div>
           </div>
         `, { permanent: false, sticky: false });
 
@@ -2307,7 +2397,7 @@ const AtlasEngine = (function () {
   }
 
   // ===========================================================================
-  // LỚP 7: GIAO THÔNG VẬN TẢI HUYẾT MẠCH (Atlat GD, tr.23)
+  // LỚP 7: GIAO THÔNG VẬN TẢI HUYẾT MẠCH (Atlat GD, tr.24)
   // Tuyến QL1A, Đường Hồ Chí Minh, Đường sắt Thống Nhất Bắc - Nam, 9 Sân bay, 7 Cụm cảng biển
   // ===========================================================================
   let currentTransportFilter = "all";
@@ -2317,13 +2407,15 @@ const AtlasEngine = (function () {
     if (!layerTransportation) {
       layerTransportation = L.featureGroup().addTo(map);
     }
+    const toggles = layerToggleCount["transportation"] || 0;
     if (!geoData.transportation) await ensureLayerData("transportation");
     const data = geoData.transportation;
     if (!data || !data.features) return;
+    if (wasTurnedOffWhileLoading("transportation", toggles)) return;
 
     if (map && !map.hasLayer(layerTransportation)) {
       map.addLayer(layerTransportation);
-      activeLayers["transportation"] = true;
+      setLayerActive("transportation", true);
       const chk = document.getElementById("layer-chk-transportation");
       if (chk) chk.checked = true;
     }
@@ -2694,7 +2786,7 @@ const AtlasEngine = (function () {
       prompt: "Ký hiệu hình thang màu trắng ở thềm lục địa nước ta thể hiện loại tài nguyên nào?",
       options: ["Khí tự nhiên", "Dầu thô", "Titan", "Cát thủy tinh"],
       correct: "Khí tự nhiên",
-      explanation: "Hình thang viền đen nền trắng là Khí tự nhiên (mỏ Lan Tây, Lan Đỏ ở bể Nam Côn Sơn, mỏ Tiền Hải ở Thái Bình, Atlat GD tr.13 & 23)."
+      explanation: "Hình thang viền đen nền trắng là Khí tự nhiên (mỏ Lan Tây, Lan Đỏ ở bể Nam Côn Sơn, mỏ Tiền Hải ở Hưng Yên (Thái Bình cũ), Atlat GD tr.13 & 23)."
     },
     {
       id: "SYM_04",
@@ -2702,7 +2794,7 @@ const AtlasEngine = (function () {
       prompt: "Ký hiệu tam giác đều màu đen trong bản đồ khoáng sản (Trang 13) là mỏ gì?",
       options: ["Quặng Sắt", "Mangan", "Chì - Kẽm", "Vàng"],
       correct: "Quặng Sắt",
-      explanation: "Tam giác đen là Quặng sắt (mỏ Thạch Khê - Hà Tĩnh, mỏ Trại Cau - Thái Nguyên, Tùng Bá - Hà Giang, Atlat GD tr.13)."
+      explanation: "Tam giác đen là Quặng sắt (mỏ Thạch Khê - Hà Tĩnh, mỏ Trại Cau - Thái Nguyên, Tùng Bá - Tuyên Quang (Hà Giang cũ), Atlat GD tr.13)."
     },
     {
       id: "SYM_05",
@@ -2748,8 +2840,8 @@ const AtlasEngine = (function () {
       id: "SYM_10",
       symbol_svg: `<div class="w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center text-white text-base font-bold shadow">⚓</div>`,
       prompt: "Cụm cảng biển nước sâu cửa ngõ quốc tế lớn nhất miền Nam có khả năng đón tàu mẹ đi Mỹ - Âu (Atlat GD tr.24) là:",
-      options: ["Cái Mép - Thị Vải (TP.HCM / BR-VT)", "Cảng Sài Gòn", "Cảng Quy Nhơn", "Cảng Tiên Sa (Đà Nẵng)"],
-      correct: "Cái Mép - Thị Vải (TP.HCM / BR-VT)",
+      options: ["Cái Mép - Thị Vải (TP. Hồ Chí Minh)", "Cảng Sài Gòn", "Cảng Quy Nhơn", "Cảng Tiên Sa (Đà Nẵng)"],
+      correct: "Cái Mép - Thị Vải (TP. Hồ Chí Minh)",
       explanation: "Cụm cảng nước sâu Cái Mép - Thị Vải (Atlat GD tr.24) là cảng biển loại đặc biệt của Việt Nam."
     },
     {
@@ -2900,7 +2992,7 @@ const AtlasEngine = (function () {
       miniGameScore += 15 + miniGameStreak * 3;
       miniGameStreak += 1;
       if (fbEl) {
-        fbEl.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-bold">🎯 Chính xác!</span> ${silhouetteTarget.name} (${silhouetteTarget.region_name || 'Việt Nam'}, ${Number(silhouetteTarget.area).toLocaleString()} km²)`;
+        fbEl.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-bold">🎯 Chính xác!</span> ${silhouetteTarget.name} (${silhouetteTarget.region_name || 'Việt Nam'}, ${formatVNNum(silhouetteTarget.area)} km²)`;
       }
       setTimeout(pickNextSilhouetteQuestion, 1200);
     } else {
@@ -3490,7 +3582,7 @@ const AtlasEngine = (function () {
             <span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background-color: ${s.color};"></span>
             <span class="text-slate-700 dark:text-slate-300">${s.sector || s.name}</span>
           </div>
-          <span class="font-bold text-slate-900 dark:text-slate-100 font-mono">${s.share}%</span>
+          <span class="font-bold text-slate-900 dark:text-slate-100 font-mono">${props.share_note ? "≈ " : ""}${formatVNNum(s.share)}%</span>
         </div>
       `).join("");
 
@@ -3506,8 +3598,9 @@ const AtlasEngine = (function () {
             Quy mô GRDP: <strong class="text-purple-700 dark:text-purple-300">${props.scale_desc || props.scale_tier || ''}</strong>
           </div>
           <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Cơ cấu GRDP 4 khu vực kinh tế:</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Cơ cấu GRDP năm 2024:</div>
             ${sectorsHtml}
+            ${props.share_note ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">${props.share_note}</div>` : ''}
           </div>
         </div>
       `;
@@ -3553,7 +3646,7 @@ const AtlasEngine = (function () {
           <div class="text-[11px] text-slate-700 dark:text-slate-300 space-y-1">
             <div>Loại năng lượng: <strong>${pType}</strong></div>
             <div>Quy mô công suất: <strong class="${isThermal ? 'text-rose-600' : 'text-blue-600'} font-semibold">${props.capacity_group || (props.capacity_mw ? (props.capacity_mw >= 1000 ? 'Trên 1.000 MW' : 'Dưới 1.000 MW') : 'Chuẩn Atlat GD, tr.23')}</strong></div>
-            <div>Nguồn nhiên liệu / Sông: <strong>${props.river_fuel || 'N/A'}</strong> ${props.province ? `(${(props.province || '').startsWith('Tỉnh ') || (props.province || '').startsWith('Thành phố ') ? props.province : 'Tỉnh ' + props.province})` : ''}</div>
+            <div>Nguồn nhiên liệu / Sông: <strong>${props.river_fuel || 'N/A'}</strong> ${props.province ? `(${withCurrentProvince(/^(Tỉnh|Thành phố) /.test(props.province) ? props.province : 'Tỉnh ' + props.province)})` : ''}</div>
           </div>
         </div>
       `;
@@ -3579,7 +3672,7 @@ const AtlasEngine = (function () {
             ${props.length_km ? `<div><strong>Chiều dài:</strong> <span class="font-bold font-mono text-blue-600 dark:text-blue-400">${formatVNNum(props.length_km)} km</span></div>` : ''}
             ${props.capacity ? `<div><strong>Quy mô / Công suất:</strong> <span class="font-bold text-emerald-600 dark:text-emerald-400">${props.capacity}</span></div>` : ''}
             ${props.pass_provinces ? `<div><strong>Các tỉnh đi qua:</strong> ${props.pass_provinces}</div>` : ''}
-            ${props.province ? `<div><strong>Địa bàn:</strong> ${props.province}</div>` : ''}
+            ${props.province ? `<div><strong>Địa bàn:</strong> ${withCurrentProvince(props.province)}</div>` : ''}
             ${props.role ? `<div><strong>Vai trò chiến lược:</strong> ${props.role}</div>` : ''}
           </div>
           <div class="p-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-[10px] text-amber-800 dark:text-amber-300">
@@ -3634,13 +3727,7 @@ const AtlasEngine = (function () {
       </div>
     `;
 
-    const grdpTier = GRDP_PER_CAPITA_TIERS[props.name] || 3;
-    const grdpTierLabels = {
-      1: "Từ 125 triệu đồng/người trở lên",
-      2: "100 đến dưới 125 triệu đồng/người",
-      3: "75 đến dưới 100 triệu đồng/người",
-      4: "Dưới 75 triệu đồng/người"
-    };
+    const grdpTiers = getGrdpTiers(props);
 
     const isIslandSpecial = props.is_special_island || props.name.includes("Hoàng Sa") || props.name.includes("Trường Sa");
 
@@ -3686,7 +3773,7 @@ const AtlasEngine = (function () {
           </div>
           <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700">
             <span class="text-[9px] text-slate-400 block uppercase font-medium">Dân số (tr.5)</span>
-            <span class="font-bold tabular-nums text-slate-800 dark:text-slate-100 text-[11px]">${formatVNNum(props.pop)} k người</span>
+            <span class="font-bold tabular-nums text-slate-800 dark:text-slate-100 text-[11px]">${formatVNNum(props.pop)} nghìn người</span>
           </div>
           <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700">
             <span class="text-[9px] text-slate-400 block uppercase font-medium">Mật độ (tr.17)</span>
@@ -3694,10 +3781,18 @@ const AtlasEngine = (function () {
           </div>
         </div>
 
-        <!-- Cấp GRDP bình quân đầu người theo Atlat GD tr.18 -->
-        <div class="p-2.5 rounded-lg bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60 flex items-center justify-between text-xs">
-          <span class="text-slate-600 dark:text-slate-400 text-[11px]">GRDP bình quân đầu người:</span>
-          <span class="font-bold text-blue-700 dark:text-blue-300 text-[11px]">${grdpTierLabels[grdpTier]}</span>
+        <!-- GRDP bình quân đầu người và quy mô GRDP theo Atlat GD tr.18 -->
+        <div class="p-2.5 rounded-lg bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60 text-[11px] space-y-1">
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-slate-600 dark:text-slate-400">GRDP bình quân đầu người:</span>
+            <span class="font-bold text-blue-700 dark:text-blue-300 text-right">${GRDP_PER_CAPITA_LABELS[grdpTiers.perCapita] || "Chưa có số liệu"}</span>
+          </div>
+          ${grdpTiers.scale ? `
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-slate-600 dark:text-slate-400">Quy mô GRDP:</span>
+            <span class="font-bold text-blue-700 dark:text-blue-300 text-right">${GRDP_SCALE_LABELS[grdpTiers.scale]}</span>
+          </div>
+          <div class="text-slate-500 dark:text-slate-400">Nguồn: Atlat GD, tr.18 (năm 2024)</div>` : ''}
         </div>
       </div>
     `;
@@ -3744,7 +3839,7 @@ const AtlasEngine = (function () {
             ${pal.title} (${pal.source})
           </div>
           <div class="space-y-0.5 text-[10px]">
-            ${pal.ranges.map(r => `<div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:${r.color}; border: 1px solid rgba(0,0,0,0.1)"></span><span>${r.label}</span></div>`).join("")}
+            ${pal.ranges.concat(provinceMode === "34" ? [] : [{ color: NO_DATA_COLOR, label: "Chưa có số liệu" }]).map(r => `<div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:${r.color}; border: 1px solid rgba(0,0,0,0.1)"></span><span>${r.label}</span></div>`).join("")}
           </div>
         </div>
       `);
@@ -3952,10 +4047,18 @@ const AtlasEngine = (function () {
     }
   }
 
+  function isLayerActive(name) {
+    const layers = {
+      provinces: layerProvinces, topography: layerTopography, climate: layerClimate, agriculture: layerAgriculture,
+      minerals_power: layerMineralsPower, industrial: layerIndustrial, transportation: layerTransportation
+    };
+    return !!(map && activeLayers[name] && layers[name] && map.hasLayer(layers[name]));
+  }
+
   // Bật/tắt lớp độc lập
   async function toggleLayer(name, visible) {
     if (!map) return;
-    activeLayers[name] = !!visible;
+    setLayerActive(name, visible);
 
     const chk = document.getElementById(`layer-chk-${name}`);
     if (chk && chk.checked !== !visible) {
@@ -3965,22 +4068,22 @@ const AtlasEngine = (function () {
     if (visible) {
       if (name === "topography") {
         await renderTopographyLayer();
-        if (!map.hasLayer(layerTopography)) map.addLayer(layerTopography);
+        if (activeLayers[name] && !map.hasLayer(layerTopography)) map.addLayer(layerTopography);
       } else if (name === "climate") {
         await renderClimateLayer();
-        if (!map.hasLayer(layerClimate)) map.addLayer(layerClimate);
+        if (activeLayers[name] && !map.hasLayer(layerClimate)) map.addLayer(layerClimate);
       } else if (name === "agriculture") {
         await renderAgricultureLayer();
-        if (!map.hasLayer(layerAgriculture)) map.addLayer(layerAgriculture);
+        if (activeLayers[name] && !map.hasLayer(layerAgriculture)) map.addLayer(layerAgriculture);
       } else if (name === "minerals_power") {
         await renderMineralsPowerLayer();
-        if (!map.hasLayer(layerMineralsPower)) map.addLayer(layerMineralsPower);
+        if (activeLayers[name] && !map.hasLayer(layerMineralsPower)) map.addLayer(layerMineralsPower);
       } else if (name === "industrial") {
         await renderIndustrialCenters();
-        if (!map.hasLayer(layerIndustrial)) map.addLayer(layerIndustrial);
+        if (activeLayers[name] && !map.hasLayer(layerIndustrial)) map.addLayer(layerIndustrial);
       } else if (name === "transportation") {
         await renderTransportationLayer();
-        if (!map.hasLayer(layerTransportation)) map.addLayer(layerTransportation);
+        if (activeLayers[name] && !map.hasLayer(layerTransportation)) map.addLayer(layerTransportation);
       } else if (name === "provinces") {
         renderProvinces(currentRegionFilter);
         if (!map.hasLayer(layerProvinces)) map.addLayer(layerProvinces);
@@ -4038,17 +4141,17 @@ const AtlasEngine = (function () {
     { page: 3, title: "Trang 3: Kí hiệu chung", file: "./public/data/atlat_pages/page_03.jpg?v=2026.3.11" },
     { page: 4, title: "Trang 4: Hành chính (Phía Bắc & Bắc Trung Bộ)", file: "./public/data/atlat_pages/page_04.jpg?v=2026.3.11" },
     { page: 5, title: "Trang 5: Hành chính (Phía Nam) & Bảng diện tích, dân số 34 đơn vị", file: "./public/data/atlat_pages/page_05.jpg?v=2026.3.11" },
-    { page: 6, title: "Trang 6: Hình thể & Địa hình (Phía Bắc)", file: "./public/data/atlat_pages/page_06.jpg?v=2026.3.11" },
-    { page: 7, title: "Trang 7: Hình thể & Địa hình (Phía Nam) - Mốc toạ độ & Đường cơ sở", file: "./public/data/atlat_pages/page_07.jpg?v=2026.3.11" },
-    { page: 8, title: "Trang 8: Khí hậu chung & 15 Trạm khí tượng", file: "./public/data/atlat_pages/page_08.jpg?v=2026.3.11" },
-    { page: 9, title: "Trang 9: Các miền khí hậu & Lượng mưa, nhiệt độ", file: "./public/data/atlat_pages/page_09.jpg?v=2026.3.11" },
-    { page: 10, title: "Trang 10: Các hệ thống sông ngòi Việt Nam", file: "./public/data/atlat_pages/page_10.jpg?v=2026.3.11" },
-    { page: 13, title: "Trang 13: Địa chất & Khoáng sản", file: "./public/data/atlat_pages/page_13.jpg?v=2026.3.11" },
-    { page: 18, title: "Trang 18: Kinh tế chung - Các vùng kinh tế & Quy mô GRDP", file: "./public/data/atlat_pages/page_18.jpg?v=2026.3.11" },
+    { page: 6, title: "Trang 6: Việt Nam nhìn từ vũ trụ", file: "./public/data/atlat_pages/page_06.jpg?v=2026.3.11" },
+    { page: 7, title: "Trang 7: Hình thể, biển và hải đảo", file: "./public/data/atlat_pages/page_07.jpg?v=2026.3.11" },
+    { page: 8, title: "Trang 8: Khí hậu", file: "./public/data/atlat_pages/page_08.jpg?v=2026.3.11" },
+    { page: 9, title: "Trang 9: Biến đổi khí hậu", file: "./public/data/atlat_pages/page_09.jpg?v=2026.3.11" },
+    { page: 10, title: "Trang 10: Hệ thống sông, hồ", file: "./public/data/atlat_pages/page_10.jpg?v=2026.3.11" },
+    { page: 13, title: "Trang 13: Khoáng sản", file: "./public/data/atlat_pages/page_13.jpg?v=2026.3.11" },
+    { page: 18, title: "Trang 18: Kinh tế chung (GRDP, cơ cấu kinh tế)", file: "./public/data/atlat_pages/page_18.jpg?v=2026.3.11" },
     { page: 19, title: "Trang 19: Nông nghiệp chung", file: "./public/data/atlat_pages/page_19.jpg?v=2026.3.11" },
-    { page: 21, title: "Trang 21: Công nghiệp chung", file: "./public/data/atlat_pages/page_21.jpg?v=2026.3.11" },
-    { page: 22, title: "Trang 22: Các ngành công nghiệp trọng điểm", file: "./public/data/atlat_pages/page_22.jpg?v=2026.3.11" },
-    { page: 23, title: "Trang 23: Giao thông vận tải & Thương mại", file: "./public/data/atlat_pages/page_23.jpg?v=2026.3.11" }
+    { page: 21, title: "Trang 21: Lâm nghiệp và thuỷ sản", file: "./public/data/atlat_pages/page_21.jpg?v=2026.3.11" },
+    { page: 22, title: "Trang 22: Công nghiệp chung", file: "./public/data/atlat_pages/page_22.jpg?v=2026.3.11" },
+    { page: 23, title: "Trang 23: Một số ngành công nghiệp", file: "./public/data/atlat_pages/page_23.jpg?v=2026.3.11" }
   ];
   let atlatPagesManifest = [...DEFAULT_ATLAT_PAGES_MANIFEST];
   let currentAtlatPageNumber = 4;
@@ -4166,14 +4269,14 @@ const AtlasEngine = (function () {
       title: "Hành chính (Phía Bắc & Bắc Trung Bộ)",
       badge: "Vùng I, II, III",
       theme: "admin",
-      target: "Xác định vị trí địa lí, phạm vi lãnh thổ, tiếp giáp biên giới Việt - Trung, Việt - Lào; các tỉnh giáp biển và hải đảo phía Bắc.",
+      target: "Xác định vị trí địa lí, phạm vi lãnh thổ, tiếp giáp biên giới Việt - Trung, Việt - Lào; các đơn vị giáp biển và hải đảo phía Bắc.",
       keyFeatures: [
-        "Điểm cực Bắc: Xã Lũng Cú, huyện Đồng Văn, tỉnh Hà Giang (vĩ độ 23°23'B).",
-        "Điểm cực Tây: Xã Sín Thầu, huyện Mường Nhé, tỉnh Điện Biên (ngã ba biên giới Việt - Trung - Lào A Pa Chải, kinh độ 102°09'Đ).",
-        "Đơn vị vừa giáp biển vừa giáp Trung Quốc: Thành phố Quảng Ninh (Thành phố trực thuộc Trung ương theo NQ 24/8/2026).",
-        "7 tỉnh biên giới phía Bắc giáp Trung Quốc: Quảng Ninh, Lạng Sơn, Cao Bằng, Hà Giang, Lào Cai, Lai Châu, Điện Biên."
+        "Điểm cực Bắc: xã Lũng Cú, tỉnh Tuyên Quang (trước 01/7/2025 thuộc Hà Giang), vĩ độ 23°23'B.",
+        "Điểm cực Tây: xã Sín Thầu, tỉnh Điện Biên (ngã ba biên giới Việt - Trung - Lào A Pa Chải), kinh độ 102°09'Đ.",
+        "Đơn vị vừa giáp biển vừa giáp Trung Quốc: Thành phố Quảng Ninh (trực thuộc Trung ương theo NQ 24/8/2026).",
+        "7 đơn vị giáp Trung Quốc: Quảng Ninh, Lạng Sơn, Cao Bằng, Tuyên Quang, Lào Cai, Lai Châu, Điện Biên."
       ],
-      examTraps: "Điện Biên giáp cả Lào và Trung Quốc tại ngã ba A Pa Chải (không chỉ giáp Lào).",
+      examTraps: "Điện Biên giáp cả Lào và Trung Quốc tại ngã ba A Pa Chải. Tài liệu in trước 01/7/2025 vẫn ghi cực Bắc thuộc Hà Giang: cùng một địa điểm, khác tên đơn vị hành chính.",
       recommendedLayer: "provinces"
     },
     5: {
@@ -4183,176 +4286,207 @@ const AtlasEngine = (function () {
       theme: "admin",
       target: "Khai thác chuẩn xác bảng diện tích, dân số 34 đơn vị hành chính cấp tỉnh (Nghị quyết 202/2025/QH15); vị trí Hoàng Sa, Trường Sa và biển đảo Tổ quốc.",
       keyFeatures: [
-        "Điểm cực Nam: Xã Đất Mũi, huyện Ngọc Hiển, tỉnh Cà Mau (8°34'B).",
-        "Điểm cực Đông (đất liền): Mũi Đôi, xã Vạn Thạnh, Vạn Ninh, tỉnh Khánh Hoà (109°28'Đ).",
-        "9 Thành phố trực thuộc Trung ương: Hà Nội, Hải Phòng, Quảng Ninh, Bắc Ninh, Huế, Đà Nẵng, Đồng Nai, TP. Hồ Chí Minh, Cần Thơ (theo NQ Quốc hội 24/8/2026 & NQ 202/2025/QH15).",
-        "Hai quần đảo chiến lược: Quần đảo Hoàng Sa (TP. Đà Nẵng) và Quần đảo Trường Sa (Tỉnh Khánh Hoà).",
-        "Bảng số liệu 34 đơn vị: Nghệ An có diện tích lớn nhất (16.486,5 km²), TP. Bắc Ninh có mật độ dân số cao bậc nhất; TP. Hồ Chí Minh đông dân nhất."
+        "Điểm cực Nam: xã Đất Mũi, tỉnh Cà Mau (8°34'B).",
+        "Điểm cực Đông (đất liền): Mũi Đôi trên bán đảo Hòn Gốm, tỉnh Khánh Hoà (109°28'Đ).",
+        "9 thành phố trực thuộc Trung ương: Hà Nội, Hải Phòng, Quảng Ninh, Bắc Ninh, Huế, Đà Nẵng, Đồng Nai, TP. Hồ Chí Minh, Cần Thơ (theo NQ Quốc hội 24/8/2026 & NQ 202/2025/QH15).",
+        "Hai quần đảo: Hoàng Sa (TP. Đà Nẵng) và Trường Sa (tỉnh Khánh Hoà).",
+        "Đọc bảng: diện tích lớn nhất là Lâm Đồng (24.233,1 km²), nhỏ nhất là Hưng Yên (2.514,8 km²); đông dân nhất là TP. Hồ Chí Minh (13.608,8 nghìn người), ít dân nhất là Lai Châu (495,5 nghìn người)."
       ],
-      examTraps: "So sánh diện tích hoặc dân số tỉnh thành: luôn đọc chuẩn xác số liệu in tại bảng tr.5 Atlat GD.",
+      examTraps: "Trước sắp xếp, Nghệ An là tỉnh rộng nhất; theo bảng 34 đơn vị thì Lâm Đồng, Gia Lai, Đắk Lắk đều rộng hơn Nghệ An. Mật độ dân số phải tự tính (dân số : diện tích): cao nhất là Hà Nội, khoảng 2.595 người/km².",
       recommendedLayer: "provinces"
     },
     6: {
       page: 6,
-      title: "Hình thể & Địa hình (Phía Bắc)",
-      badge: "Miền Bắc & Đông Bắc Bắc Bộ",
+      title: "Việt Nam nhìn từ vũ trụ",
+      badge: "Ảnh Vệ Tinh",
       theme: "physical",
-      target: "Đặc điểm địa hình miền Bắc: Hướng núi Tây Bắc - Đông Nam và Hướng Vòng Cung; các bậc phân tầng độ cao từ đồng bằng lên núi cao.",
+      target: "Đọc ảnh vệ tinh: nhận ra dãy núi, đồng bằng, bờ biển và các đảo qua màu sắc, sắc độ; liên hệ với bản đồ hình thể ở trang 7.",
       keyFeatures: [
-        "4 Cánh cung Đông Bắc quy tụ tại Tam Đảo: Cánh cung Sông Gâm, Cánh cung Ngân Sơn, Cánh cung Bắc Sơn, Cánh cung Đông Triều.",
-        "Dãy Hoàng Liên Sơn: Hướng Tây Bắc - Đông Nam, có đỉnh Phanxipăng 3.143 m (nóc nhà Đông Dương).",
-        "Các cao nguyên đá vôi Tây Bắc: Mộc Châu, Sơn La, Tà Phình, Sín Chải."
+        "Hướng tây bắc - đông nam: dãy Hoàng Liên Sơn, Trường Sơn Bắc.",
+        "Hướng vòng cung: cánh cung Sông Gâm, Ngân Sơn, Bắc Sơn, Đông Triều (Đông Bắc) và Trường Sơn Nam.",
+        "Dãy Bạch Mã đâm ngang ra biển, ngăn Trường Sơn Bắc với Trường Sơn Nam.",
+        "Hai đồng bằng lớn hiện rõ ở hạ lưu sông Hồng - Thái Bình và sông Cửu Long."
       ],
-      examTraps: "Cánh cung Đông Triều chạy từ Tây sang Đông và nhô ra sát biển vịnh Bắc Bộ (hướng vòng cung lồi ra biển).",
+      examTraps: "Trang này là ảnh vệ tinh nên không có thang màu độ cao. Câu hỏi về độ cao, hướng núi, tên đỉnh núi phải đối chiếu với trang 7.",
       recommendedLayer: "topography"
     },
     7: {
       page: 7,
-      title: "Hình thể (Phía Nam) - Mốc toạ độ & Đường cơ sở",
-      badge: "Trường Sơn Nam & Đường Cơ Sở",
+      title: "Hình thể, biển và hải đảo",
+      badge: "Cả Nước & Đường Cơ Sở",
       theme: "physical",
-      target: "Đặc điểm hình thể miền Nam: Dãy Bạch Mã, khối núi Kon Tum, đỉnh Ngọc Linh (2.598 m), các cao nguyên badan xếp tầng và 11 mốc đường cơ sở ven bờ.",
+      target: "Đặc điểm hình thể cả nước: hướng núi, các bậc độ cao, đồng bằng, cao nguyên; vùng biển, dòng biển, bãi cá, bãi tôm, bãi tắm và đường cơ sở.",
       keyFeatures: [
-        "Dãy Bạch Mã: Đâm ngang ra biển tại vĩ độ 16°B, là ranh giới tự nhiên ngăn cản gió mùa Đông Bắc tràn sâu xuống phía Nam.",
-        "Hệ thống cao nguyên badan Tây Nguyên: Kon Tum, Pleiku, Đắk Lắk, Mơ Nông, Lâm Viên, Di Linh (địa hình phân bậc từ 500m đến 1.500m).",
-        "Hệ thống 11 mốc đường cơ sở ven bờ (A1 Hòn Nhạn đến A11 Đảo Cồn Cỏ) xác định đường cơ sở thẳng để tính chiều rộng lãnh hải 12 hải lý."
+        "Dãy Hoàng Liên Sơn hướng tây bắc - đông nam, có đỉnh Phan-xi-păng cao nhất nước. Bốn cánh cung Đông Bắc chụm về Tam Đảo, mở ra phía bắc và phía đông.",
+        "Dãy Bạch Mã ở khoảng vĩ độ 16°B, đâm ngang ra biển, là ranh giới tự nhiên cản gió mùa Đông Bắc xuống phía nam.",
+        "Các cao nguyên badan xếp tầng: Kon Tum, Pleiku, Đắk Lắk, Mơ Nông, Di Linh.",
+        "Đường cơ sở qua 24 điểm A1 - A24: A1 ở Hòn Nhạn (quần đảo Thổ Chu, An Giang), A11 ở đảo Cồn Cỏ (Quảng Trị), A24 gần Mũi Trà Cổ (Quảng Ninh)."
       ],
-      examTraps: "Điểm A1 ở Hòn Nhạn (Thổ Chu, Kiên Giang), không phải ở Mũi Cà Mau; Điểm A11 ở Đảo Cồn Cỏ (Quảng Trị).",
+      examTraps: "A1 ở Hòn Nhạn, không phải Mũi Cà Mau. Tài liệu cũ chỉ ghi đường cơ sở đến A11 (đảo Cồn Cỏ); bản Atlat này có đủ 24 điểm, kéo tới Trà Cổ.",
       recommendedLayer: "topography"
     },
     8: {
       page: 8,
-      title: "Khí hậu chung & 15 Trạm khí tượng",
-      badge: "Khí Tượng & Nhiệt Ẩm",
+      title: "Khí hậu",
+      badge: "Khí Hậu Chung, Gió & Bão",
       theme: "climate",
-      target: "Khai thác biểu đồ khí hậu của 15 trạm khí tượng tiêu biểu: nhiệt độ trung bình năm, biên độ nhiệt, tổng lượng mưa và tháng mưa cực đại.",
+      target: "Hai miền và bảy vùng khí hậu; gió mùa, gió Tây khô nóng; tần suất và hướng di chuyển của bão theo tháng; biểu đồ nhiệt độ, lượng mưa của 15 trạm.",
       keyFeatures: [
-        "Ranh giới khí hậu: Dãy Bạch Mã phân chia miền khí hậu phía Bắc (có mùa đông lạnh, biên độ nhiệt lớn) và phía Nam (cận xích đạo, 2 mùa mưa - khô rõ rệt).",
-        "Trạm có biên độ nhiệt năm cao nhất: Lạng Sơn (biên độ > 13°C), Hà Nội (biên độ ~ 12,5°C).",
-        "Trạm có biên độ nhiệt năm thấp nhất: Cà Mau, TP. Hồ Chí Minh (< 3,5°C).",
-        "Mùa mưa lệch sang thu - đông: Trạm Huế (tháng cực đại X - XI) và Đà Nẵng."
+        "Miền khí hậu phía Bắc: Tây Bắc, Đông Bắc, Đồng bằng Bắc Bộ, Bắc Trung Bộ. Miền khí hậu phía Nam: Nam Trung Bộ, Tây Nguyên, Nam Bộ.",
+        "Gió mùa Đông Bắc (tháng XI - IV) làm miền Bắc có mùa đông lạnh; gió mùa Tây Nam (tháng V - X) gây mưa lớn cho Nam Bộ và Tây Nguyên; gió Tây khô nóng ảnh hưởng mạnh nhất tới Bắc Trung Bộ.",
+        "Mùa bão từ tháng VI đến tháng XII và chậm dần từ Bắc vào Nam; tháng IX có mũi tên bão dày nhất.",
+        "Biên độ nhiệt năm giảm dần từ Bắc vào Nam: lớn ở Lạng Sơn, Láng (Hà Nội); nhỏ ở Tân Sơn Hòa (TP. Hồ Chí Minh), Cà Mau.",
+        "Huế mưa lệch về thu - đông, nhiều nhất vào tháng X - XI."
       ],
-      examTraps: "Trạm có nhiệt độ tháng lạnh nhất dưới 18°C chỉ có ở miền Bắc (Lạng Sơn, Hà Nội, Sơn La). Miền Nam nhiệt độ quanh năm luôn trên 25°C.",
+      examTraps: "Đà Lạt ở miền khí hậu phía Nam nhưng là trạm có nhiệt độ trung bình năm thấp nhất trong 15 trạm (khoảng 18°C), do ảnh hưởng của độ cao chứ không phải gió mùa Đông Bắc.",
       recommendedLayer: "climate"
     },
     9: {
       page: 9,
-      title: "Các miền khí hậu & Lượng mưa, nhiệt độ",
-      badge: "Gió Mùa & Tần Suất Bão",
+      title: "Biến đổi khí hậu",
+      badge: "Nhiệt Độ & Nước Biển Dâng",
       theme: "climate",
-      target: "Quy luật hoàn lưu gió mùa: Gió mùa Đông Bắc, Gió mùa Tây Nam, gió phơn khô nóng; tần suất bão di chuyển từ Bắc vào Nam theo các tháng.",
+      target: "Biểu hiện của biến đổi khí hậu ở nước ta: xu hướng nhiệt độ, lượng mưa (1958 - 2018), mực nước biển (1993 - 2018) và nguy cơ ngập khi nước biển dâng.",
       keyFeatures: [
-        "Gió mùa Đông Bắc (tháng XI - IV): Nửa đầu mùa lạnh khô, nửa sau mùa lạnh ẩm gây mưa phùn ven biển và đồng bằng Bắc Bộ.",
-        "Gió mùa Tây Nam (tháng V - X): Gây mưa lớn cho Nam Bộ và Tây Nguyên; vượt dãy Trường Sơn gây gió phơn Tây Nam khô nóng cho Bắc Trung Bộ.",
-        "Mùa bão: Bắt đầu tháng VI ở miền Bắc, chậm dần vào miền Trung (tháng IX - X tần suất lớn nhất) và đến tháng XII ở Nam Bộ."
+        "Bản đồ biến đổi nhiệt độ và biến đổi lượng mưa giai đoạn 1958 - 2018: đọc theo thang màu, chú ý nơi tăng và nơi giảm.",
+        "Biểu đồ mực nước biển giai đoạn 1993 - 2018 cho thấy xu hướng dâng lên.",
+        "Nguy cơ ngập ứng với mực nước biển dâng 100 cm: lớn nhất ở Đồng bằng sông Cửu Long, sau đó là ven biển Đồng bằng sông Hồng."
       ],
-      examTraps: "Tháng bão đổ bộ lớn nhất vào miền Trung là tháng IX và X (không phải tháng VI hay VII).",
+      examTraps: "Trang này nói về sự BIẾN ĐỔI của khí hậu. Câu hỏi về gió mùa, bão, nhiệt độ và lượng mưa trung bình phải mở trang 8.",
       recommendedLayer: "climate"
     },
     10: {
       page: 10,
-      title: "Các hệ thống sông ngòi Việt Nam",
-      badge: "9 Hệ Thống Sông Lớn",
+      title: "Hệ thống sông, hồ",
+      badge: "Lưu Vực & Lưu Lượng",
       theme: "physical",
-      target: "9 hệ thống sông lớn; hình thái mạng lưới sông, chế độ dòng chảy theo mùa và các trạm thủy văn quan trắc.",
+      target: "Các hệ thống sông lớn, diện tích lưu vực, hướng chảy và chế độ nước theo mùa qua biểu đồ lưu lượng của ba trạm thuỷ văn.",
       keyFeatures: [
-        "Hệ thống sông Hồng & Thái Bình: Mạng lưới hình nan quạt, mùa lũ kéo dài 5 tháng (VI - X), tháng đỉnh lũ là tháng VIII.",
-        "Hệ thống sông miền Trung (Thu Bồn, Ba): Ngắn, dốc, lưu vực hẹp, mùa lũ lệch sang thu - đông (tháng IX - XII), lũ lên rất nhanh.",
-        "Hệ thống sông Mê Kông (Tiền & Hậu): Điều hòa nước nhờ Biển Hồ, mùa lũ từ tháng VII đến XI, đỉnh lũ tháng X (mùa nước nổi hiền hòa)."
+        "Diện tích lưu vực trong nước: sông Hồng (72.700 km²) lớn nhất, tiếp theo là sông Mê Công (71.000 km²) và sông Đồng Nai (37.400 km²).",
+        "Sông Hồng (trạm Sơn Tây): lưu lượng lớn nhất vào tháng VIII, 9.040 m³/s.",
+        "Sông Tiền (trạm Mỹ Thuận): lớn nhất vào tháng IX, 13.310 m³/s; lũ lên và xuống chậm nhờ Biển Hồ điều tiết.",
+        "Sông Thu Bồn (trạm Nông Sơn): lớn nhất vào tháng XI, 1.039 m³/s; sông miền Trung ngắn, dốc, mùa lũ lệch về thu - đông."
       ],
-      examTraps: "Sông Đà là phụ lưu bên hữu ngạn (bên phải theo chiều dòng chảy), sông Lô ở tả ngạn sông Hồng.",
+      examTraps: "Phân biệt diện tích lưu vực TRONG NƯỚC (sông Hồng lớn nhất) với tổng lượng dòng chảy (sông Mê Công lớn nhất). Sông Đà ở hữu ngạn, sông Lô ở tả ngạn sông Hồng.",
       recommendedLayer: "topography"
     },
     13: {
       page: 13,
-      title: "Địa chất & Khoáng sản",
+      title: "Khoáng sản",
       badge: "Tài Nguyên Khoáng Sản",
       theme: "admin",
-      target: "Phân bố các mỏ khoáng sản nhiên liệu, kim loại và phi kim loại trên bản đồ địa chất và các bồn trũng trầm tích dầu khí.",
+      target: "Phân bố mỏ khoáng sản nhiên liệu, kim loại, phi kim loại; các bể trầm tích dầu khí và bảng trữ lượng một số khoáng sản chính.",
       keyFeatures: [
-        "Than đá: Bể than lớn nhất ở Quảng Ninh (Cẩm Phả, Hòn Gai, Mạo Khê). Than nâu ở Đồng bằng sông Hồng. Than bùn ở U Minh.",
-        "Dầu mỏ & Khí tự nhiên: Bể trầm tích Cửu Long (Bạch Hổ, Rồng, Rạng Đông, Hồng Ngọc), Bể Nam Côn Sơn (Lan Tây, Lan Đỏ, Đại Hùng).",
-        "Bôxit: Phân bố tập trung trữ lượng lớn trên cao nguyên badan Tây Nguyên (Đắk Nông, Lâm Đồng, Gia Lai).",
-        "Apatit: Phân bố duy nhất tại Lào Cai (Cam Đường)."
+        "Than đá: bể than Đông Bắc ở Quảng Ninh (Cẩm Phả, Hòn Gai, Mạo Khê). Than nâu ở Đồng bằng sông Hồng. Than bùn ở U Minh.",
+        "Dầu mỏ, khí tự nhiên: bể Cửu Long (Bạch Hổ, Rồng, Rạng Đông, Hồng Ngọc), bể Nam Côn Sơn (Lan Tây, Lan Đỏ, Đại Hùng).",
+        "Bôxit: tập trung ở Tây Nguyên, nhiều nhất ở tỉnh Lâm Đồng (gồm Đắk Nông cũ).",
+        "Sắt: Thạch Khê (Hà Tĩnh), Trại Cau (Thái Nguyên). Apatit: Cam Đường (Lào Cai)."
       ],
-      examTraps: "Mỏ sắt lớn nhất miền Trung là Thạch Khê (Hà Tĩnh); Apatit chỉ có ở Lào Cai; Bôxit tập trung ở Tây Nguyên.",
+      examTraps: "Bôxit (kí hiệu Al) dễ nhầm với apatit (kí hiệu A). Đọc bảng trữ lượng phải xem đơn vị của từng dòng: có dòng tính bằng triệu tấn, có dòng tính bằng nghìn tấn.",
       recommendedLayer: "minerals_power"
     },
     18: {
       page: 18,
-      title: "Kinh tế chung - 6 Vùng & Quy mô GRDP",
-      badge: "6 Vùng Kinh Tế & GRDP",
+      title: "Kinh tế chung",
+      badge: "GRDP & Cơ Cấu Kinh Tế",
       theme: "economic",
-      target: "Khai thác 6 vùng kinh tế - xã hội; 4 cấp phân loại quy mô GRDP cấp tỉnh và các trung tâm kinh tế đầu tàu.",
+      target: "Đọc đồng thời hai chỉ tiêu năm 2024: màu nền là GRDP bình quân đầu người, vòng tròn là quy mô và cơ cấu GRDP của từng tỉnh, thành phố.",
       keyFeatures: [
-        "6 Vùng kinh tế: I. Trung du và miền núi phía Bắc; II. Đồng bằng sông Hồng; III. Bắc Trung Bộ; IV. Duyên hải Nam Trung Bộ và Tây Nguyên; V. Đông Nam Bộ; VI. Đồng bằng sông Cửu Long.",
-        "Quy mô GRDP từ 1.000 nghìn tỉ đồng trở lên: TP. Hồ Chí Minh và Thủ đô Hà Nội.",
-        "Quy mô GRDP từ 300 đến dưới 1.000 nghìn tỉ: Hải Phòng, Biên Hòa, Bình Dương, Đồng Nai, Quảng Ninh...",
-        "Hai vùng kinh tế trọng điểm đầu tàu cả nước: Đông Nam Bộ và Đồng bằng sông Hồng."
+        "Quy mô GRDP từ 1 000 nghìn tỉ đồng: TP. Hồ Chí Minh, Hà Nội.",
+        "Quy mô từ 300 đến dưới 1 000 nghìn tỉ đồng: Hải Phòng, Quảng Ninh, Bắc Ninh, Phú Thọ, Ninh Bình, Thanh Hoá, Đồng Nai, Tây Ninh, Lâm Đồng.",
+        "GRDP bình quân từ 125 triệu đồng/người: Hà Nội, Bắc Ninh, Quảng Ninh, Hải Phòng, Đồng Nai, TP. Hồ Chí Minh.",
+        "Cơ cấu GDP 2010 → 2024: nông, lâm, thuỷ sản giảm từ 15,4% xuống 11,9%; công nghiệp, xây dựng tăng từ 33,0% lên 37,6%; dịch vụ tăng từ 40,6% lên 42,4%."
       ],
-      examTraps: "Vùng Duyên hải Nam Trung Bộ và Tây Nguyên (Vùng IV) hợp nhất Tây Nguyên và duyên hải Nam Trung Bộ; Đông Nam Bộ dẫn đầu về GRDP bình quân đầu người.",
+      examTraps: "Quy mô lớn chưa chắc bình quân cao: Thanh Hoá, Phú Thọ, Lâm Đồng có quy mô từ 300 nghìn tỉ đồng nhưng bình quân chỉ ở mức 75 đến dưới 100 triệu đồng/người.",
       recommendedLayer: "industrial"
     },
     19: {
       page: 19,
       title: "Nông nghiệp chung",
-      badge: "Nông - Lâm - Thủy Sản",
+      badge: "Nông Nghiệp",
       theme: "admin",
-      target: "Xác định các vùng sản xuất nông nghiệp, vùng chuyên canh lúa, cây công nghiệp lâu năm và các ngư trường thủy sản lớn.",
+      target: "Xác định các vùng nông nghiệp, sản phẩm chuyên môn hoá và sự chuyển dịch cơ cấu giá trị sản xuất nông, lâm nghiệp và thuỷ sản.",
       keyFeatures: [
-        "Vùng trọng điểm lúa lớn nhất: Đồng bằng sông Cửu Long (> 50% diện tích & sản lượng lúa cả nước), thứ hai là Đồng bằng sông Hồng.",
-        "Vùng cây công nghiệp lâu năm lớn nhất: Đông Nam Bộ (cao su, điều, hồ tiêu) và Tây Nguyên (cà phê số 1 cả nước, cao su, hồ tiêu).",
-        "Chăn nuôi gia súc lớn: Trâu nhiều nhất ở Trung du và miền núi phía Bắc; Bò thịt/bò sữa ở Bắc Trung Bộ, Duyên hải Nam Trung Bộ, ĐBSH.",
-        "Thủy sản nuôi trồng & đánh bắt: ĐBSCL là vùng dẫn đầu cả nước về cả nuôi trồng và đánh bắt (cá tra, tôm nước lợ)."
+        "Vùng trọng điểm lúa lớn nhất: Đồng bằng sông Cửu Long; thứ hai là Đồng bằng sông Hồng.",
+        "Vùng cây công nghiệp lâu năm: Tây Nguyên (cà phê đứng đầu cả nước) và Đông Nam Bộ (cao su, điều).",
+        "Trâu nuôi nhiều nhất ở Trung du và miền núi phía Bắc.",
+        "Cơ cấu giá trị sản xuất 2010 → 2024: nông nghiệp giảm từ 77,1% xuống 74,4%; lâm nghiệp tăng từ 2,6% lên 3,0%; thuỷ sản tăng từ 20,3% lên 22,6%."
       ],
-      examTraps: "Cà phê trồng nhiều nhất ở Tây Nguyên; Cao su và Điều nhiều nhất ở Đông Nam Bộ; Chè nhiều nhất ở Trung du miền núi phía Bắc.",
+      examTraps: "Cà phê nhiều nhất ở Tây Nguyên; cao su và điều nhiều nhất ở Đông Nam Bộ; chè nhiều nhất ở Trung du và miền núi phía Bắc. Số liệu riêng về lâm nghiệp, thuỷ sản ở trang 21.",
       recommendedLayer: "agriculture"
     },
     21: {
       page: 21,
-      title: "Công nghiệp chung",
-      badge: "Trung Tâm Công Nghiệp",
-      theme: "economic",
-      target: "Phân loại quy mô trung tâm công nghiệp (rất lớn, lớn, trung bình, nhỏ) và cơ cấu ngành của từng trung tâm.",
+      title: "Lâm nghiệp và thuỷ sản",
+      badge: "Rừng & Thuỷ Sản",
+      theme: "admin",
+      target: "Diện tích rừng, giá trị sản xuất lâm nghiệp; sản lượng thuỷ sản khai thác và nuôi trồng qua các năm, phân bố theo tỉnh.",
       keyFeatures: [
-        "Trung tâm quy mô rất lớn (> 120 nghìn tỉ đồng): TP. Hồ Chí Minh, Hà Nội.",
-        "Trung tâm quy mô lớn (40 - 120 nghìn tỉ đồng): Hải Phòng, Biên Hòa, Thủ Dầu Một, Vũng Tàu, Đà Nẵng, Cần Thơ.",
-        "Hướng chuyên môn hóa công nghiệp: Dọc quốc lộ 18 (Hà Nội - Bắc Ninh - Hải Dương - Hạ Long); Dọc quốc lộ 1A."
+        "Tổng diện tích rừng tăng từ 13,4 lên 14,9 triệu ha (2010 - 2024), trong đó rừng trồng tăng từ 3,1 lên 4,8 triệu ha.",
+        "Sản lượng thuỷ sản tăng từ 5,2 lên 9,7 triệu tấn.",
+        "Nuôi trồng tăng nhanh hơn khai thác: nuôi trồng từ 2,7 lên 5,8 triệu tấn, khai thác từ 2,5 lên 3,9 triệu tấn.",
+        "Đồng bằng sông Cửu Long dẫn đầu cả nước về nuôi trồng thuỷ sản."
       ],
-      examTraps: "Đọc đúng cơ cấu ngành qua các biểu tượng ngành xung quanh vòng tròn quy mô của từng thành phố.",
-      recommendedLayer: "industrial"
+      examTraps: "Xem kĩ câu hỏi về SẢN LƯỢNG (triệu tấn) hay GIÁ TRỊ SẢN XUẤT (nghìn tỉ đồng), và của khai thác, nuôi trồng hay tổng số.",
+      recommendedLayer: "agriculture"
     },
     22: {
       page: 22,
-      title: "Các ngành công nghiệp trọng điểm",
-      badge: "Năng Lượng & Chế Biến",
-      theme: "admin",
-      target: "Phân bố công nghiệp năng lượng (thủy điện, nhiệt điện) và công nghiệp chế biến lương thực thực phẩm.",
+      title: "Công nghiệp chung",
+      badge: "Giá Trị Sản Xuất Công Nghiệp",
+      theme: "economic",
+      target: "Phân bố công nghiệp theo tỉnh (tỉ trọng trong giá trị sản xuất công nghiệp cả nước năm 2024), các khu công nghiệp, khu công nghệ cao và chuyển dịch cơ cấu ngành.",
       keyFeatures: [
-        "Thủy điện trên 1.000 MW: Sơn La (2.400 MW - lớn nhất Đông Nam Á), Hòa Bình (1.920 MW), Lai Châu (1.200 MW) trên sông Đà; Yaly (720 MW) trên sông Xê Xan.",
-        "Nhiệt điện than: Phả Lại, Uông Bí, Cẩm Phả, Mông Dương, Duyên Hải, Vĩnh Tân.",
-        "Nhiệt điện khí: Cụm Phú Mỹ (Bà Rịa - Vũng Tàu), Cà Mau, Nhơn Trạch (chạy bằng khí tự nhiên thềm lục địa)."
+        "Giá trị sản xuất công nghiệp cả nước tăng từ 3.045,6 lên 16.929,7 nghìn tỉ đồng (2010 - 2024).",
+        "Công nghiệp chế biến, chế tạo tăng tỉ trọng từ 86,2% lên 91,7%.",
+        "Công nghiệp khai khoáng giảm mạnh tỉ trọng; sản xuất và phân phối điện, khí đốt tăng từ 3,0% lên 4,4%.",
+        "Công nghiệp tập trung ở Đông Nam Bộ, Đồng bằng sông Hồng và vùng phụ cận."
       ],
-      examTraps: "Sơn La và Hòa Bình nằm trên sông Đà (hữu ngạn sông Hồng); Thác Bà trên sông Chảy; Tuyên Quang trên sông Gâm; Trị An trên sông Đồng Nai.",
-      recommendedLayer: "minerals_power"
+      examTraps: "Tỉ trọng khai khoáng giảm không có nghĩa giá trị khai khoáng giảm. Vị trí nhà máy điện, mỏ than, mỏ dầu nằm ở trang 23, không phải trang này.",
+      recommendedLayer: "industrial"
     },
     23: {
       page: 23,
-      title: "Giao thông vận tải & Thương mại",
+      title: "Một số ngành công nghiệp",
+      badge: "Năng Lượng & Chế Biến",
+      theme: "admin",
+      target: "Phân bố công nghiệp khai thác than, dầu, khí; sản xuất điện; công nghiệp chế biến, chế tạo và sản lượng của một số sản phẩm.",
+      keyFeatures: [
+        "Thuỷ điện trên 1 000 MW: Sơn La (2.400 MW), Hoà Bình (1.920 MW), Lai Châu (1.200 MW), đều trên sông Đà.",
+        "Nhiệt điện than: Phả Lại, Uông Bí, Cẩm Phả, Mông Dương, Vĩnh Tân, Duyên Hải. Nhiệt điện khí: Phú Mỹ (TP. Hồ Chí Minh), Nhơn Trạch (Đồng Nai), Cà Mau.",
+        "Sản lượng điện tăng từ 91,7 lên 293,1 tỉ kWh (2010 - 2024).",
+        "Dầu thô khai thác giảm từ 15,0 xuống 9,9 triệu tấn; than sạch dao động quanh 42 - 45 triệu tấn."
+      ],
+      examTraps: "Yaly (720 MW, sông Sê San) không thuộc nhóm trên 1 000 MW. Thác Bà trên sông Chảy, Tuyên Quang trên sông Gâm, Trị An trên sông Đồng Nai.",
+      recommendedLayer: "minerals_power"
+    },
+    24: {
+      page: 24,
+      title: "Giao thông vận tải",
       badge: "Hạ Tầng Huyết Mạch",
       theme: "admin",
-      target: "Các tuyến huyết mạch đường bộ (QL1A, Đường Hồ Chí Minh), đường sắt Thống Nhất, hệ thống cảng biển nước sâu và sân bay quốc tế.",
+      target: "Các tuyến đường bộ, đường sắt huyết mạch, hệ thống cảng biển và cảng hàng không.",
       keyFeatures: [
-        "Quốc lộ 1A: Tuyến đường bộ xương sống chạy dài từ Cửa khẩu Hữu Nghị (Lạng Sơn) đến Năm Căn (Cà Mau), dài 2.395 km.",
-        "Đường Hồ Chí Minh: Đi qua dải núi phía Tây, thúc đẩy phát triển kinh tế dải đất miền Tây Tổ quốc.",
-        "Đường sắt Thống Nhất: Tuyến huyết mạch Bắc - Nam từ ga Hà Nội đến ga Sài Gòn (dài 1.726 km).",
-        "Cụm cảng biển đặc biệt & quốc tế: Cảng Hải Phòng (Lạch Huyện), Cảng Cái Mép - Thị Vải (cảng nước sâu quốc tế đón tàu mẹ đi thẳng Âu - Mỹ).",
-        "Sân bay quốc tế cửa ngõ: Nội Bài, Tân Sơn Nhất, Đà Nẵng, Cam Ranh, Phú Quốc, Cát Bi."
+        "Quốc lộ 1: từ cửa khẩu Hữu Nghị (Lạng Sơn) đến Năm Căn (Cà Mau), nối hầu hết các vùng kinh tế.",
+        "Đường Hồ Chí Minh: chạy ở phía tây, thúc đẩy kinh tế - xã hội dải đất phía tây đất nước.",
+        "Đường sắt Thống Nhất: Hà Nội - TP. Hồ Chí Minh, dài 1.726 km.",
+        "Cảng biển cửa ngõ: Hải Phòng (Lạch Huyện), Cái Mép - Thị Vải (TP. Hồ Chí Minh). Cảng hàng không quốc tế: Nội Bài, Đà Nẵng, Tân Sơn Nhất, Cam Ranh, Phú Quốc..."
       ],
-      examTraps: "Cảng Cái Mép - Thị Vải là cụm cảng nước sâu lớn nhất phía Nam; Đường sắt Thống Nhất song song với Quốc lộ 1A trên phần lớn chiều dài đất nước.",
+      examTraps: "Cái Mép - Thị Vải trước 01/7/2025 thuộc Bà Rịa - Vũng Tàu, nay thuộc TP. Hồ Chí Minh.",
       recommendedLayer: "transportation"
     }
   };
+
+  // Các trang có trong Atlat in nhưng ứng dụng chưa có bản quét
+  const ATLAT_UNSCANNED_PAGES = {
+    11: "Các nhóm đất chính", 12: "Thảm thực vật và động vật", 14: "Các miền tự nhiên", 15: "Các miền tự nhiên",
+    16: "Dân tộc", 17: "Dân số và lao động", 20: "Nông nghiệp (trồng trọt, chăn nuôi)", 24: "Giao thông vận tải",
+    25: "Bưu chính viễn thông", 26: "Thương mại", 27: "Du lịch", 28: "Các vùng kinh tế - xã hội", 29: "Các vùng kinh tế - xã hội",
+    30: "Các vùng kinh tế - xã hội", 31: "Các vùng kinh tế - xã hội", 32: "Kinh tế biển, đảo"
+  };
+  function hasAtlatPageScan(pageNumber) {
+    return atlatPagesManifest.some(item => item.page === Number(pageNumber));
+  }
 
   async function initAtlatPages() {
     try {
@@ -4376,7 +4510,8 @@ const AtlasEngine = (function () {
     }
 
     // Default select page 4 (Hành chính Bắc)
-    selectAtlatBookPage(4);
+    // Ảnh quét nặng khoảng 0,5 MB nên chỉ tải khi mở Atlat giấy (xem setAtlasViewMode)
+    if (atlasViewMode !== "gis") selectAtlatBookPage(4);
   }
 
   function applyAtlatBookTransform() {
@@ -4563,6 +4698,9 @@ const AtlasEngine = (function () {
     // Phím mũi tên lật trang
     window.addEventListener("keydown", (e) => {
       if (atlasViewMode === "gis") return;
+      // Đang ở phân hệ khác hoặc có hộp thoại che thì mũi tên không được lật trang Atlat
+      if (document.getElementById("mode-atlas")?.classList.contains("hidden")) return;
+      if (document.querySelector('#smart-assistant-modal:not(.hidden), #symbol-handbook-modal:not(.hidden)')) return;
       if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) return;
       if (e.key === "ArrowLeft") {
         prevAtlatBookPage();
@@ -4577,6 +4715,14 @@ const AtlasEngine = (function () {
   function selectAtlatBookPage(pageNumber) {
     const num = Number(pageNumber);
     if (isNaN(num)) return;
+
+    if (!hasAtlatPageScan(num)) {
+      const name = ATLAT_UNSCANNED_PAGES[num] ? ` (${ATLAT_UNSCANNED_PAGES[num]})` : "";
+      window.showAppToast?.(`📖 Trang ${num}${name} chưa có bản quét trong ứng dụng. Mời mở Atlat giấy để xem.`);
+      const select = document.getElementById("atlat-book-page-select");
+      if (select) select.value = currentAtlatPageNumber;
+      return;
+    }
 
     const imgEl = document.getElementById("atlat-book-page-img");
     const titleEl = document.getElementById("atlat-book-page-title");
@@ -4817,36 +4963,17 @@ const AtlasEngine = (function () {
 
     if (map) map.closePopup();
 
-    if (num === 4 || num === 5 || num === 1) {
-      setAtlatTheme('admin');
-    } else if (num === 6 || num === 7) {
-      setAtlatTheme('physical');
-    } else if (num === 8 || num === 9) {
-      setAtlatTheme('climate');
-    } else if (num === 10) {
-      setAtlatTheme('physical');
-      renderTopographyLayer("rivers");
-    } else if (num === 13) {
-      setAtlatTheme('admin');
-      if (layerMineralsPower && !map.hasLayer(layerMineralsPower)) map.addLayer(layerMineralsPower);
-      renderMineralsPowerLayer("minerals");
-    } else if (num === 18) {
-      setAtlatTheme('economic');
-    } else if (num === 19) {
-      setAtlatTheme('admin');
-      if (layerAgriculture && !map.hasLayer(layerAgriculture)) map.addLayer(layerAgriculture);
-      renderAgricultureLayer();
-    } else if (num === 21 || num === 22) {
-      setAtlatTheme('economic');
-      if (layerMineralsPower && !map.hasLayer(layerMineralsPower)) map.addLayer(layerMineralsPower);
-      renderMineralsPowerLayer("power");
-    } else if (num === 23) {
-      setAtlatTheme('admin');
-      if (layerTransportation && !map.hasLayer(layerTransportation)) map.addLayer(layerTransportation);
-      renderTransportationLayer();
-    } else if (guide.theme && typeof setAtlatTheme === "function") {
-      setAtlatTheme(guide.theme);
-    }
+    setAtlatTheme(guide.theme || 'admin', num === 10 ? { topography: "rivers" } : {});
+
+    // Chuyên đề "admin" chỉ bật ranh giới tỉnh, nên bật thêm lớp đúng với nội dung trang
+    const extraLayer = {
+      13: () => renderMineralsPowerLayer("minerals"),
+      19: () => renderAgricultureLayer(),
+      21: () => renderAgricultureLayer("forestry_fishery"),
+      23: () => renderMineralsPowerLayer("all"),
+      24: () => renderTransportationLayer()
+    }[num];
+    if (extraLayer) Promise.resolve(extraLayer()).then(updateDynamicLegend);
   }
 
   function setAtlasViewMode(mode) {
@@ -4973,6 +5100,7 @@ const AtlasEngine = (function () {
     updateDynamicLegend,
     toggleLegendCollapse,
     toggleLayer,
+    isLayerActive,
     searchAndFlyTo,
     toggleMeasureTool,
     clearMeasure,
@@ -4991,6 +5119,7 @@ const AtlasEngine = (function () {
     setAtlasViewMode,
     getAtlasViewMode: () => atlasViewMode,
     selectAtlatBookPage,
+    hasAtlatPageScan,
     zoomAtlatBook,
     resetAtlatBookZoom,
     fitAtlatBookWidth,

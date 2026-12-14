@@ -38,65 +38,85 @@ CAPITALS = {
     "Cà Mau": [105.152, 9.176]
 }
 
-# 4 Tiers per Atlat GD tr.18
+# 4 cấp quy mô GRDP năm 2024, đọc theo kích thước vòng tròn in trên Atlat GD tr.18
 TIER_1 = ["Thành phố Hồ Chí Minh", "Hà Nội"]
-TIER_2 = ["Hải Phòng", "Quảng Ninh", "Bắc Ninh", "Thành phố Đồng Nai", "Hưng Yên", "Ninh Bình", "Đà Nẵng"]
-TIER_4 = ["Cao Bằng", "Lạng Sơn", "Tuyên Quang", "Lào Cai", "Điện Biên", "Lai Châu", "Sơn La", "Hà Tĩnh", "Quảng Trị"]
+TIER_2 = ["Phú Thọ", "Bắc Ninh", "Quảng Ninh", "Hải Phòng", "Ninh Bình", "Thanh Hoá", "Thành phố Đồng Nai", "Tây Ninh", "Lâm Đồng"]
+TIER_4 = ["Cao Bằng", "Lạng Sơn", "Tuyên Quang", "Điện Biên", "Lai Châu", "Sơn La", "Huế"]
 
-# Sector structures per Atlat GD tr.18 (Nông-lâm-thủy sản, Công nghiệp-xây dựng, Dịch vụ, Thuế sản phẩm)
-SECTOR_TEMPLATES = {
-    # Highly industrial/service cities
-    "urban_dominant": [
-        {"name": "Nông, lâm, thuỷ sản", "share": 1.5, "color": "#10b981"},
-        {"name": "Công nghiệp - Xây dựng", "share": 41.5, "color": "#f59e0b"},
-        {"name": "Dịch vụ", "share": 48.0, "color": "#3b82f6"},
-        {"name": "Thuế sản phẩm", "share": 9.0, "color": "#94a3b8"}
-    ],
-    # Industrial provinces
-    "industrial_dominant": [
-        {"name": "Nông, lâm, thuỷ sản", "share": 8.5, "color": "#10b981"},
-        {"name": "Công nghiệp - Xây dựng", "share": 54.0, "color": "#f59e0b"},
-        {"name": "Dịch vụ", "share": 31.5, "color": "#3b82f6"},
-        {"name": "Thuế sản phẩm", "share": 6.0, "color": "#94a3b8"}
-    ],
-    # Balanced agricultural / industrial / services
-    "balanced": [
-        {"name": "Nông, lâm, thuỷ sản", "share": 24.0, "color": "#10b981"},
-        {"name": "Công nghiệp - Xây dựng", "share": 36.0, "color": "#f59e0b"},
-        {"name": "Dịch vụ", "share": 35.0, "color": "#3b82f6"},
-        {"name": "Thuế sản phẩm", "share": 5.0, "color": "#94a3b8"}
-    ],
-    # Mountainous / agro-forestry
-    "agro_dominant": [
-        {"name": "Nông, lâm, thuỷ sản", "share": 38.0, "color": "#10b981"},
-        {"name": "Công nghiệp - Xây dựng", "share": 24.0, "color": "#f59e0b"},
-        {"name": "Dịch vụ", "share": 34.0, "color": "#3b82f6"},
-        {"name": "Thuế sản phẩm", "share": 4.0, "color": "#94a3b8"}
-    ]
+# Cơ cấu GRDP năm 2024 (%), thứ tự: nông-lâm-thuỷ sản, công nghiệp-xây dựng, dịch vụ, thuế sản phẩm.
+# Atlat GD tr.18 chỉ in biểu đồ tròn, KHÔNG in số. Các số dưới đây được đo từ góc của từng hình quạt
+# trên bản quét nên là số ước lượng: sai số khoảng 1-3 điểm phần trăm, lớn hơn ở các vòng tròn nhỏ.
+# Cần số chính xác thì thay bằng số liệu Niên giám thống kê của từng tỉnh.
+SECTOR_SHARES = {
+    "Thành phố Hồ Chí Minh": [2, 38, 49, 11],
+    "Hà Nội": [2, 22, 66, 10],
+    "Thanh Hoá": [12, 53, 29, 6],
+    "Ninh Bình": [11, 49, 32, 8],
+    "Lâm Đồng": [34, 28, 34, 4],
+    "Phú Thọ": [12, 47, 27, 14],
+    "Tây Ninh": [16, 53, 26, 5],
+    "Hải Phòng": [5, 56, 32, 7],
+    "Quảng Ninh": [6, 50, 33, 11],
+    "Bắc Ninh": [7, 71, 18, 4],
+    "Thành phố Đồng Nai": [11, 59, 22, 8],
+    "Cà Mau": [39, 23, 32, 6],
+    "Hà Tĩnh": [13, 45, 33, 9],
+    "Gia Lai": [27, 32, 37, 4],
+    "Quảng Trị": [19, 30, 47, 4],
+    "Khánh Hoà": [16, 37, 42, 5],
+    "Đà Nẵng": [8, 24, 57, 11],
+    "Lào Cai": [15, 39, 38, 8],
+    "Quảng Ngãi": [18, 41, 28, 13],
+    "An Giang": [38, 17, 39, 6],
+    "Đắk Lắk": [35, 22, 40, 3],
+    "Thái Nguyên": [12, 53, 31, 4],
+    "Hưng Yên": [11, 59, 24, 6],
+    "Nghệ An": [21, 33, 41, 5],
+    "Đồng Tháp": [37, 25, 31, 7],
+    "Cần Thơ": [23, 30, 40, 7],
+    "Vĩnh Long": [34, 26, 35, 5],
+    "Lai Châu": [11, 52, 30, 7],
+    "Tuyên Quang": [28, 29, 36, 7],
+    "Huế": [10, 32, 50, 8],
+    "Sơn La": [22, 37, 33, 8],
+    "Lạng Sơn": [21, 23, 54, 2],
+    "Cao Bằng": [20, 20, 56, 4],
+    "Điện Biên": [17, 18, 63, 2],
 }
+SHARE_NOTE = "Tỉ trọng ≈ ước lượng từ biểu đồ tròn Atlat GD, tr.18 (sai số khoảng 1-3 điểm %)"
+SECTOR_STYLE = [
+    ("Nông, lâm, thuỷ sản", "#10b981"),
+    ("Công nghiệp - Xây dựng", "#f59e0b"),
+    ("Dịch vụ", "#3b82f6"),
+    ("Thuế sản phẩm", "#94a3b8"),
+]
+
+
+def sectors_of(name):
+    shares = SECTOR_SHARES[name]
+    if sum(shares) != 100:
+        raise ValueError(f"Cơ cấu GRDP của {name} cộng lại bằng {sum(shares)}, phải bằng 100")
+    return [{"name": n, "share": v, "color": c, "sector": n} for (n, c), v in zip(SECTOR_STYLE, shares)]
+
 
 features = []
-for name, coords in CAPITALS.items():
+for index, (name, coords) in enumerate(CAPITALS.items(), start=1):
     if name in TIER_1:
         scale_tier = "tier_1"
         scale_desc = "Từ 1 000 nghìn tỉ đồng trở lên (Rất lớn)"
         radius_px = 24
-        sectors = SECTOR_TEMPLATES["urban_dominant"]
     elif name in TIER_2:
         scale_tier = "tier_2"
         scale_desc = "Từ 300 đến dưới 1 000 nghìn tỉ đồng (Lớn)"
         radius_px = 18
-        sectors = SECTOR_TEMPLATES["industrial_dominant"]
     elif name in TIER_4:
         scale_tier = "tier_4"
         scale_desc = "Dưới 100 nghìn tỉ đồng (Nhỏ)"
         radius_px = 10
-        sectors = SECTOR_TEMPLATES["agro_dominant"]
     else:
         scale_tier = "tier_3"
         scale_desc = "Từ 100 đến dưới 300 nghìn tỉ đồng (Vừa)"
         radius_px = 14
-        sectors = SECTOR_TEMPLATES["balanced"]
 
     feat = {
         "type": "Feature",
@@ -110,8 +130,10 @@ for name, coords in CAPITALS.items():
             "scale_tier": scale_tier,
             "scale_desc": scale_desc,
             "radius_px": radius_px,
-            "sectors": sectors,
-            "source": "Atlat GD, tr.18 (Kinh tế chung)"
+            "sectors": sectors_of(name),
+            "share_note": SHARE_NOTE,
+            "source": "Atlat GD, tr.18 (Kinh tế chung)",
+            "id": f"IND_{index:02d}"
         }
     }
     features.append(feat)
