@@ -1,5 +1,14 @@
 # Những thứ KHÔNG đưa lên web (cú pháp giống .gitignore; dấu / ở đầu là tính từ thư mục gốc)
-.*
+.git
+.git/**
+.github
+.github/**
+.wrangler
+.wrangler/**
+.gitignore
+.assetsignore
+.surgeignore
+.DS_Store
 node_modules
 __pycache__
 /docs
@@ -7,6 +16,8 @@ __pycache__
 /tools
 /data
 /dist
+/public/data/dataset.json
+/public/data/atlat_2026_master.json
 *.py
 *.pyc
 *.bat

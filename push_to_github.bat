@@ -30,20 +30,11 @@ goto end
 
 :with_pat
 echo.
-echo Huong dan lay Token nhanh:
-echo 1. Mo https://github.com/settings/tokens
-echo 2. Generate new token (classic) -> tich chon 'repo' -> bam Generate
+echo [!] Vi ly do bao mat, khong truyen Token truc tiep tren dong lenh git.
+echo Hay xac thuc bang Git Credential Manager hoac GitHub CLI:
+echo   1. Chay: gh auth login
+echo   2. Hoac chon muc [1] Browser OAuth o tren.
 echo.
-set /p TOKEN="Dan ma Token vao day roi bam Enter: "
-if "%TOKEN%"=="" (
-    echo Token trong, da huy.
-    goto end
-)
-echo Dang day len GitHub bang Token...
-git push -u https://%TOKEN%@github.com/nghiatnhcmue/ATLAS.git main
-if %ERRORLEVEL% EQU 0 (
-    git remote set-url origin https://github.com/nghiatnhcmue/ATLAS.git
-)
 goto end
 
 :end

@@ -73,6 +73,19 @@ window.GeoSmartAssistant = (function () {
   // =========================================================================
   const CHART_KNOWLEDGE_BASE = [
     {
+      type: "combo",
+      name: "Biểu đồ KẾT HỢP (Cột + Đường / Combo Chart)",
+      icon: "📉",
+      keywords: ["ket hop", "hai don vi", "2 don vi", "vua quy mo vua toc do", "san luong va toc do", "dien tich va nang suat", "san luong va nang suat"],
+      triggers: ["kết hợp", "hai đơn vị", "vừa quy mô vừa tốc độ", "sản lượng và năng suất"],
+      condition: (query) => query.includes("ket hop") || query.includes("hai don vi") || query.includes("2 don vi") || query.includes("vua quy mo vua toc do") || query.includes("san luong va toc do") || query.includes("dien tich va nang suat") || query.includes("san luong va nang suat") || (query.includes("vua") && query.includes("toc do")),
+      rule: "Bảng số liệu có 2 ĐƠN VỊ ĐO KHÁC NHAU (ví dụ: Sản lượng nghìn tấn và Tốc độ %; hoặc Diện tích nghìn ha và Năng suất tạ/ha) $\\rightarrow$ BẮT BUỘC CHỌN BIỂU ĐỒ KẾT HỢP với 2 trục tung.",
+      trap: "Biểu đồ kết hợp luôn có 2 trục tung ở 2 bên: Trục bên trái cho đại lượng có cột, Trục bên phải cho đại lượng có đường.",
+      formula: "Không bao giờ gộp chung 2 đơn vị khác nhau vào 1 trục tung.",
+      recommendedTab: "mode-charts",
+      calcFormulaId: null
+    },
+    {
       type: "line",
       name: "Biểu đồ ĐƯỜNG (Line Chart)",
       icon: "📈",
@@ -85,17 +98,30 @@ window.GeoSmartAssistant = (function () {
       calcFormulaId: "growth_rate"
     },
     {
+      type: "bar_stacked",
+      name: "Biểu đồ CỘT CHỒNG (Stacked Bar Chart)",
+      icon: "📊",
+      keywords: ["quy mo va co cau", "co cau va quy mo", "tong quy mo va cac thanh phan"],
+      triggers: ["quy mô và cơ cấu", "cơ cấu và quy mô"],
+      condition: (query, yearsCount) => (query.includes("quy mo va co cau") || query.includes("co cau va quy mo") || query.includes("tong quy mo va cac thanh phan")) && (yearsCount >= 3 || (!query.includes("2 nam") && !query.includes("1 nam") && !query.includes("hai nam") && !query.includes("mot nam") && !query.includes("1-2 nam"))),
+      rule: "Đề bài yêu cầu thể hiện ĐỒNG THỜI CẢ QUY MÔ VÀ CƠ CẤU qua chuỗi thời gian $\\ge 3$ năm với đơn vị đo tuyệt đối (nghìn tỉ đồng, triệu tấn, triệu người...) $\\rightarrow$ BẮT BUỘC CHỌN BIỂU ĐỒ CỘT CHỒNG.",
+      trap: "BẪY ĐƠN VỊ: Cột chồng vừa thể hiện được tổng số bằng chiều cao của cột (đơn vị tuyệt đối), vừa thể hiện được tỉ trọng bên trong bằng các đoạn phân chia. Đừng nhầm với Cột ghép hay Biểu đồ Miền.",
+      formula: "Chiều cao cột = Tổng số = Thành phần 1 + Thành phần 2 + Thành phần 3... (Giữ nguyên số liệu tuyệt đối, không quy đổi ra %).",
+      recommendedTab: "mode-charts",
+      calcFormulaId: "structure_share"
+    },
+    {
       type: "area",
       name: "Biểu đồ MIỀN (Area Chart)",
       icon: "🏔️",
-      keywords: ["chuyen dich co cau", "thay doi co cau", "co cau qua cac nam", "ti trong qua cac nam"],
+      keywords: ["chuyen dich co cau", "thay doi co cau", "co cau qua cac nam", "ti trong qua cac nam", "co cau", "ti trong"],
       triggers: ["chuyển dịch cơ cấu", "thay đổi cơ cấu", "cơ cấu từ 3 năm", "cơ cấu từ 4 năm"],
-      condition: (query, yearsCount) => query.includes("chuyen dich co cau") || query.includes("thay doi co cau") || ((query.includes("co cau") || query.includes("ti trong")) && yearsCount >= 3) || query.includes("3 nam") || query.includes("4 nam"),
+      condition: (query, yearsCount) => query.includes("chuyen dich co cau") || query.includes("thay doi co cau") || ((query.includes("co cau") || query.includes("ti trong")) && (yearsCount >= 3 || /\b[3-9]\s*nam\b/.test(query) || query.includes("nhieu nam") || query.includes("qua cac nam"))),
       rule: "Thể hiện SỰ CHUYỂN DỊCH CƠ CẤU / THAY ĐỔI CƠ CẤU theo chuỗi thời gian từ 3 năm trở lên $\\rightarrow$ BẮT BUỘC CHỌN BIỂU ĐỒ MIỀN.",
       trap: "BẪY TRÒN vs MIỀN: Nhìn thấy từ 'cơ cấu' học sinh hay vội vàng chọn Tròn. Quy tắc dùng khi làm bài: Cơ cấu $\\le 2$ năm chọn Tròn; Cơ cấu $\\ge 3$ năm BẮT BUỘC chọn MIỀN (vì vẽ $\\ge 3$ hình tròn sẽ rối mắt, khó quan sát sự liên tục).",
       formula: "Trục tung luôn cố định từ $0\\%$ đến $100\\%$. Vẽ theo thứ tự cộng dồn (tích lũy) từng thành phần từ dưới lên trên.",
       recommendedTab: "mode-charts",
-      calcFormulaId: "proportion"
+      calcFormulaId: "structure_share"
     },
     {
       type: "pie",
@@ -108,20 +134,7 @@ window.GeoSmartAssistant = (function () {
       trap: "BẪY BÁN KÍNH: Khi 2 năm có quy mô tổng thể khác nhau (ví dụ năm 2015 quy mô 100 nghìn tỉ, 2024 quy mô 320 nghìn tỉ) $\\rightarrow$ Bắt buộc phải vẽ hai hình tròn có BÁN KÍNH KHÁC NHAU ($R_2 > R_1$). Nếu vẽ bán kính bằng nhau là SAI quy chuẩn thi tốt nghiệp.",
       formula: "Tỉ trọng thành phần $\\% = \\frac{\\text{Giá trị thành phần}}{\\text{Tổng quy mô}} \\times 100\\%$. Bán kính: $R_2 = R_1 \\times \\sqrt{\\frac{\\text{Quy mô } 2}{\\text{Quy mô } 1}}$.",
       recommendedTab: "mode-charts",
-      calcFormulaId: "proportion"
-    },
-    {
-      type: "bar_stacked",
-      name: "Biểu đồ CỘT CHỒNG (Stacked Bar Chart)",
-      icon: "📊",
-      keywords: ["quy mo va co cau", "co cau va quy mo", "tong quy mo va cac thanh phan"],
-      triggers: ["quy mô và cơ cấu", "cơ cấu và quy mô"],
-      condition: (query, yearsCount) => (query.includes("quy mo va co cau") || query.includes("co cau va quy mo")) && (yearsCount >= 3 || !query.includes("2 nam")),
-      rule: "Đề bài yêu cầu thể hiện ĐỒNG THỜI CẢ QUY MÔ VÀ CƠ CẤU qua chuỗi thời gian $\\ge 3$ năm với đơn vị đo tuyệt đối (nghìn tỉ đồng, triệu tấn, triệu người...) $\\rightarrow$ BẮT BUỘC CHỌN BIỂU ĐỒ CỘT CHỒNG.",
-      trap: "BẪY ĐƠN VỊ: Cột chồng vừa thể hiện được tổng số bằng chiều cao của cột (đơn vị tuyệt đối), vừa thể hiện được tỉ trọng bên trong bằng các đoạn phân chia. Đừng nhầm với Cột ghép hay Biểu đồ Miền.",
-      formula: "Chiều cao cột = Tổng số = Thành phần 1 + Thành phần 2 + Thành phần 3... (Giữ nguyên số liệu tuyệt đối, không quy đổi ra %).",
-      recommendedTab: "mode-charts",
-      calcFormulaId: "proportion"
+      calcFormulaId: "structure_share"
     },
     {
       type: "bar",
@@ -132,18 +145,6 @@ window.GeoSmartAssistant = (function () {
       rule: "Đề bài yêu cầu SO SÁNH QUY MÔ / ĐỘ LỚN / SỐ LƯỢNG giữa các vùng, các địa phương hoặc giữa các năm $\\rightarrow$ CHỌN BIỂU ĐỒ CỘT (Cột đơn, Cột nhóm/ghép, Cột thanh ngang).",
       trap: "Nếu so sánh nhiều đối tượng tại 1 hoặc 2 thời điểm $\\rightarrow$ Chọn Cột nhóm. Nếu so sánh nhiều vùng/tỉnh có tên dài $\\rightarrow$ Cột ngang.",
       formula: "Dựng trục tung đúng khoảng chia đơn vị, độ rộng các cột bằng nhau và có khoảng cách giữa các nhóm.",
-      recommendedTab: "mode-charts",
-      calcFormulaId: null
-    },
-    {
-      type: "combo",
-      name: "Biểu đồ KẾT HỢP (Cột + Đường / Combo Chart)",
-      icon: "📉",
-      keywords: ["hai don vi", "vua quy mo vua toc do", "san luong va toc do", "dien tich va nang suat"],
-      triggers: ["kết hợp", "hai đơn vị", "vừa quy mô vừa tốc độ", "sản lượng và năng suất"],
-      rule: "Bảng số liệu có 2 ĐƠN VỊ ĐO KHÁC NHAU (ví dụ: Sản lượng nghìn tấn và Tốc độ %; hoặc Diện tích nghìn ha và Năng suất tạ/ha) $\\rightarrow$ BẮT BUỘC CHỌN BIỂU ĐỒ KẾT HỢP với 2 trục tung.",
-      trap: "Biểu đồ kết hợp luôn có 2 trục tung ở 2 bên: Trục bên trái cho đại lượng có cột, Trục bên phải cho đại lượng có đường.",
-      formula: "Không bao giờ gộp chung 2 đơn vị khác nhau vào 1 trục tung.",
       recommendedTab: "mode-charts",
       calcFormulaId: null
     }
@@ -536,10 +537,28 @@ window.GeoSmartAssistant = (function () {
   ];
 
   function countYearsInText(text) {
+    const norm = normalizeVN(text);
+    const explicitCount = norm.match(/\b(\d+)\s*nam\b/);
+    let count = explicitCount ? parseInt(explicitCount[1], 10) : 0;
+
+    // Nhận diện khoảng thời gian liên tục ("từ 2018 đến 2024", "giai đoạn 2015 - 2024")
+    const rangeMatch = norm.match(/(?:tu|giai doan|nam)\s*(19\d{2}|20\d{2})\s*(?:den|toi|-|–)\s*(?:nam\s*)?(19\d{2}|20\d{2})/);
+    if (rangeMatch) {
+      const span = Math.abs(parseInt(rangeMatch[2], 10) - parseInt(rangeMatch[1], 10)) + 1;
+      if (span >= 3) count = Math.max(count, span);
+    }
+
     const yearMatches = text.match(/\b(19\d{2}|20\d{2})\b/g);
-    if (!yearMatches) return 0;
-    const uniqueYears = new Set(yearMatches);
-    return uniqueYears.size;
+    if (yearMatches) {
+      count = Math.max(count, new Set(yearMatches).size);
+    }
+    return count;
+  }
+
+  function hasWordPhrase(normText, phrase) {
+    if (!phrase) return false;
+    const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`).test(normText);
   }
 
   function analyzeQuery(rawQuery) {
@@ -576,15 +595,20 @@ window.GeoSmartAssistant = (function () {
     }
 
     // B. PHÂN TÍCH ĐỊA DANH / TỌA ĐỘ / KHU KINH TẾ
+    const rawLower = rawQuery.toLowerCase();
+    const hasDiacritics = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(rawLower);
     for (const geo of GEO_ENTITIES_KNOWLEDGE) {
       let score = 0;
       const nameNorm = normalizeVN(geo.name);
-      if (norm.includes(nameNorm)) score += 100;
+      if (hasWordPhrase(norm, nameNorm)) score += 100;
       for (const alias of geo.aliases) {
-        if (norm.includes(alias)) {
-          score += 80;
-          break;
+        if (!hasWordPhrase(norm, alias)) continue;
+        // Nếu người dùng gõ có dấu, tránh khớp nhầm từ ghép ngắn như "Sơn là" -> "Sơn La"
+        if (hasDiacritics && alias.length <= 7 && !normalizeVN(geo.name).includes("boxit") && alias === "son la" && !rawLower.includes("sơn la")) {
+          continue;
         }
+        score += 80;
+        break;
       }
       if (score > 0) {
         detectedGeoEntities.push({ ...geo, score });
@@ -650,21 +674,37 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
       generationConfig: { temperature: 0.35, maxOutputTokens: 4096 }
     };
 
+    const controller = new AbortController();
+    let timedOut = false;
+    const onOuterAbort = () => controller.abort();
+    if (signal) {
+      if (signal.aborted) return { success: false, error: "ABORTED", message: "" };
+      signal.addEventListener("abort", onOuterAbort, { once: true });
+    }
+    const timeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 25000);
+
     try {
       const response = await fetch(url, {
         method: "POST",
         // Khóa gửi qua header để không nằm trong URL (URL dễ bị ghi vào nhật kí, lịch sử trình duyệt)
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify(bodyData),
-        signal
+        signal: controller.signal
       });
 
       if (!response.ok) {
         const errJson = await response.json().catch(() => ({}));
         const hints = {
-          400: "Khóa API có thể chưa đúng. Hãy kiểm tra lại trong phần Cài đặt.",
+          400: "Khóa API hoặc yêu cầu chưa đúng. Hãy kiểm tra lại trong phần Cài đặt.",
+          401: "Khóa API không hợp lệ hoặc đã bị thu hồi.",
           403: "Khóa API không có quyền dùng mô hình này.",
-          429: "Đã hết lượt miễn phí trong lúc này. Hãy đợi ít phút rồi hỏi lại."
+          404: "Mô hình Gemini không tồn tại hoặc đã đổi phiên bản.",
+          429: "Đã hết lượt miễn phí trong lúc này. Hãy đợi ít phút rồi hỏi lại.",
+          500: "Máy chủ Gemini đang gặp sự cố tạm thời.",
+          503: "Dịch vụ Gemini đang quá tải, hãy thử lại sau ít giây."
         };
         return {
           success: false,
@@ -673,7 +713,16 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
         };
       }
 
-      const candidate = (await response.json()).candidates?.[0];
+      const payload = await response.json();
+      const blockReason = payload.promptFeedback?.blockReason;
+      const candidate = payload.candidates?.[0];
+      if (blockReason || candidate?.finishReason === "SAFETY") {
+        return {
+          success: false,
+          error: "SAFETY_BLOCK",
+          message: "Nội dung câu hỏi hoặc phản hồi bị bộ lọc an toàn của Gemini chặn. Hãy diễn đạt lại câu hỏi rõ ràng theo ngữ cảnh học tập Địa lí."
+        };
+      }
       const answer = (candidate?.content?.parts || []).filter(part => !part.thought).map(part => part.text || "").join("").trim();
       if (!answer) {
         return {
@@ -688,12 +737,24 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
         text: candidate.finishReason === "MAX_TOKENS" ? `${answer}\n\n*(Câu trả lời dài nên bị cắt ở đây.)*` : answer
       };
     } catch (err) {
-      if (err.name === "AbortError") return { success: false, error: "ABORTED", message: "" };
+      if (err.name === "AbortError") {
+        if (timedOut) {
+          return {
+            success: false,
+            error: "TIMEOUT",
+            message: "Kết nối Gemini quá 25 giây không phản hồi. Hãy thử lại hoặc dùng 'AI Nội Tuyến'."
+          };
+        }
+        return { success: false, error: "ABORTED", message: "" };
+      }
       return {
         success: false,
         error: "NETWORK_ERROR",
         message: `Không kết nối được tới Gemini (${err.message}). Có thể bấm "Dùng AI Nội Tuyến" để tra cứu không cần mạng.`
       };
+    } finally {
+      clearTimeout(timeoutId);
+      if (signal) signal.removeEventListener("abort", onOuterAbort);
     }
   }
 
@@ -813,17 +874,18 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
     const card = btn?.closest(".assistant-quiz");
     if (!card) return;
     const paint = (button, ...classes) => {
-      button.classList.remove("bg-slate-50", "dark:bg-slate-700/60", "text-slate-800", "dark:text-slate-200");
+      button.classList.remove("bg-slate-50", "dark:bg-slate-700/60", "hover:bg-slate-100", "dark:hover:bg-slate-700", "text-slate-800", "dark:text-slate-200");
       button.classList.add(...classes);
     };
     card.querySelectorAll("button").forEach(button => {
       button.disabled = true;
+      button.classList.remove("hover:bg-slate-100", "dark:hover:bg-slate-700");
       button.classList.add("cursor-not-allowed");
       // Luôn chỉ ra phương án đúng, kể cả khi học sinh chọn sai
       if (button.dataset.correct === "true") paint(button, "bg-emerald-600", "text-white", "font-bold");
     });
     const isCorrect = btn.dataset.correct === "true";
-    if (!isCorrect) paint(btn, "bg-rose-100", "text-rose-800", "line-through", "border-rose-300");
+    if (!isCorrect) paint(btn, "bg-rose-100", "dark:bg-rose-950/60", "text-rose-800", "dark:text-rose-200", "line-through", "border-rose-300", "dark:border-rose-800");
     card.querySelector(".quiz-note")?.classList.remove("hidden");
     toast(isCorrect ? "🎉 Chính xác!" : "❌ Chưa đúng. Phương án đúng được tô xanh.");
   }
@@ -994,10 +1056,10 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
           Dán câu hỏi biểu đồ bất kì hoặc gõ tên địa danh, khoáng sản, khu kinh tế. Hệ thống sẽ giải mã quy tắc thi, định vị trên bản đồ số và chỉ dẫn trang Atlat tương ứng.
         </p>
         <div class="pt-2 flex flex-wrap items-center justify-center gap-2">
-          <button onclick="GeoSmartAssistant.triggerTableHelper()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-slate-50 transition shadow-sm flex items-center space-x-1">
+          <button onclick="GeoSmartAssistant.triggerTableHelper()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-sm flex items-center space-x-1">
             <span>📝</span> <span>AI Hướng dẫn nhận xét bảng số liệu</span>
           </button>
-          <button onclick="GeoSmartAssistant.triggerQuizHelper(8)" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-slate-50 transition shadow-sm flex items-center space-x-1">
+          <button onclick="GeoSmartAssistant.triggerQuizHelper(8)" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-sm flex items-center space-x-1">
             <span>🎯</span> <span>Câu hỏi trắc nghiệm Atlat tr.8</span>
           </button>
         </div>
@@ -1038,7 +1100,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
             <span class="text-xl">⚙️</span>
             <span class="font-bold text-sm text-slate-900 dark:text-white">Cấu Hình Trí Tuệ Nhân Tạo (Gemini AI)</span>
           </div>
-          <button onclick="GeoSmartAssistant.closeAISettings()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold">✕</button>
+          <button onclick="GeoSmartAssistant.closeAISettings()" aria-label="Đóng cài đặt AI" class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 text-xs font-bold">✕</button>
         </div>
 
         <div class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed space-y-2">
@@ -1077,7 +1139,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
         <div class="flex items-center justify-end space-x-2 pt-2 border-t border-slate-100 dark:border-slate-800">
           <button 
             onclick="GeoSmartAssistant.clearAISettings()" 
-            class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 text-xs font-semibold"
+            class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold"
           >
             Xóa khóa
           </button>
@@ -1197,7 +1259,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
             ${renderMarkdown(generateTableReview())}
           </div>
           <div class="pt-2">
-            <button onclick="GeoSmartAssistant.goToCalcMode('proportion')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">
+            <button onclick="GeoSmartAssistant.goToCalcMode('structure_share')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">
               🧮 Mở Máy tính để tính nhanh tỉ trọng & tốc độ
             </button>
           </div>
@@ -1208,19 +1270,20 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
 
   function triggerQuizHelper(pageNum = 8) {
     cancelPendingQuestion();
+    const safePage = Number(pageNum) || 8;
     const container = document.getElementById("assistant-results-container");
     if (container) {
       container.innerHTML = `
         <div class="space-y-3">
           <div class="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800">
             <div class="font-bold text-xs text-slate-900 dark:text-white flex items-center space-x-1.5">
-              <span>🎯</span> <span>Bộ Câu Hỏi Trắc Nghiệm Tự Động Theo Atlat Trang ${pageNum}:</span>
+              <span>🎯</span> <span>Bộ Câu Hỏi Trắc Nghiệm Tự Động Theo Atlat Trang ${safePage}:</span>
             </div>
-            <button onclick="GeoSmartAssistant.flipToAtlatPage(${pageNum})" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
-              📖 Lật mở trang ${pageNum}
+            <button onclick="GeoSmartAssistant.flipToAtlatPage(${safePage})" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+              📖 Lật mở trang ${safePage}
             </button>
           </div>
-          ${generateAtlatQuiz(pageNum)}
+          ${generateAtlatQuiz(safePage)}
         </div>
       `;
     }
@@ -1294,10 +1357,10 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
         </div>
         <p class="text-[11px] text-slate-500 dark:text-slate-400">AI có thể sai. Hãy đối chiếu số liệu với Atlat và sách giáo khoa.</p>
         <div class="pt-2 flex items-center space-x-2 border-t border-slate-100 dark:border-slate-800">
-          <button onclick="GeoSmartAssistant.copyAIResponse(this)" class="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100">
+          <button onclick="GeoSmartAssistant.copyAIResponse(this)" class="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700">
             📋 Sao chép
           </button>
-          <button onclick="GeoSmartAssistant.switchToOfflineRuleTable()" class="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100">
+          <button onclick="GeoSmartAssistant.switchToOfflineRuleTable()" class="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700">
             🔄 Xem dạng bảng quy tắc
           </button>
         </div>
@@ -1401,7 +1464,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
             <div class="text-[11px] leading-relaxed">${renderInline(c.trap)}</div>
           </div>
 
-          <div class="p-2.5 rounded-lg bg-slate-100/90 dark:bg-slate-800/60 text-xs text-slate-700 dark:text-slate-300 space-y-1 text-[11px]">
+          <div class="p-2.5 rounded-lg bg-slate-100/90 dark:bg-slate-800/60 text-[11px] text-slate-700 dark:text-slate-300 space-y-1">
             <div class="font-bold text-slate-900 dark:text-white font-sans flex items-center space-x-1">
               <span>📐</span> <span>Công thức tính toán tương ứng:</span>
             </div>
@@ -1419,7 +1482,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
             ${c.calcFormulaId ? `
               <button 
                 onclick="GeoSmartAssistant.goToCalcMode('${c.calcFormulaId}')" 
-                class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs hover:bg-slate-50 transition"
+                class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs hover:bg-slate-50 dark:hover:bg-slate-700 transition"
               >
                 <span>🧮</span>
                 <span>Mở máy tính tính nhanh</span>
@@ -1518,7 +1581,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
             </button>` : ""}
             ${hasAtlatQuiz(primaryPage) ? `<button 
               onclick="GeoSmartAssistant.triggerQuizHelper(${primaryPage})" 
-              class="px-3 py-2 rounded-lg border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-800 text-amber-800 dark:text-amber-200 font-bold text-xs hover:bg-amber-50"
+              class="px-3 py-2 rounded-lg border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-800 text-amber-800 dark:text-amber-200 font-bold text-xs hover:bg-amber-50 dark:hover:bg-amber-900/40"
             >
               🎯 Đố vui Trang ${primaryPage}
             </button>` : ""}
@@ -1647,12 +1710,9 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
 
     if (typeof document !== "undefined") {
       const headerInput = document.getElementById("global-smart-assistant-input");
-      if (headerInput && typeof headerInput.addEventListener === "function") {
+      if (headerInput && typeof headerInput.addEventListener === "function" && !headerInput.hasAttribute("onfocus")) {
         headerInput.addEventListener("focus", () => {
           openModal(headerInput.value);
-        });
-        headerInput.addEventListener("input", (e) => {
-          openModal(e.target.value);
         });
       }
 

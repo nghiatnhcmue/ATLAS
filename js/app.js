@@ -43,9 +43,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Escape") {
       // Hộp trợ lí nằm trên cùng nên đóng trước, các hộp bên dưới giữ nguyên
       if (window.GeoSmartAssistant?.closeTopmost()) return;
-      AtlasEngine.closeSymbolHandbook();
-      AtlasEngine.closeCompareModal();
-      AtlasEngine.closeMiniGame();
+      AtlasEngine?.closeSymbolHandbook?.();
+      AtlasEngine?.closeCompareModal?.();
+      AtlasEngine?.closeMiniGame?.();
     }
   });
 
@@ -120,10 +120,12 @@ function initTheme() {
     toggleBtn.addEventListener("click", () => {
       const currentDark = document.documentElement.classList.toggle("dark");
       localStorage.setItem("geoatlas_theme", currentDark ? "dark" : "light");
-      if (typeof ChartTrainer.syncTheme === "function") {
+      if (typeof ChartTrainer?.syncTheme === "function") {
         ChartTrainer.syncTheme();
       }
-      ChartTrainer.resize();
+      if (typeof ChartTrainer?.resize === "function") {
+        ChartTrainer.resize();
+      }
     });
   }
 }

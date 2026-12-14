@@ -18,9 +18,6 @@
   let activeHeartbeatTimer = null;
   let isPanelOpen = false;
 
-  // Cấu hình Google OAuth (Thầy Nghĩa có thể thay Client ID của thầy tại đây nếu muốn bắt buộc Google Auth)
-  const GOOGLE_CLIENT_ID = window.GEO_GOOGLE_CLIENT_ID || '';
-
   // Khởi tạo BroadcastChannel nếu trình duyệt hỗ trợ
   try {
     if (typeof BroadcastChannel !== 'undefined') {
@@ -109,10 +106,12 @@
 
   /** Thêm một dòng nhật kí, giữ 20 dòng gần nhất. */
   function addLog(userLabel) {
-    let logs = [];
-    try { logs = JSON.parse(localStorage.getItem(STORAGE_KEY_LOGS)) || []; } catch (e) {}
-    logs.unshift({ id: sessionId, time: Date.now(), device: getDeviceType(), user: userLabel });
-    localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs.slice(0, 20)));
+    try {
+      let logs = [];
+      try { logs = JSON.parse(localStorage.getItem(STORAGE_KEY_LOGS)) || []; } catch (e) {}
+      logs.unshift({ id: sessionId, time: Date.now(), device: getDeviceType(), user: userLabel });
+      localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs.slice(0, 20)));
+    } catch (e) {}
   }
 
   // 3. Quản lý Người dùng & Điểm danh (User profile & Google Auth)
@@ -177,7 +176,9 @@
     const userClass = (classInput ? classInput.value : '').trim();
 
     if (!name) {
-      alert('Vui lòng nhập họ và tên của bạn để điểm danh!');
+      if (typeof window.showAppToast === 'function') {
+        window.showAppToast('⚠️ Vui lòng nhập họ và tên của bạn để điểm danh!');
+      }
       return;
     }
 
@@ -224,8 +225,10 @@
 
   function togglePanel() {
     const pop = document.getElementById('visitor-popover');
+    const pill = document.getElementById('visitor-pill');
     if (!pop) return;
     isPanelOpen = !isPanelOpen;
+    if (pill) pill.setAttribute('aria-expanded', isPanelOpen ? 'true' : 'false');
     if (isPanelOpen) {
       pop.classList.remove('hidden');
       updateOnlineDisplay();
@@ -261,6 +264,8 @@
       if (widget && !widget.contains(e.target) && pop && !pop.classList.contains('hidden')) {
         pop.classList.add('hidden');
         isPanelOpen = false;
+        const pill = document.getElementById('visitor-pill');
+        if (pill) pill.setAttribute('aria-expanded', 'false');
       }
     });
 

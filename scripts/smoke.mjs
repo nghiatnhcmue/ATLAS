@@ -493,6 +493,122 @@ await check("nền tảng: không còn chữ hiển thị dưới 11px", {}, asy
   assert(!bad.size, `${bad.size} đoạn, ví dụ ${[...bad.keys()].slice(0, 3).join(", ")}`);
 });
 
+// ─── Kiểm thử bổ sung (chống tái phát các lỗi đã sửa) ───────────────────────
+
+await check("biểu đồ: 30/30 bài không hiện [object Object], thanh ngang & nhiều hình tròn đúng", {}, async page => {
+  await clickTab(page, "mode-charts");
+  await sleep(250);
+  const exercises = await page.evaluate(() => window.ATLAT_DATA?.chart_exercises || []);
+  assert(exercises.length === 30, `kỳ vọng 30 bài, thực tế ${exercises.length}`);
+  const bad = [];
+  for (let i = 0; i < exercises.length; i++) {
+    const q = exercises[i];
+    if (i > 0) await page.evaluate(() => document.querySelector('#trainer-nav-arrows button[title="Câu kế tiếp"]')?.click());
+    await sleep(60);
+    if (q.type !== "true_false" && q.optimal_chart) {
+      const btnKey = /^bar_(single|grouped|horizontal)$/.test(q.optimal_chart) ? "bar" : q.optimal_chart;
+      await page.evaluate(k => ChartTrainer.selectChartType(k), btnKey);
+      await sleep(60);
+    }
+    const text = await page.evaluate(() => document.getElementById("chart-control-panel")?.textContent || "");
+    if (text.includes("[object Object]")) bad.push(`${q.id}: [object Object]`);
+    if (q.id === "ATLAT_CHART_08") {
+      const yType = await page.evaluate(() => echarts.getInstanceByDom(document.getElementById("chart-visual-canvas"))?.getOption()?.yAxis?.[0]?.type);
+      assert(yType === "category", `ATLAT_CHART_08 phải vẽ thanh ngang, thực tế ${yType}`);
+    }
+    if (q.id === "DOCX_CHART_03") {
+      await page.evaluate(() => ChartTrainer.selectChartType("pie"));
+      await sleep(60);
+      const centers = await page.evaluate(() => echarts.getInstanceByDom(document.getElementById("chart-visual-canvas"))?.getOption()?.series?.map(s => String(s.center)));
+      assert(new Set(centers).size === centers.length, `hình tròn đè nhau: ${centers.join(" | ")}`);
+    }
+  }
+  assert(!bad.length, bad.join("; "));
+  await page.evaluate(() => ChartTrainer.setTab("guide"));
+  await sleep(100);
+  const guideText = await page.evaluate(() => document.getElementById("chart-guide-view")?.textContent || "");
+  assert(!guideText.includes("$\\rightarrow$"), "cẩm nang còn LaTeX thô");
+  await page.evaluate(() => {
+    ChartTrainer.setTab("custom");
+    ChartTrainer.loadExamImagePreset(1);
+    ChartTrainer.clearCustomTable();
+    ChartTrainer.syncTheme();
+  });
+  await sleep(100);
+  const seriesCount = await page.evaluate(() => echarts.getInstanceByDom(document.getElementById("chart-visual-canvas"))?.getOption()?.series?.length || 0);
+  assert(seriesCount === 0, `đổi theme sau khi xoá bảng tự nhập lại vẽ đè bài cũ (${seriesCount} series)`);
+});
+
+await check("máy tính: 0 lỗi KaTeX, đúng đơn vị GRDP, Bắc Ninh 744, múi giờ hoạt động", {}, async page => {
+  await clickTab(page, "mode-calc");
+  const ids = await page.evaluate(() => [...document.querySelectorAll("#calc-formula-select option")].map(o => o.value).filter(Boolean));
+  for (const id of ids) {
+    await page.evaluate(i => GeoCalculator.selectFormula(i), id);
+    await sleep(80);
+    const errCount = await page.evaluate(() => document.querySelectorAll("#mode-calc .katex-error").length);
+    assert(errCount === 0, `${id} có ${errCount} lỗi KaTeX`);
+  }
+  const checkCalc = await page.evaluate(() => {
+    GeoCalculator.selectFormula("density");
+    document.querySelectorAll("#calc-table-display tbody tr")[3]?.click();
+    const bnRes = document.getElementById("calc-result-display")?.textContent || "";
+
+    GeoCalculator.selectFormula("per_capita");
+    const grdpRow = [...document.querySelectorAll("#calc-table-display tbody tr")].find(tr => tr.textContent.includes("GRDP - Cả nước"));
+    grdpRow?.click();
+    const grdpRes = document.getElementById("calc-result-display")?.textContent || "";
+
+    GeoCalculator.selectFormula("map_scale_timezone");
+    const londonRow = [...document.querySelectorAll("#calc-table-display tbody tr")].find(tr => tr.textContent.includes("Luân Đôn"));
+    londonRow?.click();
+    const tzRes = document.getElementById("calc-result-display")?.textContent || "";
+
+    return {
+      bnRes,
+      grdpRes,
+      tzRes,
+      parsedCommaDot: GeoCalculator.parseVNNumber("1,234.5")
+    };
+  });
+  assert(checkCalc.bnRes.includes("744"), `Bắc Ninh sai: ${checkCalc.bnRes}`);
+  assert(checkCalc.grdpRes.includes("USD/người/năm"), `GRDP sai đơn vị: ${checkCalc.grdpRes}`);
+  assert(checkCalc.tzRes.includes("05h00"), `múi giờ Luân Đôn sai: ${checkCalc.tzRes}`);
+  assert(checkCalc.parsedCommaDot === 1234.5, `parseVNNumber('1,234.5') = ${checkCalc.parsedCommaDot}`);
+});
+
+await check("trợ lí & bản đồ: Quick Tag #2, Sơn La boundary, toggleLayer, nhãn núi, tìm sân bay", {}, async page => {
+  await clickTab(page, "mode-atlas");
+  const assistRes = await page.evaluate(() => {
+    const q2 = GeoSmartAssistant.analyzeQuery("quy mô và cơ cấu từ năm 2018 đến 2024");
+    const truongSon = GeoSmartAssistant.analyzeQuery("dãy Trường Sơn là ranh giới khí hậu");
+    return {
+      q2Type: q2?.chart?.type,
+      q2Calc: q2?.chart?.calcFormulaId,
+      falseSonLa: (truongSon?.geoEntities || []).some(g => g.id === "son_la_hydro")
+    };
+  });
+  assert(assistRes.q2Type === "bar_stacked", `Quick Tag #2 ra ${assistRes.q2Type}`);
+  assert(assistRes.q2Calc === "structure_share", `calcFormulaId ra ${assistRes.q2Calc}`);
+  assert(assistRes.falseSonLa === false, "khớp nhầm Sơn La");
+
+  await page.evaluate(() => AtlasEngine.toggleLayer("provinces", false));
+  await sleep(100);
+  assert((await page.evaluate(() => document.getElementById("layer-chk-provinces")?.checked)) === false, "tắt lớp 1 không bỏ tick checkbox");
+  await page.evaluate(() => AtlasEngine.toggleLayer("provinces", true));
+  await sleep(100);
+  assert((await page.evaluate(() => document.getElementById("layer-chk-provinces")?.checked)) === true, "bật lớp 1 không tick checkbox");
+
+  await page.evaluate(() => AtlasEngine.toggleLayer("topography", true));
+  await sleep(300);
+  const mountainLabels = await page.evaluate(() => document.querySelectorAll(".carto-mountain-label").length);
+  assert(mountainLabels > 0, `nhãn dãy núi = ${mountainLabels}`);
+
+  await page.evaluate(() => AtlasEngine.searchAndFlyTo("Nội Bài"));
+  await sleep(300);
+  const cardText = await page.evaluate(() => document.getElementById("atlas-info-card")?.textContent || "");
+  assert(cardText.includes("Nội Bài"), `tìm Nội Bài thất bại: ${cardText.slice(0, 80)}`);
+});
+
 await browser.close();
 server?.close();
 

@@ -3,6 +3,7 @@
   "name": "atlas",
   "compatibility_date": "2024-11-01",
   // File không được đưa lên web khai báo trong .assetsignore (wrangler không có tuỳ chọn "exclude").
+  "previews": {},
   "assets": {
     "directory": ".",
     "not_found_handling": "404-page"

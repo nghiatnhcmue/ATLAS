@@ -18,6 +18,11 @@
  */
 
 const AtlasEngine = (function () {
+  // Hàm thoát ký tự HTML an toàn cho tooltip / popup / chi tiết
+  const escapeHtml = (v) => (typeof window !== "undefined" && window.GeoUtils?.escapeHtml)
+    ? window.GeoUtils.escapeHtml(v)
+    : String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
   // Hàm định dạng số chuẩn Việt Nam (Dấu chấm hàng nghìn, dấu phẩy thập phân)
   function formatVNNum(val, decimals = null) {
     if (val === null || val === undefined || val === "") return "N/A";
@@ -57,8 +62,6 @@ const AtlasEngine = (function () {
   // Trạng thái công cụ đo khoảng cách
   let isMeasureActive = false;
   let measurePoints = [];
-  let measureLine = null;
-  let measureMarkers = [];
 
   // Trạng thái Đấu Trường Atlat THPT 3 Chế Độ
   let miniGameActive = false;
@@ -67,33 +70,10 @@ const AtlasEngine = (function () {
   let silhouetteTarget = null;
   let symbolTarget = null;
   let miniGameTimer = null;
+  let miniGamePendingTimers = [];
   let miniGameTimeLeft = 15;
   let miniGameScore = 0;
   let miniGameStreak = 0;
-
-  // 4 Chuyên Đề Bản Đồ Tự Vẽ 100% Theo Chuẩn Atlat (Không Dùng Bất Kỳ API Ngoài Nào)
-  const ATLAT_THEMES = {
-    admin: {
-      id: "admin",
-      name: "Atlat Hành Chính (Tr.4-5)",
-      desc: "Tự vẽ 6 Vùng kinh tế - xã hội & ranh giới tỉnh theo chuẩn Atlat GD tr.4-5 & tr.18."
-    },
-    physical: {
-      id: "physical",
-      name: "Atlat Địa Hình (Tr.6-7)",
-      desc: "Tự vẽ phân tầng độ cao địa hình: Xanh lá (<200m), Vàng (200-500m), Cam (500-1000m), Nâu (>1000m)."
-    },
-    climate: {
-      id: "climate",
-      name: "Atlat Khí Hậu (Tr.8-9)",
-      desc: "Tự vẽ 2 miền khí hậu Bắc/Nam, ranh giới Bạch Mã 16°B, luồng gió mùa Đông Bắc & Tây Nam."
-    },
-    economic: {
-      id: "economic",
-      name: "Atlat Kinh Tế (Tr.18 & 22)",
-      desc: "Tự vẽ nền kinh tế tỉnh & vòng tròn phân cấp quy mô GRDP 4 cấp, năng lượng, trung tâm công nghiệp."
-    }
-  };
 
   // Bảng màu phân tầng độ cao (Hypsometric Tints) chuẩn Atlat Địa lí Việt Nam Trang 6-7
   const ELEVATION_COLORS = {
@@ -122,7 +102,7 @@ const AtlasEngine = (function () {
 
     // Đồi trung du & bán bình nguyên 200 - 500m
     "Phú Thọ": "hill", "Thái Nguyên": "hill", "Bắc Giang": "hill", "Quảng Ninh": "hill",
-    "Bình Phước": "hill", "Tây Ninh": "hill", "Đồng Nai": "hill",
+    "Bình Phước": "hill", "Tây Ninh": "hill", "Đồng Nai": "hill", "Bình Dương": "hill", "Vĩnh Phúc": "hill",
 
     // Cao nguyên & đồi núi trung bình 500 - 1000m
     "Đắk Lắk": "plateau", "Gia Lai": "plateau", "Đắk Nông": "plateau", "Kon Tum": "plateau",
@@ -298,6 +278,7 @@ const AtlasEngine = (function () {
     out[provinceKey(name)] = table[name];
     return out;
   }, {});
+  const PROVINCE_ELEVATION_BY_KEY = indexByProvince(PROVINCE_ELEVATION);
   const GRDP_TIERS_34_BY_KEY = indexByProvince(GRDP_TIERS_34);
   const GRDP_TIERS_63_BY_KEY = indexByProvince(GRDP_PER_CAPITA_TIERS);
 
@@ -575,8 +556,10 @@ const AtlasEngine = (function () {
     setupGraticule();
 
     // Mặc định dùng nền Atlat Vector Thuần
-    setBaseMap("vector");
+    setBaseMap("admin");
     initAtlatPages();
+    const flipIconEl = document.getElementById("flip-sound-icon");
+    if (flipIconEl) flipIconEl.innerText = isFlipSoundMuted ? "🔇" : "🔊";
 
     // Khẳng định chủ quyền biển đảo (duy nhất 1 nhãn sạch cho mỗi quần đảo)
     addSovereigntyDemarcation();
@@ -617,12 +600,18 @@ const AtlasEngine = (function () {
       }
     }
 
+    let lastIndustrialCompact = map.getZoom() < 6;
     map.on("zoom", updateCartoZoomScale);
     map.on("zoomend", () => {
       updateCartoZoomScale();
       updateProvinceLabelsVisibility();
-      if (activeLayers.industrial) {
-        renderIndustrialCenters();
+      const isCompact = map.getZoom() < 6;
+      if (isCompact !== lastIndustrialCompact) {
+        lastIndustrialCompact = isCompact;
+        if (activeLayers.industrial) {
+          const indFilter = document.getElementById("industrial-filter-select")?.value || "all";
+          renderIndustrialCenters(indFilter);
+        }
       }
     });
     updateCartoZoomScale();
@@ -709,12 +698,9 @@ const AtlasEngine = (function () {
     // Đóng toàn bộ popup đang mở dở để không che khuất bản đồ
     map.closePopup();
 
-    // Hiển thị/ẩn chú giải phân tầng độ cao
+    // Chú giải hợp nhất trong #atlas-dynamic-legend; ẩn #elevation-legend để không chồng lấn
     const elevLegend = document.getElementById("elevation-legend");
-    if (elevLegend) {
-      if (theme === "physical") elevLegend.classList.remove("hidden");
-      else elevLegend.classList.add("hidden");
-    }
+    if (elevLegend) elevLegend.classList.add("hidden");
 
     // TẮT TOÀN BỘ CÁC LỚP KHÔNG THUỘC CHUYÊN ĐỀ ĐỂ TRÁNH RÁC VÀ ĐÈ NHAU
     function setSubLayer(layerObj, chkId, isVis) {
@@ -766,23 +752,20 @@ const AtlasEngine = (function () {
       setSubLayer(layerProvinces, "layer-chk-provinces", true);
     }
 
-    // Cập nhật giao diện nút chọn Chuyên đề
+    // Cập nhật giao diện nút chọn Chuyên đề (giữ nguyên class bố cục flex/padding)
     ['admin', 'physical', 'climate', 'economic'].forEach(k => {
       const btn = document.getElementById(`btn-bm-${k}`);
       if (btn) {
-        if (k === theme) {
-          btn.className = "px-2.5 py-1 rounded-md bg-blue-600 text-white font-bold transition shadow-sm";
-        } else {
-          btn.className = "px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition font-medium";
-        }
-      }
-    });
-
-    // Hỗ trợ nút legacy
-    ['vector', 'osm', 'satellite'].forEach(k => {
-      const btn = document.getElementById(`btn-bm-${k}`);
-      if (btn) {
-        btn.className = "px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition font-medium";
+        const isActive = k === theme;
+        btn.classList.toggle("bg-blue-600", isActive);
+        btn.classList.toggle("text-white", isActive);
+        btn.classList.toggle("font-bold", isActive);
+        btn.classList.toggle("shadow-sm", isActive);
+        btn.classList.toggle("text-slate-600", !isActive);
+        btn.classList.toggle("dark:text-slate-300", !isActive);
+        btn.classList.toggle("hover:bg-slate-100", !isActive);
+        btn.classList.toggle("dark:hover:bg-slate-800", !isActive);
+        btn.classList.toggle("font-medium", !isActive);
       }
     });
 
@@ -1007,7 +990,9 @@ const AtlasEngine = (function () {
         }
 
         if (window.GEO_ATLAS_FALLBACK_DATA) {
-          const fallbackData = window.GEO_ATLAS_FALLBACK_DATA[effectiveName] || window.GEO_ATLAS_FALLBACK_DATA[name];
+          const fallbackData = window.GEO_ATLAS_FALLBACK_DATA[effectiveName]
+            || window.GEO_ATLAS_FALLBACK_DATA[name]
+            || (name === "provinces" ? window.GEO_ATLAS_FALLBACK_DATA.provinces63 : null);
           if (fallbackData) {
             geoData[effectiveName] = fallbackData;
             if (name === "provinces") geoData.provinces = fallbackData;
@@ -1077,44 +1062,12 @@ const AtlasEngine = (function () {
     }
     renderProvinces(currentRegionFilter);
     updateChoroplethLegend();
+    updateDynamicLegend();
   }
 
   function updateChoroplethLegend() {
-    let legend = document.getElementById("choropleth-legend");
-    if (!legend) {
-      const mapContainer = document.getElementById("atlas-map-container");
-      if (!mapContainer) return;
-      legend = document.createElement("div");
-      legend.id = "choropleth-legend";
-      legend.className = "absolute bottom-8 left-3 z-[890] hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm p-2.5 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 text-[11px] font-sans max-w-[280px]";
-      mapContainer.appendChild(legend);
-    }
-
-    if (currentChoroplethMode === "none" || !CHOROPLETH_PALETTES[currentChoroplethMode]) {
-      legend.classList.add("hidden");
-      return;
-    }
-
-    const pal = CHOROPLETH_PALETTES[currentChoroplethMode];
-    legend.classList.remove("hidden");
-    legend.innerHTML = `
-      <div class="flex items-center justify-between font-bold text-[11px] text-slate-800 dark:text-slate-200 mb-1.5 pb-1 border-b border-slate-200 dark:border-slate-700">
-        <span class="flex items-center space-x-1">
-          <span>🎨</span>
-          <span>${pal.title}</span>
-        </span>
-        <button onclick="AtlasEngine.setChoroplethMode('none')" class="text-rose-500 hover:text-rose-700 text-[11px] font-bold ml-2">✕ Tắt</button>
-      </div>
-      <div class="text-[11px] text-blue-600 dark:text-blue-400 font-semibold mb-1">${pal.source}</div>
-      <div class="space-y-1">
-        ${pal.ranges.map(r => `
-          <div class="flex items-center space-x-2">
-            <span class="w-3.5 h-3 rounded-sm inline-block shrink-0 border border-black/10" style="background:${r.color}"></span>
-            <span class="truncate">${r.label}</span>
-          </div>
-        `).join("")}
-      </div>
-    `;
+    const legend = document.getElementById("choropleth-legend");
+    if (legend) legend.classList.add("hidden");
   }
 
   function isProvinceInRegion(p, filterRegion) {
@@ -1199,7 +1152,7 @@ const AtlasEngine = (function () {
           const matched = pal.ranges.find(r => val <= r.max) || pal.ranges[pal.ranges.length - 1];
           color = val === null ? NO_DATA_COLOR : matched.color;
         } else if (currentBaseMapMode === "physical") {
-          const elevKey = PROVINCE_ELEVATION[p.name] || (p.region_name === "Tây Nguyên" ? "plateau" : "plain_low");
+          const elevKey = PROVINCE_ELEVATION[p.name] || PROVINCE_ELEVATION_BY_KEY[provinceKey(p.name)] || (p.region_name === "Tây Nguyên" ? "plateau" : "plain_low");
           color = ELEVATION_COLORS[elevKey] || "#86efac";
         } else if (currentBaseMapMode === "climate") {
           const isNorth = p.region_name === "Trung du và miền núi phía Bắc" || 
@@ -1262,6 +1215,9 @@ const AtlasEngine = (function () {
             if (mainlandGeoJson && typeof mainlandGeoJson.resetStyle === 'function') {
               try { mainlandGeoJson.resetStyle(e.target); } catch (err) {}
             }
+            if (currentRegionFilter === "all" && currentChoroplethMode === "none" && currentBaseMapMode !== "physical" && currentBaseMapMode !== "climate") {
+              e.target.setStyle({ fillOpacity: currentOpacity });
+            }
           },
           click: () => {
             if (miniGameActive) {
@@ -1274,8 +1230,8 @@ const AtlasEngine = (function () {
 
         // Hover-only Tooltip sạch sẽ, KHÔNG DÙNG permanent: true
         const subInfo = provinceMode === "34" 
-          ? (p.merged_from_desc ? `<div class="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5">${p.merged_from_desc}</div>` : '')
-          : (p.merged_into ? `<div class="text-[11px] text-blue-600 dark:text-blue-400 mt-0.5">➡️ Sắp xếp mới: ${p.merged_into}</div>` : '');
+          ? (p.merged_from_desc ? `<div class="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5">${escapeHtml(p.merged_from_desc)}</div>` : '')
+          : (p.merged_into ? `<div class="text-[11px] text-blue-600 dark:text-blue-400 mt-0.5">➡️ Sắp xếp mới: ${escapeHtml(p.merged_into)}</div>` : '');
 
         let choroplethBadge = '';
         if (currentChoroplethMode === "density") {
@@ -1289,7 +1245,7 @@ const AtlasEngine = (function () {
           if (tiers.scale) lines.push(`🏦 Quy mô GRDP: ${GRDP_SCALE_LABELS[tiers.scale]}`);
           else if (oldTotal) lines.push(`🏦 Tổng GRDP (tham khảo): ${formatVNNum(oldTotal)} nghìn tỉ đồng`);
           choroplethBadge = lines
-            .map(line => `<div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">${line}</div>`)
+            .map(line => `<div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">${escapeHtml(line)}</div>`)
             .join("");
         } else if (currentChoroplethMode === "area") {
           choroplethBadge = `<div class="text-[11px] text-purple-600 dark:text-purple-400 font-bold mt-0.5">📐 Diện tích: ${formatVNNum(p.area)} km²</div>`;
@@ -1301,9 +1257,9 @@ const AtlasEngine = (function () {
           <div class="p-1 text-left font-sans">
             <div class="font-bold text-xs text-slate-900 dark:text-white flex items-center space-x-1">
               <span>${iconType}</span>
-              <span>${p.name}</span>
+              <span>${escapeHtml(p.name)}</span>
             </div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-300 font-medium">${p.region_name || ''}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-300 font-medium">${escapeHtml(p.region_name || '')}</div>
             ${choroplethBadge}
             ${subInfo}
           </div>
@@ -1320,7 +1276,7 @@ const AtlasEngine = (function () {
           let center = null;
           if (p.name === "Khánh Hoà" || p.name === "Tỉnh Khánh Hoà") {
             center = L.latLng(12.25, 109.19); // Đặt đúng trung tâm Nha Trang / đất liền Khánh Hòa, không bị trôi ra Trường Sa
-          } else if (p.name === "Thành phố Đà Nẵng") {
+          } else if (p.name === "Thành phố Đà Nẵng" || p.name === "Đà Nẵng") {
             center = L.latLng(15.98, 108.05); // Đặt đúng trung tâm đất liền Đà Nẵng - Quảng Nam
           } else {
             center = layer.getBounds().getCenter();
@@ -1330,7 +1286,7 @@ const AtlasEngine = (function () {
               pane: 'labelPane',
               icon: L.divIcon({
                 className: 'province-clean-label-marker',
-                html: `<div class="province-clean-label text-[10px] font-bold text-slate-800 dark:text-slate-100 drop-shadow-sm select-none pointer-events-none">${stripProvincePrefix(p.name)}</div>`,
+                html: `<div class="province-clean-label text-[10px] font-bold text-slate-800 dark:text-slate-100 drop-shadow-sm select-none pointer-events-none">${escapeHtml(stripProvincePrefix(p.name))}</div>`,
                 iconSize: [100, 16],
                 iconAnchor: [50, 8]
               }),
@@ -1398,7 +1354,7 @@ const AtlasEngine = (function () {
   function updateProvinceLabelsVisibility() {
     if (!map || !layerProvinceLabels) return;
     const currentZoom = map.getZoom();
-    if (currentZoom >= 5) {
+    if (activeLayers.provinces && currentZoom >= 5) {
       if (!map.hasLayer(layerProvinceLabels)) map.addLayer(layerProvinceLabels);
     } else {
       if (map.hasLayer(layerProvinceLabels)) map.removeLayer(layerProvinceLabels);
@@ -1509,29 +1465,18 @@ const AtlasEngine = (function () {
             <div class="p-3 bg-white dark:bg-slate-900 rounded-xl min-w-[250px] space-y-1.5 shadow-lg border border-sky-200 dark:border-sky-800">
               <div class="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800">
                 <span class="font-bold text-xs text-sky-700 dark:text-sky-300 flex items-center space-x-1">
-                  <span>🌊</span> <span>${p.name}</span>
+                  <span>🌊</span> <span>${escapeHtml(p.name)}</span>
                 </span>
                 <span class="text-[11px] px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900 text-sky-800 dark:text-sky-200 font-semibold">Sông chính</span>
               </div>
               <div class="text-[11px] space-y-1 text-slate-700 dark:text-slate-200 py-0.5">
-                ${p.length_in_vn_km ? `<div>Chiều dài ở VN: <strong class="text-sky-600 font-mono">${p.length_in_vn_km} km</strong></div>` : ''}
-                ${p.basin_area_vn_km2 ? `<div>Diện tích lưu vực ở VN: <strong class="text-blue-600 font-mono">${p.basin_area_vn_km2} km²</strong></div>` : ''}
-                ${p.flow_volume_bil_m3 ? `<div>Tổng lượng dòng chảy: <strong class="text-cyan-600 font-mono">${p.flow_volume_bil_m3} tỉ m³</strong></div>` : ''}
+                ${p.length_in_vn_km ? `<div>Chiều dài ở VN: <strong class="text-sky-600 font-mono">${escapeHtml(p.length_in_vn_km)} km</strong></div>` : ''}
+                ${p.basin_area_vn_km2 ? `<div>Diện tích lưu vực ở VN: <strong class="text-blue-600 font-mono">${escapeHtml(p.basin_area_vn_km2)} km²</strong></div>` : ''}
+                ${p.flow_volume_bil_m3 ? `<div>Tổng lượng dòng chảy: <strong class="text-cyan-600 font-mono">${escapeHtml(p.flow_volume_bil_m3)} tỉ m³</strong></div>` : ''}
               </div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight italic">${p.desc || ''}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight italic">${escapeHtml(p.desc || '')}</p>
             </div>
           `);
-
-          // Thêm nhãn sông nổi bật trên bản đồ
-          const isMountain = p.category === "mountain_range" || p.category === "mountain_arc";
-          if (isMountain && p.name) {
-            // Nhãn chữ in hoa uốn lượn dọc sống núi theo chuẩn Atlat GD
-            layer.bindTooltip(p.name.toUpperCase(), {
-              permanent: true,
-              direction: "center",
-              className: "carto-mountain-label"
-            });
-          }
 
           const coords = feature.geometry?.coordinates;
           if (coords && coords.length >= 2) {
@@ -1543,23 +1488,33 @@ const AtlasEngine = (function () {
                 pane: 'pointMarkerPane',
                 icon: L.divIcon({
                   className: 'river-label-marker',
-                  html: `<div class="carto-river-label cursor-pointer select-none text-[10px] font-bold italic text-sky-700 dark:text-sky-300 whitespace-nowrap hover:scale-110 transition" style="text-shadow: 0 0 3px #ffffff, 0 0 6px #ffffff;">${shortRiverName}</div>`,
+                  html: `<div class="carto-river-label cursor-pointer select-none text-[10px] font-bold italic text-sky-700 dark:text-sky-300 whitespace-nowrap hover:scale-110 transition" style="text-shadow: 0 0 3px #ffffff, 0 0 6px #ffffff;">${escapeHtml(shortRiverName)}</div>`,
                   iconSize: [90, 16],
                   iconAnchor: [45, 8]
                 })
               });
-              riverMarker.bindTooltip(`<strong>${p.name}</strong><br>${p.desc || ''}`, { permanent: false, sticky: false });
+              riverMarker.bindTooltip(`<strong>${escapeHtml(p.name)}</strong><br>${escapeHtml(p.desc || '')}`, { permanent: false, sticky: false });
               riverMarker.on("click", () => showDetailsPanel(p, "topography"));
               layerTopography.addLayer(riverMarker);
             }
           }
         } else {
-          layer.bindTooltip(`
-            <div class="p-1 text-left">
-              <div class="font-bold text-xs text-slate-900 dark:text-white">${p.name}</div>
-              <div class="text-[11px] text-slate-500">${p.desc || ''}</div>
-            </div>
-          `, { permanent: false, sticky: false });
+          const isMountain = p.category === "mountain_range" || p.category === "mountain_arc";
+          if (isMountain && p.name) {
+            // Nhãn chữ in hoa uốn lượn dọc sống núi theo chuẩn Atlat GD
+            layer.bindTooltip(escapeHtml(p.name.toUpperCase()), {
+              permanent: true,
+              direction: "center",
+              className: "carto-mountain-label"
+            });
+          } else {
+            layer.bindTooltip(`
+              <div class="p-1 text-left">
+                <div class="font-bold text-xs text-slate-900 dark:text-white">${escapeHtml(p.name)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(p.desc || '')}</div>
+              </div>
+            `, { permanent: false, sticky: false });
+          }
         }
 
         layer.on("click", () => showDetailsPanel(p, "topography"));
@@ -2037,7 +1992,7 @@ const AtlasEngine = (function () {
 
           const capTierVal = p.capacity_group || p.capacity_tier || "Dưới 1.000 MW";
           const isLargePlant = capTierVal.includes("Trên 1.000 MW");
-          const plantSize = (isThermal || isWind || isSolar) ? 22 : (isLargePlant ? 26 : 20);
+          const plantSize = (isWind || isSolar) ? 22 : (isLargePlant ? 26 : 20);
 
           layer.bindTooltip(powerTooltipHtml, {
             className: "atlat-rich-tooltip",
@@ -2160,6 +2115,7 @@ const AtlasEngine = (function () {
     layerTransportation.clearLayers();
 
     L.geoJSON(data, {
+      pane: 'polygonBoundaryPane',
       filter: (f) => {
         const p = f.properties || {};
         if (categoryFilter === "all") return true;
@@ -2349,14 +2305,13 @@ const AtlasEngine = (function () {
   function handleMeasureClick(latlng) {
     measurePoints.push(latlng);
 
-    const m = L.circleMarker(latlng, {
+      const m = L.circleMarker(latlng, {
       radius: 6,
       fillColor: "#2563EB",
       color: "#FFFFFF",
       weight: 2,
       fillOpacity: 1
     }).addTo(layerMeasure);
-    measureMarkers.push(m);
 
     if (measurePoints.length === 2) {
       const p1 = measurePoints[0];
@@ -2375,7 +2330,7 @@ const AtlasEngine = (function () {
       // Quy đổi thước kẻ Atlat 1:6.000.000 (1 cm = 60 km)
       const distAtlatCm = distKm / 60;
 
-      measureLine = L.polyline([p1, p2], {
+      L.polyline([p1, p2], {
         color: "#2563EB",
         weight: 3.5,
         dashArray: "6, 6"
@@ -2384,7 +2339,7 @@ const AtlasEngine = (function () {
       const midLat = (p1.lat + p2.lat) / 2;
       const midLng = (p1.lng + p2.lng) / 2;
 
-      const badge = L.marker([midLat, midLng], {
+      L.marker([midLat, midLng], {
         icon: L.divIcon({
           className: "measure-result-badge",
           html: `
@@ -2398,7 +2353,6 @@ const AtlasEngine = (function () {
           iconAnchor: [80, 30]
         })
       }).addTo(layerMeasure);
-      measureMarkers.push(badge);
 
       measurePoints = [];
     }
@@ -2407,23 +2361,23 @@ const AtlasEngine = (function () {
   function clearMeasure() {
     layerMeasure.clearLayers();
     measurePoints = [];
-    measureMarkers = [];
-    measureLine = null;
   }
 
   // Chế độ So sánh 2 Thực thể (Compare Mode)
-  function openCompareModal() {
+  async function openCompareModal() {
     const modal = document.getElementById("compare-modal");
     if (!modal) return;
     modal.classList.remove("hidden");
 
     const selA = document.getElementById("compare-select-a");
     const selB = document.getElementById("compare-select-b");
-    if (!selA || !selB || !geoData.provinces) return;
+    if (!selA || !selB) return;
+    if (!geoData.provinces) await ensureLayerData("provinces");
+    if (!geoData.provinces) return;
 
     const optionsHtml = geoData.provinces.features
       .filter(f => !f.properties.is_special_island)
-      .map(f => `<option value="${f.properties.name}">${f.properties.name} (${f.properties.region_name})</option>`)
+      .map(f => `<option value="${escapeHtml(f.properties.name)}">${escapeHtml(f.properties.name)} (${escapeHtml(f.properties.region_name)})</option>`)
       .join("");
 
     selA.innerHTML = optionsHtml;
@@ -2599,6 +2553,24 @@ const AtlasEngine = (function () {
     }
   ];
 
+  function clearMiniGameTimers() {
+    if (miniGameTimer) {
+      clearInterval(miniGameTimer);
+      miniGameTimer = null;
+    }
+    while (miniGamePendingTimers.length) {
+      clearTimeout(miniGamePendingTimers.pop());
+    }
+  }
+
+  function scheduleMiniGame(fn, ms) {
+    const id = setTimeout(() => {
+      miniGamePendingTimers = miniGamePendingTimers.filter(t => t !== id);
+      if (miniGameActive) fn();
+    }, ms);
+    miniGamePendingTimers.push(id);
+  }
+
   function setGameMode(mode) {
     gameMode = mode;
     const tabs = ["speed", "silhouette", "symbols"];
@@ -2613,7 +2585,7 @@ const AtlasEngine = (function () {
       }
     });
 
-    if (miniGameTimer) clearInterval(miniGameTimer);
+    clearMiniGameTimers();
 
     if (mode === "speed") {
       pickNextGameTarget();
@@ -2624,15 +2596,25 @@ const AtlasEngine = (function () {
     }
   }
 
-  function generateSilhouetteSvg(feature, width = 200, height = 150) {
-    if (!feature || !feature.geometry) return "";
-    const geom = feature.geometry;
+  function getMainlandRings(feature) {
+    const geom = feature?.geometry;
+    if (!geom) return [];
     let rings = [];
     if (geom.type === "Polygon") {
       rings = [geom.coordinates[0]];
     } else if (geom.type === "MultiPolygon") {
       rings = geom.coordinates.map(poly => poly[0]);
     }
+    const pName = feature.properties?.name || "";
+    if (!feature.properties?.is_special_island && (pName.includes("Đà Nẵng") || pName.includes("Khánh Hoà")) && rings.length > 1) {
+      const mainlandOnly = rings.filter(ring => ring.every(([x]) => x < 110.0));
+      if (mainlandOnly.length > 0) return mainlandOnly;
+    }
+    return rings;
+  }
+
+  function generateSilhouetteSvg(feature, width = 200, height = 150) {
+    const rings = getMainlandRings(feature);
     if (rings.length === 0) return "";
 
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -2699,14 +2681,21 @@ const AtlasEngine = (function () {
         </div>
         <div class="grid grid-cols-2 gap-1.5" id="silhouette-options-grid">
           ${options.map(opt => `
-            <button onclick="AtlasEngine.handleSilhouetteAnswer('${opt}')" class="game-opt-btn p-2 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-800 dark:text-white transition truncate">
-              ${opt}
+            <button data-option="${escapeHtml(opt)}" class="game-opt-btn p-2 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-800 dark:text-white transition truncate">
+              ${escapeHtml(opt)}
             </button>
           `).join("")}
         </div>
         <div id="silhouette-feedback" class="text-[11px] min-h-[24px]"></div>
       </div>
     `;
+    const gridEl = document.getElementById("silhouette-options-grid");
+    if (gridEl) {
+      gridEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-option]");
+        if (btn && !btn.disabled) handleSilhouetteAnswer(btn.getAttribute("data-option"));
+      });
+    }
     updateGameDisplay();
   }
 
@@ -2718,9 +2707,10 @@ const AtlasEngine = (function () {
     const btns = document.querySelectorAll("#silhouette-options-grid .game-opt-btn");
     btns.forEach(btn => {
       btn.disabled = true;
-      if (btn.innerText.trim() === silhouetteTarget.name) {
+      const val = btn.getAttribute("data-option") ?? btn.innerText.trim();
+      if (val === silhouetteTarget.name) {
         btn.classList.add("bg-emerald-600", "text-white", "border-emerald-600");
-      } else if (btn.innerText.trim() === chosen && !isCorrect) {
+      } else if (val === chosen && !isCorrect) {
         btn.classList.add("bg-rose-600", "text-white", "border-rose-600");
       }
     });
@@ -2729,15 +2719,15 @@ const AtlasEngine = (function () {
       miniGameScore += 15 + miniGameStreak * 3;
       miniGameStreak += 1;
       if (fbEl) {
-        fbEl.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-bold">🎯 Chính xác!</span> ${silhouetteTarget.name} (${silhouetteTarget.region_name || 'Việt Nam'}, ${formatVNNum(silhouetteTarget.area)} km²)`;
+        fbEl.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-bold">🎯 Chính xác!</span> ${escapeHtml(silhouetteTarget.name)} (${escapeHtml(silhouetteTarget.region_name || 'Việt Nam')}, ${formatVNNum(silhouetteTarget.area)} km²)`;
       }
-      setTimeout(pickNextSilhouetteQuestion, 1200);
+      scheduleMiniGame(pickNextSilhouetteQuestion, 1200);
     } else {
       miniGameStreak = 0;
       if (fbEl) {
-        fbEl.innerHTML = `<span class="text-rose-600 dark:text-rose-400 font-bold">❌ Chưa đúng!</span> Đáp án đúng: <strong>${silhouetteTarget.name}</strong>`;
+        fbEl.innerHTML = `<span class="text-rose-600 dark:text-rose-400 font-bold">❌ Chưa đúng!</span> Đáp án đúng: <strong>${escapeHtml(silhouetteTarget.name)}</strong>`;
       }
-      setTimeout(pickNextSilhouetteQuestion, 2000);
+      scheduleMiniGame(pickNextSilhouetteQuestion, 2000);
     }
     updateGameDisplay();
   }
@@ -2756,18 +2746,25 @@ const AtlasEngine = (function () {
           ${q.symbol_svg}
         </div>
         <div class="text-[11px] font-bold text-slate-800 dark:text-slate-200 leading-snug">
-          ${q.prompt}
+          ${escapeHtml(q.prompt)}
         </div>
         <div class="grid grid-cols-2 gap-1.5" id="symbol-options-grid">
           ${options.map(opt => `
-            <button onclick="AtlasEngine.handleSymbolAnswer('${opt}')" class="game-opt-btn p-2 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-slate-700 text-slate-800 dark:text-white transition truncate">
-              ${opt}
+            <button data-option="${escapeHtml(opt)}" class="game-opt-btn p-2 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-slate-700 text-slate-800 dark:text-white transition truncate">
+              ${escapeHtml(opt)}
             </button>
           `).join("")}
         </div>
         <div id="symbol-feedback" class="text-[11px] min-h-[30px] leading-snug"></div>
       </div>
     `;
+    const gridEl = document.getElementById("symbol-options-grid");
+    if (gridEl) {
+      gridEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-option]");
+        if (btn && !btn.disabled) handleSymbolAnswer(btn.getAttribute("data-option"));
+      });
+    }
     updateGameDisplay();
   }
 
@@ -2779,9 +2776,10 @@ const AtlasEngine = (function () {
     const btns = document.querySelectorAll("#symbol-options-grid .game-opt-btn");
     btns.forEach(btn => {
       btn.disabled = true;
-      if (btn.innerText.trim() === symbolTarget.correct) {
+      const val = btn.getAttribute("data-option") ?? btn.innerText.trim();
+      if (val === symbolTarget.correct) {
         btn.classList.add("bg-emerald-600", "text-white", "border-emerald-600");
-      } else if (btn.innerText.trim() === chosen && !isCorrect) {
+      } else if (val === chosen && !isCorrect) {
         btn.classList.add("bg-rose-600", "text-white", "border-rose-600");
       }
     });
@@ -2790,15 +2788,15 @@ const AtlasEngine = (function () {
       miniGameScore += 15 + miniGameStreak * 3;
       miniGameStreak += 1;
       if (fbEl) {
-        fbEl.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-bold">🎯 Xuất sắc!</span> ${symbolTarget.explanation}`;
+        fbEl.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-bold">🎯 Xuất sắc!</span> ${escapeHtml(symbolTarget.explanation)}`;
       }
-      setTimeout(pickNextSymbolQuestion, 1600);
+      scheduleMiniGame(pickNextSymbolQuestion, 1600);
     } else {
       miniGameStreak = 0;
       if (fbEl) {
-        fbEl.innerHTML = `<span class="text-rose-600 dark:text-rose-400 font-bold">❌ Chưa chính xác!</span> ${symbolTarget.explanation}`;
+        fbEl.innerHTML = `<span class="text-rose-600 dark:text-rose-400 font-bold">❌ Chưa chính xác!</span> ${escapeHtml(symbolTarget.explanation)}`;
       }
-      setTimeout(pickNextSymbolQuestion, 2400);
+      scheduleMiniGame(pickNextSymbolQuestion, 2400);
     }
     updateGameDisplay();
   }
@@ -2870,7 +2868,7 @@ const AtlasEngine = (function () {
       if (typeof window.showAppToast === 'function') {
         window.showAppToast(`🎯 Chính xác! +${10 + (miniGameStreak - 1) * 2} điểm!`);
       }
-      setTimeout(pickNextGameTarget, 600);
+      scheduleMiniGame(pickNextGameTarget, 600);
     } else {
       miniGameStreak = 0;
       updateGameDisplay();
@@ -2889,7 +2887,7 @@ const AtlasEngine = (function () {
 
   function closeMiniGame() {
     miniGameActive = false;
-    if (miniGameTimer) clearInterval(miniGameTimer);
+    clearMiniGameTimers();
     const gameModal = document.getElementById("game-modal");
     if (gameModal) gameModal.classList.add("hidden");
   }
@@ -2957,13 +2955,6 @@ const AtlasEngine = (function () {
     return Array.from(variants).filter(v => v.length > 0);
   }
 
-  function matchesSearch(text, variants) {
-    if (!text) return false;
-    const norm = normalizeVN(text);
-    const normNoDot = norm.replace(/\./g, " ").replace(/\s+/g, " ").trim();
-    return variants.some(v => norm.includes(v) || normNoDot.includes(v) || v.includes(norm));
-  }
-
   // ===========================================================================
   // THANH TÌM KIẾM THÔNG MINH TOÀN DIỆN (Nhiệm vụ 2.7 & BUG-12)
   // ===========================================================================
@@ -2981,7 +2972,8 @@ const AtlasEngine = (function () {
       ensureLayerData("minerals"),
       ensureLayerData("climate"),
       ensureLayerData("industrial"),
-      ensureLayerData("agriculture")
+      ensureLayerData("agriculture"),
+      ensureLayerData("transportation")
     ]);
 
     const normQuery = normalizeVN(rawQuery);
@@ -2990,6 +2982,7 @@ const AtlasEngine = (function () {
     const isClimateQuery = /tram|khi hau|khi tuong|thuy van|luu luong|ho |bien ho/i.test(normQuery);
     const isMineralQuery = /khoang san|mo than|mo dau|mo khi|mo |than|dau mo|khi dot|sat|boxit|bauxite|apatit|titan/i.test(normQuery);
     const isIndustrialQuery = /trung tam cong nghiep|ttcn/i.test(normQuery);
+    const isTransportQuery = /quoc lo|duong sat|san bay|cang hang khong|cang bien|ho chi minh/i.test(normQuery);
     const isProvinceQuery = /tinh|thanh pho|tp\s+/i.test(normQuery);
 
     function scoreCandidate(feature, layerType) {
@@ -3003,6 +2996,7 @@ const AtlasEngine = (function () {
       if (isClimateQuery && layerType === "climate") score += 70;
       if (isMineralQuery && layerType === "minerals") score += 70;
       if (isIndustrialQuery && layerType === "industrial") score += 70;
+      if (isTransportQuery && layerType === "transportation") score += 70;
       if (isProvinceQuery && layerType === "provinces") score += 70;
 
       // Khớp tuyệt đối tên đối tượng
@@ -3097,6 +3091,13 @@ const AtlasEngine = (function () {
       }
     }
 
+    if (geoData.transportation?.features) {
+      for (const f of geoData.transportation.features) {
+        const sc = scoreCandidate(f, "transportation");
+        if (sc > 0) candidatePool.push({ feature: f, type: "transportation", layerKey: "transportation", score: sc });
+      }
+    }
+
     if (geoData.provinces?.features) {
       for (const f of geoData.provinces.features) {
         const sc = scoreCandidate(f, "provinces");
@@ -3122,8 +3123,10 @@ const AtlasEngine = (function () {
 
     // Di chuyển bản đồ và hiển thị thẻ thông tin
     if (winner.type === "province") {
-      const layer = L.geoJSON(match);
-      map.fitBounds(layer.getBounds(), { padding: [50, 50], duration: 1.2 });
+      const rings = getMainlandRings(match);
+      const latLngs = rings.map(ring => ring.map(([x, y]) => [y, x]));
+      const bounds = latLngs.length ? L.latLngBounds(latLngs.flat()) : L.geoJSON(match).getBounds();
+      map.flyToBounds(bounds, { padding: [50, 50], duration: 1.2 });
       showDetailsPanel(match.properties, "province");
     } else if (match.geometry?.type === "Point") {
       const [lng, lat] = match.geometry.coordinates;
@@ -3132,7 +3135,7 @@ const AtlasEngine = (function () {
       showDetailsPanel(match.properties, winner.type);
     } else {
       const layer = L.geoJSON(match);
-      map.fitBounds(layer.getBounds(), { padding: [50, 50], duration: 1.2 });
+      map.flyToBounds(layer.getBounds(), { padding: [50, 50], duration: 1.2 });
       showDetailsPanel(match.properties, winner.type);
     }
   }
@@ -3370,20 +3373,22 @@ const AtlasEngine = (function () {
       const isWind = pRaw.includes("gió") || pRaw.includes("gio");
       const starColor = isThermal ? "#DC2626" : (isWind ? "#16A34A" : (isSolar ? "#EA580C" : "#0284C7"));
       const starIcon = `<svg width="20" height="20" viewBox="0 0 24 24" class="inline-block"><polygon points="12,1 15.3,8.3 23.3,9.2 17.3,14.6 19.1,22.5 12,18.4 4.9,22.5 6.7,14.6 0.7,9.2 8.7,8.3" fill="${starColor}" stroke="#FFFFFF" stroke-width="1.5"/></svg>`;
-      const badgeBg = isThermal ? "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300" : "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300";
+      const badgeBg = isThermal
+        ? "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
+        : (isWind || isSolar ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300");
 
       infoContainer.innerHTML = `
         <div class="space-y-2.5">
           <div class="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800">
             <h4 class="font-bold text-xs text-slate-900 dark:text-white flex items-center space-x-1.5">
-              <span>${starIcon}</span> <span>${props.name}</span>
+              <span>${starIcon}</span> <span>${escapeHtml(props.name)}</span>
             </h4>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeBg}">${pType} (Atlat tr.23)</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${badgeBg}">${escapeHtml(pType)} (Atlat tr.23)</span>
           </div>
           <div class="text-[11px] text-slate-700 dark:text-slate-300 space-y-1">
-            <div>Loại năng lượng: <strong>${pType}</strong></div>
-            <div>Quy mô công suất: <strong class="${isThermal ? 'text-rose-600' : 'text-blue-600'} font-semibold">${props.capacity_group || (props.capacity_mw ? (props.capacity_mw >= 1000 ? 'Trên 1.000 MW' : 'Dưới 1.000 MW') : 'Chuẩn Atlat GD, tr.23')}</strong></div>
-            <div>Nguồn nhiên liệu / Sông: <strong>${props.river_fuel || 'N/A'}</strong> ${props.province ? `(${withCurrentProvince(/^(Tỉnh|Thành phố) /.test(props.province) ? props.province : 'Tỉnh ' + props.province)})` : ''}</div>
+            <div>Loại năng lượng: <strong>${escapeHtml(pType)}</strong></div>
+            <div>Quy mô công suất: <strong class="${isThermal ? 'text-rose-600' : 'text-blue-600'} font-semibold">${escapeHtml(props.capacity_group || (props.capacity_mw ? (props.capacity_mw >= 1000 ? 'Trên 1.000 MW' : 'Dưới 1.000 MW') : 'Chuẩn Atlat GD, tr.23'))}</strong></div>
+            <div>Nguồn nhiên liệu / Sông: <strong>${escapeHtml(props.river_fuel || 'N/A')}</strong> ${props.province ? `(${escapeHtml(withCurrentProvince(/^(Tỉnh|Thành phố) /.test(props.province) ? props.province : 'Tỉnh ' + props.province))})` : ''}</div>
           </div>
         </div>
       `;
@@ -3400,20 +3405,20 @@ const AtlasEngine = (function () {
         <div class="space-y-2.5">
           <div class="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800">
             <h4 class="font-bold text-xs text-slate-900 dark:text-white flex items-center space-x-1.5">
-              <span>${iconChar}</span> <span>${props.name}</span>
+              <span>${iconChar}</span> <span>${escapeHtml(props.name)}</span>
             </h4>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300">${props.source || 'Atlat GD, tr.24'}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300">${escapeHtml(props.source || 'Atlat GD, tr.24')}</span>
           </div>
           <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5 text-[11px]">
-            <div><strong>Phân loại:</strong> ${props.type || 'Hạ tầng giao thông huyết mạch'}</div>
+            <div><strong>Phân loại:</strong> ${escapeHtml(props.type || 'Hạ tầng giao thông huyết mạch')}</div>
             ${props.length_km ? `<div><strong>Chiều dài:</strong> <span class="font-bold font-mono text-blue-600 dark:text-blue-400">${formatVNNum(props.length_km)} km</span></div>` : ''}
-            ${props.capacity ? `<div><strong>Quy mô / Công suất:</strong> <span class="font-bold text-emerald-600 dark:text-emerald-400">${props.capacity}</span></div>` : ''}
-            ${props.pass_provinces ? `<div><strong>Các tỉnh đi qua:</strong> ${props.pass_provinces}</div>` : ''}
-            ${props.province ? `<div><strong>Địa bàn:</strong> ${withCurrentProvince(props.province)}</div>` : ''}
-            ${props.role ? `<div><strong>Vai trò chiến lược:</strong> ${props.role}</div>` : ''}
+            ${props.capacity ? `<div><strong>Quy mô / Công suất:</strong> <span class="font-bold text-emerald-600 dark:text-emerald-400">${escapeHtml(props.capacity)}</span></div>` : ''}
+            ${props.pass_provinces ? `<div><strong>Các tỉnh đi qua:</strong> ${escapeHtml(props.pass_provinces)}</div>` : ''}
+            ${props.province ? `<div><strong>Địa bàn:</strong> ${escapeHtml(withCurrentProvince(props.province))}</div>` : ''}
+            ${props.role ? `<div><strong>Vai trò chiến lược:</strong> ${escapeHtml(props.role)}</div>` : ''}
           </div>
           <div class="p-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-[11px] text-amber-800 dark:text-amber-300">
-            💡 <strong>Trọng tâm thi THPT (Atlat tr.23):</strong> ${props.exam_tip || props.desc || 'Tuyến huyết mạch gắn kết các vùng kinh tế và đảm bảo an ninh quốc phòng.'}
+            💡 <strong>Trọng tâm thi THPT (Atlat tr.24):</strong> ${escapeHtml(props.exam_tip || props.desc || 'Tuyến huyết mạch gắn kết các vùng kinh tế và đảm bảo an ninh quốc phòng.')}
           </div>
         </div>
       `;
@@ -3421,7 +3426,7 @@ const AtlasEngine = (function () {
     }
 
     // Default: Tỉnh thành
-    const is34 = provinceMode === "34" || props.resolution;
+    const is34 = provinceMode === "34";
     const isCity = checkIsCity(props);
     const adminTypeBadge = isCity 
       ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 font-bold">Thành phố Trực thuộc TW</span>'
@@ -3531,6 +3536,9 @@ const AtlasEngine = (function () {
           </div>
           <div class="text-slate-500 dark:text-slate-400">Nguồn: Atlat GD, tr.18 (năm 2024)</div>` : ''}
         </div>
+        <div class="p-2.5 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 text-[11px] text-emerald-800 dark:text-emerald-300 leading-relaxed">
+          💡 <strong>Trọng tâm ôn thi:</strong> ${escapeHtml(examTip)}
+        </div>
       </div>
     `;
   }
@@ -3556,27 +3564,21 @@ const AtlasEngine = (function () {
     const sections = [];
 
     // Chú giải Chuyên đề Nền (Base Theme hoặc Choropleth Heatmap)
-    if (currentChoroplethMode === "density") {
-      const pal = CHOROPLETH_PALETTES.density;
+    if (currentChoroplethMode === "density" || currentChoroplethMode === "grdp" || currentChoroplethMode === "area") {
+      const pal = CHOROPLETH_PALETTES[currentChoroplethMode];
+      const titleColor = currentChoroplethMode === "density"
+        ? "text-rose-700 dark:text-rose-400"
+        : (currentChoroplethMode === "grdp" ? "text-indigo-700 dark:text-indigo-400" : "text-purple-700 dark:text-purple-400");
+      const ranges = (currentChoroplethMode === "grdp" && provinceMode !== "34")
+        ? pal.ranges.concat([{ color: NO_DATA_COLOR, label: "Chưa có số liệu" }])
+        : pal.ranges;
       sections.push(`
         <div class="legend-section space-y-1">
-          <div class="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
+          <div class="text-[11px] font-bold uppercase ${titleColor} pb-0.5 border-b border-slate-100 dark:border-slate-800">
             ${pal.title} (${pal.source})
           </div>
           <div class="space-y-0.5 text-[11px]">
-            ${pal.ranges.map(r => `<div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${r.color}; border: 1px solid rgba(0,0,0,0.1)"></span><span>${r.label}</span></div>`).join("")}
-          </div>
-        </div>
-      `);
-    } else if (currentChoroplethMode === "grdp") {
-      const pal = CHOROPLETH_PALETTES.grdp;
-      sections.push(`
-        <div class="legend-section space-y-1">
-          <div class="text-[11px] font-bold uppercase text-indigo-700 dark:text-indigo-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
-            ${pal.title} (${pal.source})
-          </div>
-          <div class="space-y-0.5 text-[11px]">
-            ${pal.ranges.concat(provinceMode === "34" ? [] : [{ color: NO_DATA_COLOR, label: "Chưa có số liệu" }]).map(r => `<div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${r.color}; border: 1px solid rgba(0,0,0,0.1)"></span><span>${r.label}</span></div>`).join("")}
+            ${ranges.map(r => `<div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${r.color}; border: 1px solid rgba(0,0,0,0.1)"></span><span>${r.label}</span></div>`).join("")}
           </div>
         </div>
       `);
@@ -3587,12 +3589,12 @@ const AtlasEngine = (function () {
             Phân Tầng Độ Cao (Atlat GD, tr.3 & tr.7)
           </div>
           <div class="grid grid-cols-2 gap-1 text-[11px]">
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#86efac"></span><span>< 50 m</span></div>
+            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#86efac"></span><span>&lt; 50 m</span></div>
             <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#bef264"></span><span>50 - 200 m</span></div>
             <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#fde047"></span><span>200 - 500 m</span></div>
             <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#fb923c"></span><span>500 - 1000 m</span></div>
             <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#ea580c"></span><span>1000 - 1500 m</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#9a3412"></span><span>> 1500 m</span></div>
+            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#9a3412"></span><span>&gt; 1500 m</span></div>
           </div>
         </div>
       `);
@@ -3600,16 +3602,11 @@ const AtlasEngine = (function () {
       sections.push(`
         <div class="legend-section space-y-1">
           <div class="text-[11px] font-bold uppercase text-blue-700 dark:text-blue-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
-            2 Miền & 7 Vùng Khí Hậu (Atlat GD, tr.8)
+            2 Miền Khí Hậu (Atlat GD, tr.8)
           </div>
-          <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px]">
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#a7f3d0"></span><span class="truncate">Tây Bắc</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#6ee7b7"></span><span class="truncate">Đông Bắc</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#93c5fd"></span><span class="truncate">ĐB Bắc Bộ</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#38bdf8"></span><span class="truncate">Bắc Trung Bộ</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#fde047"></span><span class="truncate">Nam Trung Bộ</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#fb923c"></span><span class="truncate">Tây Nguyên</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#f472b6"></span><span class="truncate">Nam Bộ</span></div>
+          <div class="space-y-0.5 text-[11px]">
+            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#7dd3fc; border: 1px solid rgba(0,0,0,0.1)"></span><span>Miền khí hậu phía Bắc (có mùa đông lạnh)</span></div>
+            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#fdba74; border: 1px solid rgba(0,0,0,0.1)"></span><span>Miền khí hậu phía Nam (cận xích đạo gió mùa)</span></div>
           </div>
         </div>
       `);
@@ -3696,9 +3693,12 @@ const AtlasEngine = (function () {
             <div class="flex items-center space-x-1">${getMineralSvg("bauxite")} <span>Bôxit (Al)</span></div>
             <div class="flex items-center space-x-1">${getMineralSvg("apatite")} <span>Apatit (A)</span></div>
             <div class="flex items-center space-x-1">${getMineralSvg("tin")} <span>Thiếc (Sn)</span></div>
+            <div class="flex items-center space-x-1">${getMineralSvg("chromium")} <span>Crôm (Cr)</span></div>
             <div class="flex items-center space-x-1">${getMineralSvg("titan")} <span>Titan (Ti)</span></div>
             <div class="flex items-center space-x-1">${getPowerSvg("Thủy điện", 1000)} <span>Thủy điện</span></div>
             <div class="flex items-center space-x-1">${getPowerSvg("Nhiệt điện", 1000)} <span>Nhiệt điện</span></div>
+            <div class="flex items-center space-x-1">${getPowerSvg("Điện gió", 500)} <span>Điện gió</span></div>
+            <div class="flex items-center space-x-1">${getPowerSvg("Điện mặt trời", 500)} <span>Mặt trời</span></div>
           </div>
         </div>
       `);
@@ -3752,8 +3752,8 @@ const AtlasEngine = (function () {
             <span>📖</span> <span>Chú Giải Atlat</span>
           </span>
           <div class="flex items-center space-x-1">
-            <span class="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 px-1.5 py-0.2 rounded-full">THPT</span>
-            <button id="btn-legend-collapse" onclick="AtlasEngine.toggleLegendCollapse(); event.stopPropagation();" title="Thu gọn / Mở rộng bảng chú giải" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold leading-none px-1">${isLegendCollapsed ? "▼" : "▲"}</button>
+            <span class="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 px-1.5 py-0.5 rounded-full">THPT</span>
+            <button id="btn-legend-collapse" onclick="AtlasEngine.toggleLegendCollapse(); event.stopPropagation();" aria-label="Thu gọn hoặc mở rộng bảng chú giải" title="Thu gọn / Mở rộng bảng chú giải" class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 text-xs font-bold leading-none px-1">${isLegendCollapsed ? "▼" : "▲"}</button>
           </div>
         </div>
         <div id="atlas-dynamic-legend-body" class="space-y-2 pt-0.5 ${isLegendCollapsed ? "hidden" : ""}">
@@ -3767,7 +3767,7 @@ const AtlasEngine = (function () {
   function toggleLegendCollapse() {
     isLegendCollapsed = !isLegendCollapsed;
     const legendEl = document.getElementById("atlas-dynamic-legend");
-    const body = document.getElementById("atlas-dynamic-legend-body") || document.getElementById("atlas-legend-body");
+    const body = document.getElementById("atlas-dynamic-legend-body");
     const btn = document.getElementById("btn-legend-collapse");
     if (body) {
       body.classList.toggle("hidden", isLegendCollapsed);
@@ -3798,32 +3798,35 @@ const AtlasEngine = (function () {
     setLayerActive(name, visible);
 
     const chk = document.getElementById(`layer-chk-${name}`);
-    if (chk && chk.checked !== !visible) {
+    if (chk && chk.checked !== !!visible) {
       chk.checked = !!visible;
     }
 
+    const readFilter = (id) => document.getElementById(id)?.value || "all";
+
     if (visible) {
       if (name === "topography") {
-        await renderTopographyLayer();
+        await renderTopographyLayer(readFilter("topo-filter-select"));
         if (activeLayers[name] && !map.hasLayer(layerTopography)) map.addLayer(layerTopography);
       } else if (name === "climate") {
-        await renderClimateLayer();
+        await renderClimateLayer(readFilter("climate-filter-select"));
         if (activeLayers[name] && !map.hasLayer(layerClimate)) map.addLayer(layerClimate);
       } else if (name === "agriculture") {
-        await renderAgricultureLayer();
+        await renderAgricultureLayer(readFilter("agri-filter-select"));
         if (activeLayers[name] && !map.hasLayer(layerAgriculture)) map.addLayer(layerAgriculture);
       } else if (name === "minerals_power") {
-        await renderMineralsPowerLayer();
+        await renderMineralsPowerLayer(readFilter("minerals-filter-select"));
         if (activeLayers[name] && !map.hasLayer(layerMineralsPower)) map.addLayer(layerMineralsPower);
       } else if (name === "industrial") {
-        await renderIndustrialCenters();
+        await renderIndustrialCenters(readFilter("industrial-filter-select"));
         if (activeLayers[name] && !map.hasLayer(layerIndustrial)) map.addLayer(layerIndustrial);
       } else if (name === "transportation") {
-        await renderTransportationLayer();
+        await renderTransportationLayer(readFilter("transport-filter-select"));
         if (activeLayers[name] && !map.hasLayer(layerTransportation)) map.addLayer(layerTransportation);
       } else if (name === "provinces") {
         renderProvinces(currentRegionFilter);
         if (!map.hasLayer(layerProvinces)) map.addLayer(layerProvinces);
+        updateProvinceLabelsVisibility();
       }
     } else {
       if (name === "topography" && layerTopography && map.hasLayer(layerTopography)) map.removeLayer(layerTopography);
@@ -3832,7 +3835,10 @@ const AtlasEngine = (function () {
       if (name === "minerals_power" && layerMineralsPower && map.hasLayer(layerMineralsPower)) map.removeLayer(layerMineralsPower);
       if (name === "industrial" && layerIndustrial && map.hasLayer(layerIndustrial)) map.removeLayer(layerIndustrial);
       if (name === "transportation" && layerTransportation && map.hasLayer(layerTransportation)) map.removeLayer(layerTransportation);
-      if (name === "provinces" && layerProvinces && map.hasLayer(layerProvinces)) map.removeLayer(layerProvinces);
+      if (name === "provinces") {
+        if (layerProvinces && map.hasLayer(layerProvinces)) map.removeLayer(layerProvinces);
+        if (layerProvinceLabels && map.hasLayer(layerProvinceLabels)) map.removeLayer(layerProvinceLabels);
+      }
     }
 
     updateDynamicLegend();
@@ -3857,11 +3863,16 @@ const AtlasEngine = (function () {
       const btn = document.getElementById(`hb-tab-btn-${t}`);
       const pane = document.getElementById(`hb-pane-${t}`);
       if (btn) {
-        if (t === tab) {
-          btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition";
-        } else {
-          btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition";
-        }
+        const isActive = t === tab;
+        btn.classList.toggle("bg-blue-600", isActive);
+        btn.classList.toggle("text-white", isActive);
+        btn.classList.toggle("font-bold", isActive);
+        btn.classList.toggle("shadow-sm", isActive);
+        btn.classList.toggle("font-semibold", !isActive);
+        btn.classList.toggle("text-slate-600", !isActive);
+        btn.classList.toggle("dark:text-slate-400", !isActive);
+        btn.classList.toggle("hover:bg-slate-100", !isActive);
+        btn.classList.toggle("dark:hover:bg-slate-800", !isActive);
       }
       if (pane) {
         pane.classList.toggle("hidden", t !== tab);
@@ -3874,21 +3885,21 @@ const AtlasEngine = (function () {
   // ===========================================================================
   let atlasViewMode = "gis"; // "gis" | "book" | "split"
   const DEFAULT_ATLAT_PAGES_MANIFEST = [
-    { page: 1, title: "Trang 1: Bìa Atlat Địa lí Việt Nam 2026", file: "./public/data/atlat_pages/page_01.jpg?v=2026.3.11" },
-    { page: 3, title: "Trang 3: Kí hiệu chung", file: "./public/data/atlat_pages/page_03.jpg?v=2026.3.11" },
-    { page: 4, title: "Trang 4: Hành chính (Phía Bắc & Bắc Trung Bộ)", file: "./public/data/atlat_pages/page_04.jpg?v=2026.3.11" },
-    { page: 5, title: "Trang 5: Hành chính (Phía Nam) & Bảng diện tích, dân số 34 đơn vị", file: "./public/data/atlat_pages/page_05.jpg?v=2026.3.11" },
-    { page: 6, title: "Trang 6: Việt Nam nhìn từ vũ trụ", file: "./public/data/atlat_pages/page_06.jpg?v=2026.3.11" },
-    { page: 7, title: "Trang 7: Hình thể, biển và hải đảo", file: "./public/data/atlat_pages/page_07.jpg?v=2026.3.11" },
-    { page: 8, title: "Trang 8: Khí hậu", file: "./public/data/atlat_pages/page_08.jpg?v=2026.3.11" },
-    { page: 9, title: "Trang 9: Biến đổi khí hậu", file: "./public/data/atlat_pages/page_09.jpg?v=2026.3.11" },
-    { page: 10, title: "Trang 10: Hệ thống sông, hồ", file: "./public/data/atlat_pages/page_10.jpg?v=2026.3.11" },
-    { page: 13, title: "Trang 13: Khoáng sản", file: "./public/data/atlat_pages/page_13.jpg?v=2026.3.11" },
-    { page: 18, title: "Trang 18: Kinh tế chung (GRDP, cơ cấu kinh tế)", file: "./public/data/atlat_pages/page_18.jpg?v=2026.3.11" },
-    { page: 19, title: "Trang 19: Nông nghiệp chung", file: "./public/data/atlat_pages/page_19.jpg?v=2026.3.11" },
-    { page: 21, title: "Trang 21: Lâm nghiệp và thuỷ sản", file: "./public/data/atlat_pages/page_21.jpg?v=2026.3.11" },
-    { page: 22, title: "Trang 22: Công nghiệp chung", file: "./public/data/atlat_pages/page_22.jpg?v=2026.3.11" },
-    { page: 23, title: "Trang 23: Một số ngành công nghiệp", file: "./public/data/atlat_pages/page_23.jpg?v=2026.3.11" }
+    { page: 1, title: "Trang 1: Bìa Atlat Địa lí Việt Nam 2026", file: "./public/data/atlat_pages/page_01.jpg?v=2026.3.17" },
+    { page: 3, title: "Trang 3: Kí hiệu chung", file: "./public/data/atlat_pages/page_03.jpg?v=2026.3.17" },
+    { page: 4, title: "Trang 4: Hành chính (Phía Bắc & Bắc Trung Bộ)", file: "./public/data/atlat_pages/page_04.jpg?v=2026.3.17" },
+    { page: 5, title: "Trang 5: Hành chính (Phía Nam) & Bảng diện tích, dân số 34 đơn vị", file: "./public/data/atlat_pages/page_05.jpg?v=2026.3.17" },
+    { page: 6, title: "Trang 6: Việt Nam nhìn từ vũ trụ", file: "./public/data/atlat_pages/page_06.jpg?v=2026.3.17" },
+    { page: 7, title: "Trang 7: Hình thể, biển và hải đảo", file: "./public/data/atlat_pages/page_07.jpg?v=2026.3.17" },
+    { page: 8, title: "Trang 8: Khí hậu", file: "./public/data/atlat_pages/page_08.jpg?v=2026.3.17" },
+    { page: 9, title: "Trang 9: Biến đổi khí hậu", file: "./public/data/atlat_pages/page_09.jpg?v=2026.3.17" },
+    { page: 10, title: "Trang 10: Hệ thống sông, hồ", file: "./public/data/atlat_pages/page_10.jpg?v=2026.3.17" },
+    { page: 13, title: "Trang 13: Khoáng sản", file: "./public/data/atlat_pages/page_13.jpg?v=2026.3.17" },
+    { page: 18, title: "Trang 18: Kinh tế chung (GRDP, cơ cấu kinh tế)", file: "./public/data/atlat_pages/page_18.jpg?v=2026.3.17" },
+    { page: 19, title: "Trang 19: Nông nghiệp chung", file: "./public/data/atlat_pages/page_19.jpg?v=2026.3.17" },
+    { page: 21, title: "Trang 21: Lâm nghiệp và thuỷ sản", file: "./public/data/atlat_pages/page_21.jpg?v=2026.3.17" },
+    { page: 22, title: "Trang 22: Công nghiệp chung", file: "./public/data/atlat_pages/page_22.jpg?v=2026.3.17" },
+    { page: 23, title: "Trang 23: Một số ngành công nghiệp", file: "./public/data/atlat_pages/page_23.jpg?v=2026.3.17" }
   ];
   let atlatPagesManifest = [...DEFAULT_ATLAT_PAGES_MANIFEST];
   let currentAtlatPageNumber = 4;
@@ -3902,7 +3913,6 @@ const AtlasEngine = (function () {
   let atlatBookTouchDist = 0;
   let atlatBookTouchZoom = 1.0;
   let atlatBookGesturesAttached = false;
-  let isPageFlipping = false;
   let activeFlipTimer = null;
   let activeFlipCleanup = null;
   let isFlipSoundMuted = false;
@@ -3982,7 +3992,7 @@ const AtlasEngine = (function () {
       target: "Nhận biết cấu trúc tổng thể 32 trang chuyên đề Atlat Địa lí Việt Nam phục vụ học tập và thi tốt nghiệp THPT.",
       keyFeatures: [
         "Nhà xuất bản Giáo dục Việt Nam - Đơn vị ấn hành chính thức chuẩn mực.",
-        "Phân bổ khoa học 4 nhóm phân hệ: Tự nhiên (Tr.6-14), Dân cư (Tr.15-17), Kinh tế chung & Ngành (Tr.18-25), Vùng kinh tế (Tr.26-32)."
+        "Phân bổ khoa học 4 nhóm phân hệ: Tự nhiên (Tr.6-15), Dân cư & Kinh tế chung (Tr.16-18), Kinh tế ngành (Tr.19-27), Vùng kinh tế & Biển đảo (Tr.28-32)."
       ],
       examTraps: "Quan sát kĩ số trang và tên bản đồ được nêu trong câu hỏi trắc nghiệm để lật chính xác trang Atlat.",
       recommendedLayer: "provinces"
@@ -3995,7 +4005,7 @@ const AtlasEngine = (function () {
       target: "Nhận biết 100% hệ thống kí hiệu quy ước: địa hình, khoáng sản, thủy văn, động thực vật, nông lâm ngư nghiệp và công nghiệp.",
       keyFeatures: [
         "Khoáng sản nhiên liệu: Than đá (vuông đen), Than nâu (vuông sọc), Dầu mỏ (thang đen), Khí tự nhiên (thang trắng).",
-        "Khoáng sản kim loại & phi kim: Sắt (tam giác đen), Bôxit (chữ nhật/thang màu tím chữ Al), Apatit (chữ nhật sọc chéo chữ A), Titan (tròn đen viền tia).",
+        "Khoáng sản kim loại & phi kim: Sắt (tam giác đen), Bôxit (hình vuông viền đen chữ Al), Apatit (hình vuông viền đen chữ A), Titan (hình thoi nửa đen nửa trắng), Crôm (hình vuông đồng hồ cát).",
         "Năng lượng: Nhà máy thủy điện (ngôi sao màu xanh), Nhà máy nhiệt điện (ngôi sao màu đỏ)."
       ],
       examTraps: "Bẫy phân biệt Than (vuông đen) vs Bôxit (chữ Al) vs Apatit (chữ A); Thủy điện (sao xanh) vs Nhiệt điện (sao đỏ).",
@@ -4272,19 +4282,13 @@ const AtlasEngine = (function () {
   function fitAtlatBookWidth() {
     const container = document.getElementById("atlat-book-viewport");
     const img = document.getElementById("atlat-book-page-img");
-    if (container && img && img.naturalWidth) {
-      const containerW = container.clientWidth - 24;
-      const scale = Math.max(0.5, Math.min(3.5, (containerW / img.naturalWidth) * 1.2));
-      atlatBookZoom = scale;
-      atlatBookPanX = 0;
-      atlatBookPanY = 0;
-      applyAtlatBookTransform();
-    } else {
-      atlatBookZoom = 1.4;
-      atlatBookPanX = 0;
-      atlatBookPanY = 0;
-      applyAtlatBookTransform();
-    }
+    if (!container || !img || !img.naturalWidth) return;
+    const containerW = Math.max(240, container.clientWidth - 24);
+    const scale = Math.max(0.5, Math.min(3.5, containerW / img.naturalWidth));
+    atlatBookZoom = scale;
+    atlatBookPanX = 0;
+    atlatBookPanY = 0;
+    applyAtlatBookTransform();
   }
 
   function zoomAtlatBook(delta) {
@@ -4465,9 +4469,15 @@ const AtlasEngine = (function () {
     const titleEl = document.getElementById("atlat-book-page-title");
     const selectEl = document.getElementById("atlat-book-page-select");
 
+    const getPageFile = (pNum) => {
+      const entry = atlatPagesManifest.find(p => p.page === pNum);
+      if (entry?.file) return entry.file.includes("?") ? entry.file : `${entry.file}?v=2026.3.17`;
+      return `./public/data/atlat_pages/page_${String(pNum).padStart(2, '0')}.jpg?v=2026.3.17`;
+    };
+
     const guide = ATLAT_PAGE_STUDY_GUIDE[num];
     const displayTitle = guide ? `Trang ${num}: ${guide.title}` : `Bản đồ Atlat Địa lí Việt Nam - Trang ${num}`;
-    const pageFile = `./public/data/atlat_pages/page_${String(num).padStart(2, '0')}.jpg?v=2026.3.16`;
+    const pageFile = getPageFile(num);
 
     if (imgEl) {
       imgEl.alt = displayTitle;
@@ -4549,10 +4559,9 @@ const AtlasEngine = (function () {
     }
 
     // CHẠY HOẠT ẢNH LẬT TRANG 3D CHÂN THỰC
-    isPageFlipping = true;
     playPageFlipSound();
 
-    const prevFile = `./public/data/atlat_pages/page_${String(previousPageNumber).padStart(2, '0')}.jpg?v=2026.3.16`;
+    const prevFile = getPageFile(previousPageNumber);
 
     if (direction === 'next') {
       if (underImg) underImg.src = pageFile;
@@ -4562,7 +4571,8 @@ const AtlasEngine = (function () {
       if (backImg) backImg.src = pageFile;
 
       if (mainLayer) mainLayer.style.visibility = "hidden";
-      leaf.classList.remove("hidden", "flip-anim-prev");
+      leaf.classList.remove("hidden", "flip-anim-prev", "flip-anim-next");
+      void leaf.offsetWidth;
       leaf.classList.add("flip-anim-next");
     } else {
       if (underImg) underImg.src = prevFile;
@@ -4572,11 +4582,13 @@ const AtlasEngine = (function () {
       if (backImg) backImg.src = prevFile;
 
       if (mainLayer) mainLayer.style.visibility = "hidden";
-      leaf.classList.remove("hidden", "flip-anim-next");
+      leaf.classList.remove("hidden", "flip-anim-next", "flip-anim-prev");
+      void leaf.offsetWidth;
       leaf.classList.add("flip-anim-prev");
     }
 
     const cleanupFlip = () => {
+      if (leaf) leaf.removeEventListener("animationend", cleanupFlip);
       if (activeFlipTimer) {
         clearTimeout(activeFlipTimer);
         activeFlipTimer = null;
@@ -4584,6 +4596,9 @@ const AtlasEngine = (function () {
       activeFlipCleanup = null;
       if (imgEl) {
         imgEl.alt = displayTitle;
+        imgEl.onload = () => {
+          if (atlatBookZoom <= 1.2) fitAtlatBookWidth();
+        };
         imgEl.src = pageFile;
       }
       if (mainLayer) mainLayer.style.visibility = "visible";
@@ -4592,7 +4607,6 @@ const AtlasEngine = (function () {
         leaf.classList.add("hidden");
         leaf.classList.remove("flip-anim-next", "flip-anim-prev");
       }
-      isPageFlipping = false;
       if (atlatBookZoom <= 1.2) {
         fitAtlatBookWidth();
       }
@@ -4783,7 +4797,6 @@ const AtlasEngine = (function () {
 
       attachAtlatBookGestures();
       selectAtlatBookPage(currentAtlatPageNumber);
-      setTimeout(() => fitAtlatBookWidth(), 50);
     } else if (mode === "split") {
       if (atlatBookCol) {
         atlatBookCol.classList.remove("hidden", "is-split-right", "lg:col-span-8", "lg:col-span-7", "lg:col-span-5", "lg:col-span-4");

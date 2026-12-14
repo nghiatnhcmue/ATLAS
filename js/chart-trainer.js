@@ -127,6 +127,7 @@ const ChartTrainer = (function () {
       questionsData = data.questions || [];
       keywordGuide = data.keyword_guide || [];
       renderQuestion(0);
+      attachClipboardPaste();
     } catch (err) {
       console.warn("[ChartTrainer] Fetch thất bại. Kích hoạt TẦNG 3 Dữ liệu Hạt giống:", err);
       if (window.GEO_ATLAS_FALLBACK_DATA && window.GEO_ATLAS_FALLBACK_DATA.chartQuestions) {
@@ -159,7 +160,7 @@ const ChartTrainer = (function () {
 
     if (btnTrainer) btnTrainer.className = activeTab === "trainer" ? activeBtnClass : inactiveBtnClass;
     if (btnGuide) btnGuide.className = activeTab === "guide" ? activeBtnClass : inactiveBtnClass;
-    if (btnCustom) btnCustom.className = activeTab === "custom" ? activeBtnClass : inactiveBtnClass;
+    if (btnCustom) btnCustom.className = `${activeTab === "custom" ? activeBtnClass : inactiveBtnClass} flex items-center space-x-1`;
 
     if (trainerView) trainerView.classList.toggle("hidden", activeTab !== "trainer");
     if (guideView) guideView.classList.toggle("hidden", activeTab !== "guide");
@@ -364,10 +365,10 @@ const ChartTrainer = (function () {
     const headers = q?.data_table?.headers || [];
     const rows = normalizeRows(q?.data_table?.rows);
 
-    const headersHtml = headers.map(h => `<th class="px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-center whitespace-nowrap">${h}</th>`).join("");
+    const headersHtml = headers.map(h => `<th class="px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-center whitespace-nowrap">${escapeHtml(h)}</th>`).join("");
     const rowsHtml = rows.map(r => {
       const cells = (r.values || []).map(v => `<td class="px-3 py-2 text-xs font-mono tabular-nums text-slate-800 dark:text-slate-200 border-b border-slate-100 dark:border-slate-800 text-center whitespace-nowrap">${v === null ? '…' : formatNumber(v, 3)}</td>`).join("");
-      return `<tr><td class="px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 min-w-[130px] max-w-[200px] whitespace-normal">${r.name} ${r.unit ? `<span class="text-[11px] text-slate-400 font-normal">(${r.unit})</span>` : ''}</td>${cells}</tr>`;
+      return `<tr><td class="px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 min-w-[130px] max-w-[200px] whitespace-normal">${escapeHtml(r.name)} ${r.unit ? `<span class="text-[11px] text-slate-500 dark:text-slate-400 font-normal">(${escapeHtml(r.unit)})</span>` : ''}</td>${cells}</tr>`;
     }).join("");
 
     // Phân nhánh giao diện: Câu hỏi trắc nghiệm Đúng/Sai 4 mệnh đề vs Chọn biểu đồ đơn
@@ -415,7 +416,7 @@ const ChartTrainer = (function () {
               <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-blue-600 text-white shrink-0">
                 Câu ${currentIndex + 1}
               </span>
-              <span class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">${q.title || ''}</span>
+              <span class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">${escapeHtml(q.title || '')}</span>
             </div>
             ${typeBadge}
           </div>
@@ -580,7 +581,7 @@ const ChartTrainer = (function () {
               <span>${isUserCorrect ? '✅ Bạn đã trả lời đúng' : '❌ Bạn đã trả lời sai'}</span>
               <span>• Đáp án: <strong>${prop.is_correct ? 'ĐÚNG' : 'SAI'}</strong></span>
             </div>
-            <p class="text-slate-600 dark:text-slate-300 mt-1">${prop.explanation || ''}</p>
+            <p class="text-slate-600 dark:text-slate-300 mt-1">${escapeHtml(prop.explanation || '')}</p>
           </div>
         `;
       }
@@ -589,8 +590,8 @@ const ChartTrainer = (function () {
         <div class="p-3 rounded-xl border ${cardBorderClass} bg-white dark:bg-slate-900 transition space-y-2">
           <div class="flex items-start justify-between gap-3">
             <div class="text-xs text-slate-800 dark:text-slate-200 font-medium leading-relaxed flex-1">
-              <span class="font-bold text-blue-600 dark:text-blue-400 mr-1">${prop.id})</span>
-              ${prop.statement}
+              <span class="font-bold text-blue-600 dark:text-blue-400 mr-1">${escapeHtml(prop.id)})</span>
+              ${escapeHtml(prop.statement)}
             </div>
             <div class="flex items-center space-x-1 shrink-0">
               <button 
@@ -598,7 +599,7 @@ const ChartTrainer = (function () {
                 class="px-2.5 py-1 rounded-lg text-xs font-bold transition border ${
                   isSelectedTrue 
                     ? 'bg-blue-600 text-white border-blue-600 shadow-sm' 
-                    : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100'
+                    : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
                 }"
               >
                 Đúng
@@ -608,7 +609,7 @@ const ChartTrainer = (function () {
                 class="px-2.5 py-1 rounded-lg text-xs font-bold transition border ${
                   isSelectedFalse 
                     ? 'bg-amber-600 text-white border-amber-600 shadow-sm' 
-                    : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100'
+                    : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
                 }"
               >
                 Sai
@@ -800,21 +801,33 @@ const ChartTrainer = (function () {
     return { isAmbiguous: false };
   }
 
+  function formatPedagogicalExplanation(exp) {
+    if (!exp) return "";
+    if (typeof exp === "string") return escapeHtml(exp);
+    if (typeof exp === "object") {
+      const parts = [exp.why_optimal, exp.pitfall_warnings].map(v => String(v || "").trim()).filter(Boolean);
+      return escapeHtml(parts.join(" Lưu ý: "));
+    }
+    return escapeHtml(String(exp));
+  }
+
   function renderFeedbackHtml(q, selectedType) {
     if (!q) return "";
     const isOptimal = isMatchOptimal(selectedType, q.optimal_chart);
 
     if (isOptimal) {
+      const explanationText = formatPedagogicalExplanation(q.pedagogical_explanation || q.pedagogical_feedback) ||
+        "Lựa chọn hoàn toàn phù hợp với yêu cầu từ khóa đề bài và cấu trúc bảng số liệu.";
       return `
         <div class="card-pedagogical-optimal p-3.5 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/40 space-y-2 shadow-sm">
           <div class="flex items-center space-x-2">
             <span class="text-base">✅</span>
             <h4 class="font-bold text-xs text-emerald-800 dark:text-emerald-300">
-              ${q.optimal_chart_name || getChartLabel(selectedType)} là lựa chọn TỐI ƯU NHẤT!
+              ${escapeHtml(q.optimal_chart_name || getChartLabel(selectedType))} là lựa chọn TỐI ƯU NHẤT!
             </h4>
           </div>
           <p class="text-xs leading-relaxed bg-white/80 dark:bg-slate-900/80 p-2.5 rounded-lg border border-emerald-200 dark:border-emerald-900 text-slate-800 dark:text-slate-200 font-medium">
-            ${q.pedagogical_explanation || 'Lựa chọn hoàn toàn phù hợp với yêu cầu từ khóa đề bài và cấu trúc bảng số liệu.'}
+            ${explanationText}
           </p>
           <div class="flex items-center justify-between text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold px-1">
             <span>💡 Chuẩn kiến thức: Trích dẫn quy tắc cẩm nang Biểu đồ Địa lí THPT</span>
@@ -981,6 +994,8 @@ const ChartTrainer = (function () {
         right: 15,
         top: 6,
         itemSize: 13,
+        iconStyle: { borderColor: textColor },
+        emphasis: { iconStyle: { borderColor: "#3B82F6" } },
         feature: {
           saveAsImage: {
             title: "Tải ảnh PNG",
@@ -994,6 +1009,12 @@ const ChartTrainer = (function () {
           dataView: {
             title: "Bảng số liệu",
             readOnly: true,
+            backgroundColor: isDark ? "#0F172A" : "#FFFFFF",
+            textareaColor: isDark ? "#1E293B" : "#F8FAFC",
+            textareaBorderColor: isDark ? "#334155" : "#CBD5E1",
+            textColor: textColor,
+            buttonColor: "#2563EB",
+            buttonTextColor: "#FFFFFF",
             lang: ["Bảng số liệu chi tiết", "Đóng", "Làm mới"]
           },
           restore: { title: "Đặt lại góc nhìn" }
@@ -1001,11 +1022,16 @@ const ChartTrainer = (function () {
       },
       tooltip: {
         trigger: (chartType === "pie") ? "item" : "axis",
-        textStyle: { fontFamily: 'Be Vietnam Pro', fontSize: 12 }
+        backgroundColor: isDark ? "rgba(15, 23, 42, 0.96)" : "rgba(255, 255, 255, 0.96)",
+        borderColor: isDark ? "#334155" : "#E2E8F0",
+        textStyle: { fontFamily: 'Be Vietnam Pro', fontSize: 12, color: textColor }
       },
       legend: {
         top: isMobile ? 46 : 36,
         type: "scroll",
+        pageIconColor: textColor,
+        pageIconInactiveColor: axisLineColor,
+        pageTextStyle: { color: textColor, fontSize: 11 },
         textStyle: { fontSize: 11, fontFamily: 'Be Vietnam Pro', color: textColor }
       },
       grid: {
@@ -1043,7 +1069,7 @@ const ChartTrainer = (function () {
     }
     // 2. Biểu đồ Cột Đơn / Cột ghép / Thanh Ngang (bar)
     else if (chartType === "bar" || chartType === "bar_single" || chartType === "bar_grouped" || chartType === "bar_horizontal") {
-      const isHorizontalTarget = q.optimal_chart === "bar_horizontal" || chartType === "bar_horizontal";
+      const isHorizontalTarget = q.optimal_chart === "bar_horizontal" || chartType === "bar_horizontal" || q.render_orientation === "horizontal";
 
       if (isHorizontalTarget) {
         // Vẽ dạng Thanh Ngang
@@ -1184,10 +1210,10 @@ const ChartTrainer = (function () {
         }];
       } else if (numYears === 2) {
         // Số liệu gốc: bán kính tỉ lệ với căn bậc hai của quy mô. Số liệu %: không biết quy mô nên vẽ bằng nhau.
-        const totals = [0, 1].map(i => rows.reduce((s, r) => s + (r.values[i] || 0), 0));
-        const largest = Math.max(...totals) || 1;
+        const totals = [0, 1].map(i => Math.max(0, rows.reduce((s, r) => s + (r.values[i] || 0), 0)));
+        const largest = Math.max(...totals, 1);
         const maxRadius = isMobile ? 26 : 32;
-        const radius = totals.map(s => `${Math.max(maxRadius * 0.35, maxRadius * Math.sqrt(s / largest)).toFixed(1)}%`);
+        const radius = totals.map(s => `${Math.max(maxRadius * 0.35, maxRadius * Math.sqrt(Math.max(0, s) / largest)).toFixed(1)}%`);
         option.title = [
           baseTitle,
           {
@@ -1285,26 +1311,31 @@ const ChartTrainer = (function () {
           }
         ];
       } else {
-        // >= 4 năm (Trường hợp phản biện: chia 2 hàng để thấy rõ sự rối rắm thị giác)
+        // >= 4 năm (Trường hợp phản biện: chia lưới đều để các hình tròn không đè lên nhau)
+        const cols = Math.ceil(Math.sqrt(numYears));
+        const gridRows = Math.ceil(numYears / cols);
+        const rPct = Math.max(9, Math.round(28 / Math.max(cols, gridRows)));
         option.title = [
           baseTitle,
           {
             text: "⚠️ Từ 3 mốc năm trở lên nên dùng biểu đồ Miền, không dùng nhiều hình tròn.",
             left: "center",
-            bottom: 34,
+            bottom: 24,
             textStyle: { fontSize: 11, color: "#EF4444", fontWeight: "bold", fontFamily: 'Be Vietnam Pro' }
           }
         ];
         option.series = categories.map((cat, idx) => {
-          const isTop = idx < 2;
-          const isLeft = (idx % 2) === 0;
+          const row = Math.floor(idx / cols);
+          const col = idx % cols;
+          const xPct = Math.round(((col + 0.5) / cols) * 80 + 10);
+          const yPct = Math.round(((row + 0.5) / gridRows) * 56 + 22);
           return {
             name: cat,
             type: "pie",
-            radius: "16%",
-            center: [isLeft ? "28%" : "72%", isTop ? "34%" : "66%"],
-            data: rows.map(r => ({ name: r.name, value: r.values[idx] || 0 })),
-            label: { formatter: p => `${formatNumber(p.percent, 1)}%`, fontSize: 9, color: textColor }
+            radius: `${rPct}%`,
+            center: [`${xPct}%`, `${yPct}%`],
+            data: rows.map(r => ({ name: r.name, value: Math.max(0, r.values[idx] || 0) })),
+            label: { formatter: p => `${formatNumber(p.percent, 1)}%`, fontSize: 11, color: textColor }
           };
         });
       }
@@ -1400,7 +1431,7 @@ const ChartTrainer = (function () {
     const cardsHtml = keywordGuide.map(item => {
       const kws = (item.golden_keywords || []).map(k => `
         <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 mr-1 mb-1 border border-blue-200 dark:border-blue-800">
-          "${k}"
+          "${escapeHtml(k)}"
         </span>
       `).join("");
 
@@ -1409,33 +1440,33 @@ const ChartTrainer = (function () {
           <div class="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-800">
             <h4 class="font-bold text-xs text-slate-900 dark:text-white flex items-center space-x-1.5">
               <span class="text-base">${getChartIcon(item.chart_type)}</span>
-              <span>${item.chart_name}</span>
+              <span>${escapeHtml(item.chart_name)}</span>
             </h4>
             <span class="text-[11px] px-2 py-0.5 rounded-full font-bold bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-              ${item.time_rule}
+              ${escapeHtml(item.time_rule)}
             </span>
           </div>
 
           <div>
-            <span class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Từ Khóa Vàng Nhận Dạng:</span>
+            <span class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">Từ Khóa Vàng Nhận Dạng:</span>
             <div class="flex flex-wrap">${kws}</div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
             <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-              <span class="text-[11px] font-bold text-slate-400 block">Đơn vị thường gặp:</span>
-              <span class="text-slate-700 dark:text-slate-200 font-medium">${(item.typical_units || []).join(", ") || "N/A"}</span>
+              <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Đơn vị thường gặp:</span>
+              <span class="text-slate-700 dark:text-slate-200 font-medium">${escapeHtml((item.typical_units || []).join(", ") || "N/A")}</span>
             </div>
             <div class="p-2 rounded-lg bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60">
               <span class="text-[11px] font-bold text-amber-700 dark:text-amber-400 block">Bẫy THPT cần tránh:</span>
-              <span class="text-amber-900 dark:text-amber-200 font-medium text-[11px] leading-tight block">${item.critical_traps}</span>
+              <span class="text-amber-900 dark:text-amber-200 font-medium text-[11px] leading-tight block">${escapeHtml(item.critical_traps)}</span>
             </div>
           </div>
 
           ${item.example_prompt ? `
             <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300">
               <span class="font-bold text-slate-800 dark:text-slate-200">Ví dụ chuẩn SGK & Atlat: </span>
-              ${item.example_prompt}
+              ${escapeHtml(item.example_prompt)}
             </div>
           ` : ''}
         </div>
@@ -1450,7 +1481,7 @@ const ChartTrainer = (function () {
             <span>Cẩm Nang Bóc Tách Từ Khóa & 6 Dạng Biểu Đồ Trọng Tâm (Chuẩn GDPT 2018)</span>
           </h3>
           <p class="text-[11px] text-blue-100 leading-relaxed">
-            Học sinh chỉ cần đối chiếu 3 bước: <strong>(1) Số mốc năm</strong> $\\rightarrow$ <strong>(2) Số loại đơn vị tính</strong> $\\rightarrow$ <strong>(3) Tổng có bằng 100% không</strong> để chọn chính xác 100% trong 5 giây!
+            Học sinh chỉ cần đối chiếu 3 bước: <strong>(1) Số mốc năm</strong> → <strong>(2) Số loại đơn vị tính</strong> → <strong>(3) Tổng có bằng 100% không</strong> để chọn chính xác 100% trong 5 giây!
           </p>
         </div>
         <div class="space-y-3">
@@ -1789,7 +1820,7 @@ const ChartTrainer = (function () {
     } else if (t.units.length > 1) {
       r = pick("combo_bar_line", `Bảng số liệu có ${t.units.length} đơn vị khác nhau (${unitList}) nên cần 2 trục tung: một đại lượng vẽ cột, một đại lượng vẽ đường.`, !p.empty);
     } else {
-      r = pick("bar", `Đề bài so sánh độ lớn${n > 1 ? " hoặc sự thay đổi qua các năm" : ""}, các số liệu có cùng đơn vị và không yêu cầu cơ cấu hay tốc độ tăng trưởng. Biểu đồ Cột là phù hợp.`, !p.empty);
+      r = pick("bar", `Đề bài so sánh độ lớn${n > 1 ? " hoặc sự thay đổi qua các năm" : ""}, các số liệu có cùng đơn vị${p.growth ? " (chỉ có 2 mốc năm nên vẽ cột so sánh độ lớn, chưa cần vẽ đường)" : " và không yêu cầu cơ cấu hay tốc độ tăng trưởng"}. Biểu đồ Cột là phù hợp.`, !p.empty);
     }
 
     // Quy mô và tốc độ nhưng bảng chỉ có một đại lượng: tính thêm đường tốc độ từ chính số liệu đó
@@ -2000,15 +2031,18 @@ const ChartTrainer = (function () {
           <!-- Dropzone -->
           <div 
             id="table-image-dropzone" 
-            class="upload-dropzone p-4 text-center space-y-2 border-2 border-dashed rounded-xl cursor-pointer"
+            tabindex="0"
+            role="button"
+            aria-label="Chọn ảnh hoặc kéo thả ảnh chụp bảng số liệu"
+            class="upload-dropzone p-4 text-center space-y-2 border-2 border-dashed rounded-xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500"
             onclick="document.getElementById('table-image-file-input').click()"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('table-image-file-input').click();}"
           >
             <input 
               type="file" 
               id="table-image-file-input" 
               aria-label="Chọn ảnh chụp bảng số liệu"
               accept="image/*" 
-              capture="environment"
               class="hidden" 
               onchange="ChartTrainer.handleImageInputChange(this)" 
             />
@@ -2116,7 +2150,8 @@ const ChartTrainer = (function () {
           <button 
             onclick="ChartTrainer.clearCustomTable()"
             title="Xóa trắng nội dung"
-            class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-xs font-bold text-slate-600 dark:text-slate-300 transition"
+            aria-label="Xóa trắng nội dung"
+            class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 transition"
           >
             ✕
           </button>
@@ -2172,22 +2207,29 @@ const ChartTrainer = (function () {
 
   function openImageUploader() {
     setTab("custom");
-    setTimeout(() => {
-      const fileInput = document.getElementById("table-image-file-input");
-      if (fileInput) {
-        fileInput.click();
-      }
-    }, 120);
+    const fileInput = document.getElementById("table-image-file-input");
+    if (fileInput) {
+      fileInput.click();
+    }
   }
 
   function handleImageInputChange(input) {
     if (input && input.files && input.files[0]) {
       handleUploadedImage(input.files[0]);
+      input.value = "";
     }
   }
 
   function handleUploadedImage(file) {
     if (!file) return;
+    if (file.type && !file.type.startsWith("image/")) {
+      window.showAppToast?.("⚠️ Vui lòng chọn đúng định dạng tệp ảnh (PNG, JPG, WebP).");
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      window.showAppToast?.("⚠️ Ảnh quá lớn (> 15 MB). Vui lòng chọn ảnh gọn hơn.");
+      return;
+    }
     const reader = new FileReader();
     reader.onload = async function (e) {
       const dataUrl = e.target.result;
@@ -2275,14 +2317,16 @@ const ChartTrainer = (function () {
     let worker = null;
 
     try {
-      const tesseract = await withTimeout(loadTesseract(), 30000);
-      worker = await withTimeout(tesseract.createWorker("vie", 1, {
+      const tesseract = await withTimeout(loadTesseract().catch(e => { tesseractLoading = null; throw e; }), 30000);
+      const workerPromise = tesseract.createWorker("vie", 1, {
         logger: m => {
           if (isStale()) return;
           if (m.status === "recognizing text") setScanStatus(`🔍 Đang đọc chữ trong ảnh (${Math.round(m.progress * 100)}%)...`);
           else setScanStatus("🔍 Đang tải bộ đọc chữ tiếng Việt, lần đầu có thể mất một phút...");
         }
-      }), 90000);
+      });
+      workerPromise.then(w => { if (isStale()) w?.terminate?.(); }).catch(() => {});
+      worker = await withTimeout(workerPromise, 90000);
       // Chế độ dàn trang mặc định đọc bảng theo từng cột. 6 (một khối chữ) giữ đúng từng hàng; 4 dùng khi 6 không ra bảng.
       for (const mode of ["6", "4"]) {
         await worker.setParameters({ tessedit_pageseg_mode: mode });
@@ -2397,6 +2441,9 @@ const ChartTrainer = (function () {
     if (resBox) resBox.innerHTML = "";
     customQuestion = null;
     customActiveChartType = null;
+    if (echartInstance) {
+      echartInstance.clear();
+    }
   }
 
   function analyzeCustomTable() {
@@ -2584,11 +2631,28 @@ const ChartTrainer = (function () {
     checkTrueFalseAnswers,
     next: () => renderQuestion(currentIndex + 1),
     prev: () => renderQuestion(currentIndex - 1),
-    resize: () => echartInstance && echartInstance.resize(),
+    resize: () => {
+      if (!echartInstance) return;
+      const canvas = document.getElementById("chart-visual-canvas");
+      if (canvas) {
+        const isMobile = window.innerWidth < 640;
+        const w = Math.max(160, canvas.clientWidth - (isMobile ? 24 : 170));
+        try {
+          const opt = echartInstance.getOption();
+          if (opt && Array.isArray(opt.title) && opt.title[0]) {
+            echartInstance.setOption({ title: [{ textStyle: { width: w, overflow: "truncate" } }] });
+          }
+        } catch (_) {}
+      }
+      echartInstance.resize();
+    },
     syncTheme: () => {
-      const q = (activeTab === "custom" && customQuestion) ? customQuestion : questionsData[currentIndex];
-      const t = (activeTab === "custom" && customActiveChartType) ? customActiveChartType : activeChartType;
-      if (q && t) renderECharts(q, t);
+      if (activeTab === "custom") {
+        if (customQuestion && customActiveChartType) renderECharts(customQuestion, customActiveChartType);
+        return;
+      }
+      const q = questionsData[currentIndex];
+      if (q && activeChartType) renderECharts(q, activeChartType);
     },
     randomQuestion,
     exportChartPng,

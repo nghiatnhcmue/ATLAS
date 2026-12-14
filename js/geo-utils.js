@@ -23,8 +23,8 @@ window.GeoUtils = (function () {
   }
 
   function renderInline(text) {
-    // Giữ nguyên công thức $…$ để KaTeX xử lí, phần còn lại mới đổi **đậm**, *nghiêng*, `mã`
-    return text.split(/(\$\$[^$]+\$\$|\$[^$\n]+\$)/).map((part, i) => {
+    // Giữ nguyên công thức $…$ để KaTeX xử lí, tránh nhận nhầm giá tiền ($100 ... $200) là công thức
+    return String(text ?? "").split(/(\$\$[^$]+\$\$|\$(?!\s|\d+(?:[.,]\d+)?(?:\s|$))[^$\n]+?(?<!\s)\$)/).map((part, i) => {
       if (i % 2) return renderMath(part);
       return escapeHtml(part)
         .replace(/`([^`]+)`/g, "<code>$1</code>")
@@ -42,8 +42,18 @@ window.GeoUtils = (function () {
     return escapeHtml(tex);
   }
 
+  function splitTableRow(line) {
+    const trimmed = line.trim().replace(/^\|/, "").replace(/\|$/, "");
+    return trimmed.split("|").map(cell => cell.trim());
+  }
+
+  function isTableSeparator(line) {
+    const cells = splitTableRow(line);
+    return cells.length > 0 && cells.every(c => /^:?-{3,}:?$/.test(c));
+  }
+
   /**
-   * Đổi Markdown đơn giản (tiêu đề, danh sách, đậm, nghiêng, mã, công thức) thành HTML.
+   * Đổi Markdown đơn giản (tiêu đề, danh sách, bảng, khối mã, đậm, nghiêng, mã, công thức) thành HTML.
    * Mọi thẻ HTML trong nguồn đều hiện dạng chữ; không tạo liên kết hay ảnh.
    */
   function renderMarkdown(source) {
@@ -52,9 +62,43 @@ window.GeoUtils = (function () {
     const closeTo = indent => {
       while (open.length && open[open.length - 1].indent > indent) out.push(`</${open.pop().tag}>`);
     };
-    for (const raw of String(source ?? "").replace(/\r/g, "").split("\n")) {
+    const lines = String(source ?? "").replace(/\r/g, "").split("\n");
+    for (let i = 0; i < lines.length; i++) {
+      const raw = lines[i];
       const line = raw.trim();
+
+      // Khối mã ```...```
+      if (line.startsWith("```")) {
+        closeTo(-1);
+        const codeLines = [];
+        i++;
+        while (i < lines.length && !lines[i].trim().startsWith("```")) {
+          codeLines.push(lines[i]);
+          i++;
+        }
+        out.push(`<pre class="p-2.5 rounded-lg bg-slate-900 text-slate-100 font-mono text-[11px] overflow-x-auto"><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+        continue;
+      }
+
       if (!line) continue;
+
+      // Bảng Markdown | a | b |
+      if (line.includes("|") && i + 1 < lines.length && lines[i + 1].includes("|") && isTableSeparator(lines[i + 1])) {
+        closeTo(-1);
+        const headers = splitTableRow(line);
+        i += 2;
+        const bodyRows = [];
+        while (i < lines.length && lines[i].trim().includes("|")) {
+          bodyRows.push(splitTableRow(lines[i]));
+          i++;
+        }
+        i--;
+        const ths = headers.map(h => `<th class="px-2.5 py-1.5 text-left font-bold border-b border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">${renderInline(h)}</th>`).join("");
+        const trs = bodyRows.map(r => `<tr>${headers.map((_, c) => `<td class="px-2.5 py-1.5 border-b border-slate-100 dark:border-slate-800">${renderInline(r[c] ?? "")}</td>`).join("")}</tr>`).join("");
+        out.push(`<div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700"><table class="w-full border-collapse text-[11px]"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`);
+        continue;
+      }
+
       const indent = raw.length - raw.trimStart().length;
       const heading = line.match(/^#{1,6}\s+(.*)$/);
       const item = line.match(/^(?:([-*•])|(\d+)[.)])\s+(.*)$/);

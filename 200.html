@@ -30,7 +30,6 @@
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/echarts/echarts.min.js"></script>
   <script src="./vendor/katex/katex.min.js"></script>
-  <script src="./vendor/katex/contrib/auto-render.min.js"></script>
 
   <!-- Anti-cache meta headers for live updates -->
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -144,6 +143,7 @@
 
       <button 
         id="theme-toggle-btn"
+        aria-label="Chuyển chế độ Sáng / Tối"
         title="Chuyển chế độ Sáng / Tối"
         class="p-1.5 sm:p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs shadow-sm transition"
       >
@@ -203,7 +203,7 @@
         <!-- Phải: Atlat Book Toolbar (Lật trang, Phóng to/Thu nhỏ) -->
         <div id="atlat-book-toolbar" class="hidden flex items-center space-x-1 sm:space-x-2 text-xs">
           <div class="flex items-center space-x-1 bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-lg">
-            <button onclick="AtlasEngine.prevAtlatBookPage()" title="Trang trước" class="p-1 sm:px-2 rounded-md hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold transition">◀</button>
+            <button onclick="AtlasEngine.prevAtlatBookPage()" aria-label="Trang trước" title="Trang trước" class="p-1 sm:px-2 rounded-md hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold transition">◀</button>
             <select id="atlat-book-page-select" aria-label="Chọn trang Atlat" onchange="AtlasEngine.selectAtlatBookPage(this.value)" class="text-xs font-semibold py-1 px-2 rounded-md border-0 bg-transparent text-slate-800 dark:text-slate-100 max-w-[180px] sm:max-w-[260px] truncate focus:ring-1 focus:ring-blue-500">
               <option value="1">Trang 1: Bìa Atlat Địa lí Việt Nam 2026</option>
               <option value="3">Trang 3: Kí hiệu chung</option>
@@ -221,7 +221,7 @@
               <option value="22">Trang 22: Công nghiệp chung</option>
               <option value="23">Trang 23: Một số ngành công nghiệp</option>
             </select>
-            <button onclick="AtlasEngine.nextAtlatBookPage()" title="Trang tiếp" class="p-1 sm:px-2 rounded-md hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold transition">▶</button>
+            <button onclick="AtlasEngine.nextAtlatBookPage()" aria-label="Trang tiếp" title="Trang tiếp" class="p-1 sm:px-2 rounded-md hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold transition">▶</button>
           </div>
           <div class="h-4 w-[1px] bg-slate-200 dark:bg-slate-700 hidden sm:block"></div>
           <!-- Bật/Tắt âm thanh lật trang 3D -->
@@ -230,9 +230,9 @@
             <span class="hidden md:inline text-[11px]">Âm lật</span>
           </button>
           <div class="hidden sm:flex items-center space-x-1">
-            <button onclick="AtlasEngine.zoomAtlatBook(-0.2)" title="Thu nhỏ" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-xs">-</button>
+            <button onclick="AtlasEngine.zoomAtlatBook(-0.2)" aria-label="Thu nhỏ trang Atlat" title="Thu nhỏ" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-xs">-</button>
             <span id="atlat-book-zoom-val" class="font-mono text-[11px] font-bold text-slate-600 dark:text-slate-300 w-10 text-center">100%</span>
-            <button onclick="AtlasEngine.zoomAtlatBook(0.2)" title="Phóng to" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-xs">+</button>
+            <button onclick="AtlasEngine.zoomAtlatBook(0.2)" aria-label="Phóng to trang Atlat" title="Phóng to" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-xs">+</button>
             <button onclick="AtlasEngine.fitAtlatBookWidth()" title="Vừa chiều rộng trang" class="px-2 py-1 text-[11px] font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">↔ Vừa</button>
             <button onclick="AtlasEngine.resetAtlatBookZoom()" title="Đặt lại phóng to 100%" class="px-2 py-1 text-[11px] font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">1:1</button>
           </div>
@@ -300,7 +300,7 @@
           </div>
           
           <!-- Tọa độ con trỏ chuột thời gian thực -->
-          <div class="absolute bottom-2 sm:bottom-3 right-2 sm:right-3 floating-map-ctrl bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] font-mono text-slate-600 dark:text-slate-300 shadow-sm border border-slate-200 dark:border-slate-700 pointer-events-none hidden sm:block">
+          <div class="absolute bottom-12 sm:bottom-12 right-2 sm:right-3 floating-map-ctrl bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] font-mono text-slate-600 dark:text-slate-300 shadow-sm border border-slate-200 dark:border-slate-700 pointer-events-none hidden sm:block">
             📍 Tọa độ: <span id="cursor-coords" class="font-bold text-blue-600 dark:text-blue-400">16.0000°B, 107.5000°Đ</span>
           </div>
         </div>
@@ -350,7 +350,7 @@
             <button id="atlas-search-btn" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
               Tìm
             </button>
-            <button onclick="AtlasEngine.resetView()" title="Toàn cảnh Việt Nam" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 text-xs shadow-sm">
+            <button onclick="AtlasEngine.resetView()" aria-label="Toàn cảnh Việt Nam" title="Toàn cảnh Việt Nam" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs shadow-sm">
               🧭
             </button>
           </div>
@@ -483,7 +483,7 @@
             </div>
             <!-- Bộ lọc chuyên sâu Khí hậu & Thủy văn -->
             <select id="climate-filter-select" aria-label="Lọc lớp khí hậu, thủy văn" onchange="AtlasEngine.renderClimateLayer(this.value)" class="w-full text-[11px] p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 font-medium">
-              <option value="all">-- Tất cả Khí hậu & Thủy văn (43 đối tượng) --</option>
+              <option value="all">-- Tất cả Khí hậu & Thủy văn (44 đối tượng) --</option>
               <option value="met_station">Trạm khí tượng & Nhiệt ẩm (15 trạm Atlat tr.8)</option>
               <option value="hydro_station">Trạm thủy văn & Chế độ dòng chảy (12 trạm Atlat tr.10)</option>
               <option value="reservoir_lake">Hồ thủy văn & Điều tiết thủy lợi, thủy điện (16 hồ)</option>
@@ -526,7 +526,7 @@
               </label>
               <span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">Atlat GD, tr.13 & tr.23</span>
             </div>
-            <select aria-label="Lọc lớp khoáng sản, năng lượng" onchange="AtlasEngine.renderMineralsPowerLayer(this.value)" class="w-full text-xs p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none">
+            <select id="minerals-filter-select" aria-label="Lọc lớp khoáng sản, năng lượng" onchange="AtlasEngine.renderMineralsPowerLayer(this.value)" class="w-full text-xs p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none">
               <option value="all">-- Tất cả khoáng sản & năng lượng (Tr.13 & 23) --</option>
               <option value="hydro">Chỉ Thủy điện (Ngôi sao xanh lam - 36 nhà máy) 💧</option>
               <option value="thermal">Chỉ Nhiệt điện (Ngôi sao đỏ - 18 nhà máy) 🔥</option>
@@ -545,7 +545,7 @@
               </label>
               <span class="text-[11px] font-semibold text-purple-600 dark:text-purple-400">Atlat GD, tr.18 & tr.22</span>
             </div>
-            <select aria-label="Lọc trung tâm kinh tế theo quy mô" onchange="AtlasEngine.renderIndustrialCenters(this.value)" class="w-full text-xs p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none">
+            <select id="industrial-filter-select" aria-label="Lọc trung tâm kinh tế theo quy mô" onchange="AtlasEngine.renderIndustrialCenters(this.value)" class="w-full text-xs p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none">
               <option value="all">-- Phân cấp quy mô GRDP (Atlat GD, tr.18) --</option>
               <option value="very_large">Từ 1 000 nghìn tỉ đồng trở lên (TP.HCM, Hà Nội)</option>
               <option value="large">Từ 300 đến dưới 1 000 nghìn tỉ (Hải Phòng, Bắc Ninh, Đồng Nai...)</option>
@@ -664,7 +664,7 @@
             <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
               Khung Trực Quan Hóa
             </span>
-            <span class="text-[11px] text-slate-400 font-medium hidden sm:inline">ECharts Responsive</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium hidden sm:inline">ECharts Responsive</span>
           </div>
           <div class="flex items-center space-x-1 sm:space-x-1.5">
             <button id="btn-upload-table-image" onclick="ChartTrainer.openImageUploader()" title="Tải ảnh chụp bảng biểu / đề bài lên để hệ thống nhận diện dạng biểu đồ phù hợp" class="px-2 sm:px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900 flex items-center space-x-1 transition shadow-sm">
@@ -723,7 +723,7 @@
       <!-- Khung Bảng số liệu mẫu & Công thức KaTeX (Order 2 trên Mobile, Order 1 trên PC, Rộng rãi) -->
       <div id="calc-display-col" class="col-span-12 lg:col-span-7 order-2 lg:order-1 h-auto lg:h-full min-h-[300px] lg:min-h-0 rounded-xl overflow-y-auto relative border border-slate-200 dark:border-slate-800 shadow-sm bg-white dark:bg-slate-900 p-3.5 sm:p-5 space-y-3 sm:space-y-4">
         <div class="bg-slate-50 dark:bg-slate-800/50 p-3 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
-          <span class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Mô Hình Toán Học Chuẩn Sư Phạm</span>
+          <span class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">Mô Hình Toán Học Chuẩn Sư Phạm</span>
           <div id="calc-katex-formula" class="katex-formula-box text-xs sm:text-base py-1 overflow-x-auto"></div>
         </div>
 
@@ -776,14 +776,14 @@
   </main>
 
   <!-- Modal So Sánh 2 Thực Thể (Compare Mode Modal) -->
-  <div id="compare-modal" class="fixed inset-0 z-[2000] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+  <div id="compare-modal" role="dialog" aria-modal="true" aria-labelledby="compare-modal-title" class="fixed inset-0 z-[2000] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
         <div class="flex items-center space-x-2">
           <span class="text-lg">⚖️</span>
-          <h3 class="font-bold text-sm text-slate-900 dark:text-white">So Sánh Đối Chiếu 2 Tỉnh Thành / Vùng Kinh Tế</h3>
+          <h3 id="compare-modal-title" class="font-bold text-sm text-slate-900 dark:text-white">So Sánh Đối Chiếu 2 Tỉnh Thành / Vùng Kinh Tế</h3>
         </div>
-        <button onclick="AtlasEngine.closeCompareModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm font-bold">✕</button>
+        <button onclick="AtlasEngine.closeCompareModal()" aria-label="Đóng hộp so sánh" class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 text-sm font-bold">✕</button>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
@@ -804,13 +804,13 @@
   </div>
 
   <!-- Modal Đấu Trường Atlat THPT 3 Chế Độ (Upgrade 3) -->
-  <div id="game-modal" class="fixed top-20 right-6 z-[2000] max-w-sm w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl p-4 shadow-2xl border border-amber-300 dark:border-amber-800 space-y-3 hidden">
+  <div id="game-modal" role="dialog" aria-modal="true" aria-labelledby="game-modal-title" class="fixed top-20 inset-x-3 sm:left-auto sm:right-6 z-[2000] sm:max-w-sm sm:w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl p-4 shadow-2xl border border-amber-300 dark:border-amber-800 space-y-3 hidden">
     <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
       <div class="flex items-center space-x-2">
         <span class="text-base">🏆</span>
-        <h4 class="font-bold text-xs text-amber-800 dark:text-amber-300 uppercase tracking-wider">Đấu Trường Atlat THPT</h4>
+        <h4 id="game-modal-title" class="font-bold text-xs text-amber-800 dark:text-amber-300 uppercase tracking-wider">Đấu Trường Atlat THPT</h4>
       </div>
-      <button onclick="AtlasEngine.closeMiniGame()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold">✕ Đóng</button>
+      <button onclick="AtlasEngine.closeMiniGame()" aria-label="Đóng đấu trường Atlat" class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 text-xs font-bold">✕ Đóng</button>
     </div>
 
     <!-- 3 Chế độ chơi Tabs -->
@@ -831,36 +831,36 @@
     <!-- Bảng điểm & Thời gian -->
     <div class="grid grid-cols-3 gap-2 text-center text-xs">
       <div class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800">
-        <span class="text-[11px] text-slate-400 block uppercase font-bold">Thời gian</span>
+        <span class="text-[11px] text-slate-500 dark:text-slate-400 block uppercase font-bold">Thời gian</span>
         <span id="game-time-left" class="font-mono font-bold text-rose-600 dark:text-rose-400 text-sm">15s</span>
       </div>
       <div class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800">
-        <span class="text-[11px] text-slate-400 block uppercase font-bold">Điểm số</span>
+        <span class="text-[11px] text-slate-500 dark:text-slate-400 block uppercase font-bold">Điểm số</span>
         <span id="game-score" class="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-sm">0</span>
       </div>
       <div class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800">
-        <span class="text-[11px] text-slate-400 block uppercase font-bold">Chuỗi thắng</span>
+        <span class="text-[11px] text-slate-500 dark:text-slate-400 block uppercase font-bold">Chuỗi thắng</span>
         <span id="game-streak" class="font-mono font-bold text-amber-600 dark:text-amber-400 text-sm">0</span>
       </div>
     </div>
   </div>
 
   <!-- Modal Sổ Tay Ký Hiệu & Cẩm Nang Phòng Thi Chuẩn THPT -->
-  <div id="symbol-handbook-modal" class="fixed inset-0 z-[2000] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 hidden">
+  <div id="symbol-handbook-modal" role="dialog" aria-modal="true" aria-labelledby="handbook-modal-title" class="fixed inset-0 z-[2000] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 hidden">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
       <!-- Modal Header -->
       <div class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50">
         <div class="flex items-center space-x-3">
           <div class="w-9 h-9 rounded-xl bg-blue-600/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg font-bold">📖</div>
           <div>
-            <h3 class="font-black text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2">
+            <h3 id="handbook-modal-title" class="font-black text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2">
               Sổ Tay Ký Hiệu & Cẩm Nang Phòng Thi
               <span class="px-2 py-0.5 rounded-full text-[11px] bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-bold border border-blue-200 dark:border-blue-800">Atlat & Biểu Đồ 2026</span>
             </h3>
             <p class="text-xs text-slate-500 dark:text-slate-400">Tra cứu nhanh ký hiệu Atlat, quy tắc nhận dạng 6 dạng biểu đồ và bẫy đề thi THPT</p>
           </div>
         </div>
-        <button onclick="AtlasEngine.closeSymbolHandbook()" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-bold transition">✕</button>
+        <button onclick="AtlasEngine.closeSymbolHandbook()" aria-label="Đóng sổ tay ký hiệu" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-bold transition">✕</button>
       </div>
 
       <!-- Tab Buttons Navigation -->
@@ -1025,15 +1025,15 @@
                 <span>Rất lớn: Hà Nội, TP. Hồ Chí Minh</span>
               </div>
               <div class="p-2 rounded-lg bg-amber-100/60 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-900/60">
-                <span class="font-bold text-amber-700 dark:text-amber-400 block text-xs">300 - < 1 000 Nghìn Tỉ</span>
+                <span class="font-bold text-amber-700 dark:text-amber-400 block text-xs">300 - &lt; 1 000 Nghìn Tỉ</span>
                 <span>Lớn: Hải Phòng, Quảng Ninh, Bắc Ninh, Phú Thọ, Ninh Bình, Thanh Hoá, Lâm Đồng, Đồng Nai, Tây Ninh</span>
               </div>
               <div class="p-2 rounded-lg bg-blue-100/60 dark:bg-blue-950/40 border border-blue-300 dark:border-blue-900/60">
-                <span class="font-bold text-blue-700 dark:text-blue-400 block text-xs">100 - < 300 Nghìn Tỉ</span>
+                <span class="font-bold text-blue-700 dark:text-blue-400 block text-xs">100 - &lt; 300 Nghìn Tỉ</span>
                 <span>Vừa: 16 tỉnh, thành phố như Đà Nẵng, Cần Thơ, Nghệ An, Khánh Hoà, An Giang...</span>
               </div>
               <div class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
-                <span class="font-bold text-slate-700 dark:text-slate-300 block text-xs">< 100 Nghìn Tỉ</span>
+                <span class="font-bold text-slate-700 dark:text-slate-300 block text-xs">&lt; 100 Nghìn Tỉ</span>
                 <span>Nhỏ: Huế, Cao Bằng, Lạng Sơn, Tuyên Quang, Lai Châu, Điện Biên, Sơn La</span>
               </div>
             </div>
@@ -1120,13 +1120,13 @@
                 <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
                   <td class="p-2.5 font-bold text-amber-600 dark:text-amber-400">1. Biểu đồ Tròn</td>
                   <td class="p-2.5">Cơ cấu, tỷ trọng, quy mô và cơ cấu</td>
-                  <td class="p-2.5 font-semibold text-rose-600">1 - 2 năm (từ 3 năm thì vẽ Miền)</td>
+                  <td class="p-2.5 font-semibold text-rose-600 dark:text-rose-400">1 - 2 năm (từ 3 năm thì vẽ Miền)</td>
                   <td class="p-2.5">% (tổng 100%) hoặc vẽ bán kính R khác nhau nếu quy mô thay đổi.</td>
                 </tr>
                 <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
                   <td class="p-2.5 font-bold text-purple-600 dark:text-purple-400">2. Biểu đồ Miền</td>
                   <td class="p-2.5">Chuyển dịch cơ cấu, thay đổi cơ cấu</td>
-                  <td class="p-2.5 font-semibold text-emerald-600">≥ 3 năm liên tục / cách quãng</td>
+                  <td class="p-2.5 font-semibold text-emerald-600 dark:text-emerald-400">≥ 3 năm liên tục / cách quãng</td>
                   <td class="p-2.5">Tổng các phần tử luôn = 100%. Khung hình chữ nhật 2 trục.</td>
                 </tr>
                 <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
@@ -1158,8 +1158,8 @@
           </div>
 
           <div class="space-y-2">
-            <h4 class="font-bold text-slate-900 dark:text-white text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
-              <span>⚠️</span> 5 Bẫy Đề Thi Kinh Điển Cần Nhớ Tuyệt Đối
+            <h4 class="font-bold text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+              <span>⚠️</span> 4 Bẫy Đề Thi Kinh Điển Cần Nhớ Tuyệt Đối
             </h4>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[11px]">
               <div class="p-2.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20">
@@ -1195,22 +1195,22 @@
   </div>
 
 
-  <!-- Điểm danh (góc dưới bên trái) -->
-  <div id="visitor-stat-widget" class="fixed bottom-2.5 left-2.5 z-[950] font-sans select-none print:hidden">
-    <button type="button" id="visitor-pill" onclick="AtlasVisitorTracker.togglePanel()" class="flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-white/95 dark:bg-slate-900/95 hover:bg-white dark:hover:bg-slate-900 backdrop-blur-md shadow-md border border-slate-200/90 dark:border-slate-800 text-[11px] text-slate-700 dark:text-slate-300 transition">
+  <!-- Điểm danh (góc dưới bên phải, tách khỏi chú giải bản đồ góc dưới bên trái) -->
+  <div id="visitor-stat-widget" class="fixed bottom-2.5 right-3 z-[950] font-sans select-none print:hidden">
+    <button type="button" id="visitor-pill" aria-expanded="false" aria-controls="visitor-popover" onclick="AtlasVisitorTracker.togglePanel()" class="flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-white/95 dark:bg-slate-900/95 hover:bg-white dark:hover:bg-slate-900 backdrop-blur-md shadow-md border border-slate-200/90 dark:border-slate-800 text-[11px] text-slate-700 dark:text-slate-300 transition">
       <span aria-hidden="true">📝</span>
       <span>Điểm danh</span>
       <span id="visitor-user-badge" class="hidden text-[11px] px-1.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold"></span>
     </button>
 
     <!-- Popover Chi Tiết & Điểm Danh -->
-    <div id="visitor-popover" class="hidden absolute bottom-9 left-0 w-80 p-3.5 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 text-xs space-y-3 z-20">
+    <div id="visitor-popover" class="hidden absolute bottom-9 right-0 w-80 p-3.5 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 text-xs space-y-3 z-20">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
         <div class="flex items-center space-x-1.5 font-bold text-slate-900 dark:text-white">
           <span>📝</span>
           <span>Điểm Danh Học Tập</span>
         </div>
-        <button onclick="AtlasVisitorTracker.togglePanel()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm">✕</button>
+        <button onclick="AtlasVisitorTracker.togglePanel()" aria-label="Đóng bảng điểm danh" class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 text-sm">✕</button>
       </div>
 
       <!-- Thống kê nhanh -->
@@ -1235,7 +1235,7 @@
               <div id="visitor-user-sub" class="text-[11px] text-slate-500 dark:text-slate-400">...</div>
             </div>
           </div>
-          <button onclick="AtlasVisitorTracker.logout()" class="text-[11px] text-rose-600 hover:underline">Đổi tên</button>
+          <button onclick="AtlasVisitorTracker.logout()" class="text-[11px] text-rose-600 dark:text-rose-400 hover:underline">Đổi tên</button>
         </div>
       </div>
 
@@ -1267,19 +1267,19 @@
           <input type="checkbox" onchange="AtlasVisitorTracker.toggleRequireAuth(this.checked)" class="rounded text-blue-600">
           <span>Yêu cầu điểm danh khi vào học</span>
         </label>
-        <span class="text-[11px] text-slate-400">v2026.3.17</span>
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">v2026.3.17</span>
       </div>
     </div>
   </div>
 
   <!-- Modal Bắt Buộc Điểm Danh (Nếu Thầy bật chế độ này) -->
-  <div id="mandatory-auth-modal" class="hidden fixed inset-0 z-[9999] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="mandatory-auth-modal" role="dialog" aria-modal="true" aria-labelledby="mandatory-auth-title" class="hidden fixed inset-0 z-[9999] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 text-center">
       <div class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto text-xl">
         🎓
       </div>
       <div>
-        <h3 class="font-bold text-base text-slate-900 dark:text-white">Điểm Danh Để Tiếp Tục Học</h3>
+        <h3 id="mandatory-auth-title" class="font-bold text-base text-slate-900 dark:text-white">Điểm Danh Để Tiếp Tục Học</h3>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Giáo viên yêu cầu nhập thông tin học sinh để ghi nhận buổi ôn tập Atlat.</p>
       </div>
       <form onsubmit="AtlasVisitorTracker.handleQuickAttendance(event)" class="space-y-2.5 text-left">
