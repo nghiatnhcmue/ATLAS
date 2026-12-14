@@ -24,7 +24,14 @@ window.GeoSmartAssistant = (function () {
   // =========================================================================
   let currentAIMode = "offline"; // "offline" | "gemini" | "window_ai"
   let geminiApiKey = "";
-  let geminiModel = "gemini-1.5-flash";
+
+  // Tên "-latest" luôn trỏ tới bản Flash mới nhất của Google, nên không hỏng khi một phiên bản bị khai tử.
+  const GEMINI_MODELS = {
+    "gemini-flash-latest": "Gemini Flash (trả lời kĩ hơn)",
+    "gemini-flash-lite-latest": "Gemini Flash-Lite (nhanh hơn, gọn hơn)"
+  };
+  const DEFAULT_GEMINI_MODEL = "gemini-flash-latest";
+  let geminiModel = DEFAULT_GEMINI_MODEL;
 
   try {
     const savedMode = localStorage.getItem("geoatlas_ai_mode");
@@ -32,14 +39,21 @@ window.GeoSmartAssistant = (function () {
     const savedKey = localStorage.getItem("geoatlas_gemini_key");
     if (savedKey) geminiApiKey = savedKey;
     const savedModel = localStorage.getItem("geoatlas_gemini_model");
-    if (savedModel) geminiModel = savedModel;
+    if (savedModel && GEMINI_MODELS[savedModel]) geminiModel = savedModel;
+    else if (savedModel) localStorage.setItem("geoatlas_gemini_model", DEFAULT_GEMINI_MODEL); // máy còn lưu model đã khai tử
   } catch (e) {}
+
+  const escapeHtml = (value) => window.GeoUtils.escapeHtml(value);
+  const renderMarkdown = (source) => window.GeoUtils.renderMarkdown(source);
+  const renderInline = (source) => window.GeoUtils.renderInline(source);
+  const toast = (message) => window.showAppToast?.(message);
 
   function getAIMode() { return currentAIMode; }
   function setAIMode(mode) {
     currentAIMode = mode;
     try { localStorage.setItem("geoatlas_ai_mode", mode); } catch (e) {}
     updateAIModeUI();
+    if (currentSearchQuery) handleSearch(currentSearchQuery);
   }
 
   function getGeminiApiKey() { return geminiApiKey; }
@@ -50,7 +64,7 @@ window.GeoSmartAssistant = (function () {
 
   function getGeminiModel() { return geminiModel; }
   function setGeminiModel(model) {
-    geminiModel = model;
+    geminiModel = GEMINI_MODELS[model] ? model : DEFAULT_GEMINI_MODEL;
     try { localStorage.setItem("geoatlas_gemini_model", geminiModel); } catch (e) {}
   }
 
@@ -77,8 +91,8 @@ window.GeoSmartAssistant = (function () {
       keywords: ["chuyen dich co cau", "thay doi co cau", "co cau qua cac nam", "ti trong qua cac nam"],
       triggers: ["chuyển dịch cơ cấu", "thay đổi cơ cấu", "cơ cấu từ 3 năm", "cơ cấu từ 4 năm"],
       condition: (query, yearsCount) => query.includes("chuyen dich co cau") || query.includes("thay doi co cau") || ((query.includes("co cau") || query.includes("ti trong")) && yearsCount >= 3) || query.includes("3 nam") || query.includes("4 nam"),
-      rule: "Thể hiện SỰ CHUYỂN DỊCH CƠ CẤU / THAY ĐỔI CƠ CẤU theo chuỗi thời gian từ 3 hoặc 4 năm trở lên $\\rightarrow$ BẮT BUỘC CHỌN BIỂU ĐỒ MIỀN.",
-      trap: "BẪY TRÒN vs MIỀN: Nhìn thấy từ 'cơ cấu' học sinh hay vội vàng chọn Tròn. Quy tắc bất di bất dịch của Bộ GD&ĐT: Cơ cấu $\\le 2$ năm chọn Tròn; Cơ cấu $\\ge 3$ năm hoặc $\\ge 4$ năm BẮT BUỘC chọn MIỀN (vì vẽ $\\ge 3$ hình tròn sẽ rối mắt, khó quan sát sự liên tục).",
+      rule: "Thể hiện SỰ CHUYỂN DỊCH CƠ CẤU / THAY ĐỔI CƠ CẤU theo chuỗi thời gian từ 3 năm trở lên $\\rightarrow$ BẮT BUỘC CHỌN BIỂU ĐỒ MIỀN.",
+      trap: "BẪY TRÒN vs MIỀN: Nhìn thấy từ 'cơ cấu' học sinh hay vội vàng chọn Tròn. Quy tắc dùng khi làm bài: Cơ cấu $\\le 2$ năm chọn Tròn; Cơ cấu $\\ge 3$ năm BẮT BUỘC chọn MIỀN (vì vẽ $\\ge 3$ hình tròn sẽ rối mắt, khó quan sát sự liên tục).",
       formula: "Trục tung luôn cố định từ $0\\%$ đến $100\\%$. Vẽ theo thứ tự cộng dồn (tích lũy) từng thành phần từ dưới lên trên.",
       recommendedTab: "mode-charts",
       calcFormulaId: "proportion"
@@ -148,23 +162,23 @@ window.GeoSmartAssistant = (function () {
       zoom: 11,
       layerKey: "industrial",
       atlatPage: 18,
-      atlatSubPages: [21, 22],
+      atlatSubPages: [22],
       aliases: ["dung quat", "kkt dung quat", "loc dau dung quat", "nha may loc dau dung quat", "cang dung quat"],
       highlights: "Khu kinh tế ven biển trọng điểm miền Trung, nơi đặt Nhà máy Lọc dầu Dung Quất đầu tiên của Việt Nam (công suất chế biến 6,5 triệu tấn dầu thô/năm).",
       examTip: "Đề thi hay hỏi: 'Khu kinh tế Dung Quất thuộc tỉnh nào?' $\\rightarrow$ Tỉnh Quảng Ngãi (thuộc Vùng kinh tế trọng điểm miền Trung)."
     },
     {
       id: "boxit_tay_nguyen",
-      name: "Mỏ Bôxit Tây Nguyên (Đắk Nông & Lâm Đồng)",
+      name: "Mỏ Bôxit Tây Nguyên (chủ yếu ở Lâm Đồng)",
       category: "Khoáng sản kim loại màu",
       lat: 12.0000,
       lng: 107.7000,
       zoom: 9,
       layerKey: "minerals_power",
       atlatPage: 13,
-      atlatSubPages: [18, 22],
+      atlatSubPages: [23],
       aliases: ["boxit", "boxit tay nguyen", "mo boxit", "bauxite", "bauxite tay nguyen", "boxit dak nong", "boxit lam dong"],
-      highlights: "Bể bôxit Tây Nguyên chiếm gần 90% trữ lượng bôxit cả nước và thuộc top đầu thế giới, hình thành từ phong hóa đá bazan trên các bề mặt cao nguyên (Tổ hợp Nhôm Nhân Cơ, Tân Rai).",
+      highlights: "Trữ lượng bôxit của nước ta tập trung ở Tây Nguyên, hình thành do phong hoá đá badan trên các cao nguyên. Hai nhà máy alumin Tân Rai và Nhân Cơ nay đều thuộc tỉnh Lâm Đồng (Nhân Cơ trước 01/7/2025 thuộc Đắk Nông).",
       examTip: "Đề thi hay hỏi: 'Khoáng sản kim loại màu có trữ lượng lớn nhất ở Tây Nguyên là gì?' $\\rightarrow$ Bôxit."
     },
     {
@@ -175,10 +189,10 @@ window.GeoSmartAssistant = (function () {
       lng: 105.3167,
       zoom: 11,
       layerKey: "minerals_power",
-      atlatPage: 22,
-      atlatSubPages: [10, 18],
+      atlatPage: 23,
+      atlatSubPages: [10],
       aliases: ["thuy dien hoa binh", "hoa binh", "nha may thuy dien hoa binh", "thuy dien song da"],
-      highlights: "Công suất thiết kế 1.920 MW nằm trên sông Đà, đóng vai trò điều tiết lũ sống còn cho đồng bằng Bắc Bộ và cung cấp sản lượng điện lớn cho lưới điện quốc gia 500kV.",
+      highlights: "Công suất thiết kế 1.920 MW, nằm trên sông Đà, thuộc tỉnh Phú Thọ (trước 01/7/2025 là tỉnh Hòa Bình). Vừa phát điện vừa điều tiết lũ cho đồng bằng Bắc Bộ.",
       examTip: "Đề thi hay hỏi: 'Nhà máy thủy điện Hòa Bình được xây dựng trên dòng sông nào?' $\\rightarrow$ Sông Đà."
     },
     {
@@ -189,7 +203,7 @@ window.GeoSmartAssistant = (function () {
       lng: 103.9967,
       zoom: 11,
       layerKey: "minerals_power",
-      atlatPage: 22,
+      atlatPage: 23,
       atlatSubPages: [10],
       aliases: ["thuy dien son la", "son la", "nha may thuy dien son la"],
       highlights: "Công suất thiết kế 2.400 MW, là công trình thủy điện lớn nhất Đông Nam Á, nằm trên bậc thang sông Đà phía thượng lưu thủy điện Hòa Bình.",
@@ -203,7 +217,7 @@ window.GeoSmartAssistant = (function () {
       lng: 102.9167,
       zoom: 11,
       layerKey: "minerals_power",
-      atlatPage: 22,
+      atlatPage: 23,
       atlatSubPages: [10],
       aliases: ["thuy dien lai chau", "lai chau", "nha may thuy dien lai chau"],
       highlights: "Công suất 1.200 MW, bậc thang thủy điện trên cùng của dòng chính sông Đà trên lãnh thổ Việt Nam.",
@@ -217,10 +231,10 @@ window.GeoSmartAssistant = (function () {
       lng: 107.8250,
       zoom: 11,
       layerKey: "minerals_power",
-      atlatPage: 22,
-      atlatSubPages: [10, 18],
+      atlatPage: 23,
+      atlatSubPages: [10],
       aliases: ["thuy dien yaly", "yaly", "song se san"],
-      highlights: "Công suất 720 MW, nhà máy thủy điện lớn nhất trên hệ thống sông Sê San tại vùng Tây Nguyên (giáp ranh Gia Lai và Kon Tum).",
+      highlights: "Công suất 720 MW, nhà máy thủy điện lớn nhất trên hệ thống sông Sê San, nằm giáp ranh hai tỉnh Gia Lai và Quảng Ngãi (phần Quảng Ngãi trước 01/7/2025 là tỉnh Kon Tum).",
       examTip: "Đề thi hay hỏi: 'Thủy điện Yaly được xây dựng trên hệ thống sông nào?' $\\rightarrow$ Sông Sê San."
     },
     {
@@ -231,10 +245,10 @@ window.GeoSmartAssistant = (function () {
       lng: 107.0167,
       zoom: 11,
       layerKey: "transportation",
-      atlatPage: 23,
-      atlatSubPages: [18],
+      atlatPage: 24,
+      atlatSubPages: [],
       aliases: ["cai mep", "thi vai", "cai mep thi vai", "cang cai mep", "cang thi vai"],
-      highlights: "Cụm cảng nước sâu quốc tế đặc biệt cửa ngõ phía Nam, đón được tàu container siêu trọng tải (>200.000 DWT) đi thẳng châu Âu và Bắc Mỹ mà không phải trung chuyển qua Singapore.",
+      highlights: "Cụm cảng nước sâu cửa ngõ phía Nam, đón được tàu container trên 200.000 DWT đi thẳng châu Âu và Bắc Mỹ. Nay thuộc TP. Hồ Chí Minh (trước 01/7/2025 thuộc Bà Rịa - Vũng Tàu).",
       examTip: "Đề thi hay hỏi: 'Cụm cảng biển nước sâu quan trọng nhất của vùng kinh tế trọng điểm phía Nam là...' $\\rightarrow$ Cụm cảng Cái Mép - Thị Vải."
     },
     {
@@ -260,10 +274,10 @@ window.GeoSmartAssistant = (function () {
       zoom: 10,
       layerKey: "provinces",
       atlatPage: 4,
-      atlatSubPages: [5, 18, 21],
+      atlatSubPages: [5, 18, 22],
       aliases: ["bac ninh", "thanh pho bac ninh", "tp bac ninh", "tinh bac ninh", "quan ho bac ninh"],
       highlights: "Thành phố trực thuộc Trung ương thành lập theo Nghị quyết Quốc hội ngày 24/8/2026. Thủ phủ công nghiệp điện tử - bán dẫn công nghệ cao hàng đầu cả nước; định hướng bảo tồn hệ thống di tích quốc gia đặc biệt, làng nghề truyền thống và không gian văn hóa Dân ca Quan họ.",
-      examTip: "Đặc điểm nổi bật: Mật độ dân số cao hàng đầu ĐBSH; trung tâm công nghiệp quy mô lớn trên hành lang kinh tế then chốt miền Bắc."
+      examTip: "Đặc điểm nổi bật: GRDP bình quân đầu người từ 125 triệu đồng trở lên (Atlat tr.18); trung tâm công nghiệp điện tử lớn của Đồng bằng sông Hồng."
     },
     {
       id: "cam_pha_coal",
@@ -274,10 +288,10 @@ window.GeoSmartAssistant = (function () {
       zoom: 10,
       layerKey: "minerals_power",
       atlatPage: 13,
-      atlatSubPages: [22],
+      atlatSubPages: [23],
       aliases: ["than cam pha", "than quang ninh", "hon gai", "be than quang ninh", "cam pha"],
-      highlights: "Trữ lượng than antraxít lớn nhất Đông Nam Á (trên 3 tỉ tấn), chất lượng nhiệt lượng cao, cung cấp than cho các nhà máy nhiệt điện và phục vụ xuất khẩu.",
-      examTip: "Đề thi hay hỏi: 'Loại khoáng sản có trữ lượng lớn nhất và giá trị kinh tế cao nhất của vùng Trung du miền núi Bắc Bộ là...' $\\rightarrow$ Than đá (Quảng Ninh)."
+      highlights: "Bể than antraxit lớn nhất nước ta, nhiệt lượng cao, cung cấp than cho các nhà máy nhiệt điện và xuất khẩu.",
+      examTip: "Đề thi hay hỏi: 'Than đá của nước ta tập trung chủ yếu ở đâu?' $\\rightarrow$ Quảng Ninh. Lưu ý: Quảng Ninh thuộc vùng Đồng bằng sông Hồng, không thuộc Trung du và miền núi phía Bắc."
     },
     {
       id: "bach_ho_oil",
@@ -288,10 +302,10 @@ window.GeoSmartAssistant = (function () {
       zoom: 9,
       layerKey: "minerals_power",
       atlatPage: 13,
-      atlatSubPages: [22],
+      atlatSubPages: [23],
       aliases: ["bach ho", "mo bach ho", "dau bach ho", "dau mo vung tau"],
-      highlights: "Mỏ dầu thô lớn nhất Việt Nam được khai thác từ tầng móng đá hoa cương nứt nẻ, nằm ở thềm lục địa phía Nam (Bà Rịa - Vũng Tàu).",
-      examTip: "Đề thi hay hỏi: 'Mỏ dầu đầu tiên và lớn nhất được khai thác ở thềm lục địa nước ta là...' $\\rightarrow$ Mỏ Bạch Hổ."
+      highlights: "Mỏ dầu lớn nhất Việt Nam, khai thác từ tầng móng đá hoa cương nứt nẻ, ở thềm lục địa phía Nam, ngoài khơi TP. Hồ Chí Minh (phần Bà Rịa - Vũng Tàu cũ).",
+      examTip: "Đề thi hay hỏi: 'Mỏ dầu lớn nhất ở thềm lục địa nước ta là...' $\\rightarrow$ Mỏ Bạch Hổ (bể Cửu Long)."
     },
     {
       id: "phanxipang",
@@ -301,8 +315,8 @@ window.GeoSmartAssistant = (function () {
       lng: 103.7750,
       zoom: 11,
       layerKey: "topography",
-      atlatPage: 6,
-      atlatSubPages: [4, 13],
+      atlatPage: 7,
+      atlatSubPages: [6],
       aliases: ["phanxipang", "fansipan", "dinh phanxipang", "noc nha dong duong"],
       highlights: "Đỉnh núi cao nhất Việt Nam và toàn bán đảo Đông Dương ('Nóc nhà Đông Dương') với độ cao 3.143m, nằm trên dãy Hoàng Liên Sơn hùng vĩ.",
       examTip: "Đề thi hay hỏi: 'Đỉnh núi cao nhất nước ta Phanxipăng nằm trên dãy núi nào?' $\\rightarrow$ Dãy Hoàng Liên Sơn."
@@ -316,7 +330,7 @@ window.GeoSmartAssistant = (function () {
       zoom: 10,
       layerKey: "topography",
       atlatPage: 7,
-      atlatSubPages: [8, 9],
+      atlatSubPages: [8],
       aliases: ["cao nguyen lam vien", "lam vien", "da lat", "cao nguyen da lat"],
       highlights: "Độ cao trung bình 1.500m so với mực nước biển, có khí hậu cận nhiệt đới và ôn đới núi cao quanh năm mát mẻ, chuyên canh rau hoa quả ôn đới và du lịch nghỉ dưỡng.",
       examTip: "Đề thi hay hỏi: 'Thành phố Đà Lạt nằm trên cao nguyên nào sau đây?' $\\rightarrow$ Cao nguyên Lâm Viên."
@@ -329,11 +343,11 @@ window.GeoSmartAssistant = (function () {
       lng: 112.0000,
       zoom: 7,
       layerKey: "provinces",
-      atlatPage: 4,
-      atlatSubPages: [5, 6, 7],
+      atlatPage: 5,
+      atlatSubPages: [4, 7],
       aliases: ["hoang sa", "truong sa", "quan dao hoang sa", "quan dao truong sa", "bien dong"],
-      highlights: "Hai quần đảo thiêng liêng trực thuộc TP. Đà Nẵng (Đặc khu / Huyện Hoàng Sa) và Tỉnh Khánh Hòa (Huyện Trường Sa), đóng vai trò then chốt trong bảo vệ chủ quyền biển đảo Tổ quốc.",
-      examTip: "Đề thi hay hỏi: 'Huyện đảo Hoàng Sa thuộc tỉnh/thành phố nào?' $\\rightarrow$ TP. Đà Nẵng; 'Huyện đảo Trường Sa thuộc tỉnh nào?' $\\rightarrow$ Tỉnh Khánh Hòa."
+      highlights: "Hai quần đảo thuộc chủ quyền Việt Nam: đặc khu Hoàng Sa trực thuộc TP. Đà Nẵng, đặc khu Trường Sa trực thuộc tỉnh Khánh Hòa; có vai trò then chốt trong bảo vệ chủ quyền biển đảo Tổ quốc.",
+      examTip: "Đề thi hay hỏi: Hoàng Sa thuộc đơn vị nào? $\\rightarrow$ TP. Đà Nẵng. Trường Sa thuộc đơn vị nào? $\\rightarrow$ Tỉnh Khánh Hòa. Từ 01/7/2025 gọi là đặc khu, không còn gọi là huyện đảo."
     },
     {
       id: "nghi_son",
@@ -344,7 +358,7 @@ window.GeoSmartAssistant = (function () {
       zoom: 11,
       layerKey: "industrial",
       atlatPage: 18,
-      atlatSubPages: [21, 22],
+      atlatSubPages: [22],
       aliases: ["nghi son", "kkt nghi son", "loc hoa dau nghi son"],
       highlights: "Khu kinh tế trọng điểm Bắc Trung Bộ, có liên hợp Lọc hóa dầu Nghi Sơn công suất 10 triệu tấn dầu thô/năm và cảng biển nước sâu.",
       examTip: "Đề thi hay hỏi: 'Khu kinh tế Nghi Sơn thuộc tỉnh nào sau đây?' $\\rightarrow$ Thanh Hóa."
@@ -358,24 +372,24 @@ window.GeoSmartAssistant = (function () {
       zoom: 11,
       layerKey: "industrial",
       atlatPage: 18,
-      atlatSubPages: [21, 23],
+      atlatSubPages: [22, 24],
       aliases: ["vung ang", "kkt vung ang", "cang vung ang"],
       highlights: "Khu kinh tế tổng hợp với cụm cảng nước sâu Vũng Áng - Sơn Dương, trung tâm luyện gang thép và nhiệt điện than lớn của miền Trung.",
       examTip: "Đề thi hay hỏi: 'Khu kinh tế Vũng Áng nằm ở tỉnh nào?' $\\rightarrow$ Hà Tĩnh."
     },
     {
       id: "sa_pa_station",
-      name: "Trạm Khí tượng Sa Pa (Lào Cai)",
-      category: "Khí hậu / Trạm khí tượng",
+      name: "Sa Pa (Lào Cai)",
+      category: "Khí hậu núi cao",
       lat: 22.3364,
       lng: 103.8438,
       zoom: 11,
-      layerKey: "climate",
+      layerKey: "topography",
       atlatPage: 8,
-      atlatSubPages: [9],
+      atlatSubPages: [7],
       aliases: ["tram sa pa", "sa pa", "khi hau sa pa", "tram khi tuong sa pa"],
-      highlights: "Trạm khí tượng núi cao đặc trưng miền Bắc với nhiệt độ trung bình năm dưới 16°C, mùa đông có hiện tượng băng giá, tuyết rơi và sương muối.",
-      examTip: "Khai thác biểu đồ khí hậu tr.8: Sa Pa có nhiệt độ các tháng mùa đông hạ thấp nhất cả nước và lượng mưa lớn."
+      highlights: "Vùng núi cao tiêu biểu của miền Bắc: nhiệt độ trung bình năm khoảng 15 - 16°C, mùa đông có băng giá, sương muối, đôi khi có tuyết.",
+      examTip: "Atlat 2026 không có biểu đồ khí hậu của Sa Pa trong 15 trạm ở trang 8. Muốn thấy ảnh hưởng của độ cao tới nhiệt độ, hãy xem trạm Đà Lạt."
     }
   ];
 
@@ -409,19 +423,19 @@ window.GeoSmartAssistant = (function () {
    - **Đối với Vịnh Hạ Long (Quảng Ninh):** Cần kiểm soát chặt chẽ hoạt động xây dựng ven bờ và vùng đệm di sản thiên nhiên thế giới, phát triển bền vững kinh tế biển, du lịch xanh và dịch vụ chất lượng cao.
    - **Đối với Bắc Ninh:** Phát triển công nghiệp công nghệ cao, điện tử bán dẫn kết hợp hài hòa với việc bảo tồn hệ thống di tích quốc gia đặc biệt, bảo tồn làng nghề truyền thống và không gian văn hóa Dân ca Quan họ.
 
-*Đối chiếu Atlat Địa lí:* Mở **Trang 4 - 5 (Hành chính 34 đơn vị)**, **Trang 18 (Kinh tế chung & GRDP)** và **Trang 21 (Vùng Đồng bằng sông Hồng)**.
+*Đối chiếu Atlat Địa lí:* Mở **Trang 4 - 5 (Hành chính, bảng 34 đơn vị)** và **Trang 18 (Kinh tế chung)**.
       `
     },
     {
       patterns: ["tai sao mien bac co mua dong lanh", "vi sao mien bac co mua dong lanh", "mua dong lanh o mien bac"],
       title: "Giải thích nguyên nhân Miền Bắc nước ta có mùa đông lạnh",
-      atlatPages: [8, 9],
+      atlatPages: [8],
       content: `
 **Nguyên nhân Miền Bắc có mùa đông lạnh nhất cả nước (Chuẩn thi THPT):**
 1. **Gió mùa Đông Bắc (Khối khí cực đới phương Bắc - NP):** Bắt nguồn từ áp cao Xibia qua lục địa châu Á tràn trực tiếp vào miền Bắc nước ta thành từng đợt, làm nền nhiệt hạ rất sâu.
 2. **Hướng vòng cung của địa hình vùng Đông Bắc:** Bốn cánh cung núi (Sông Gâm, Ngân Sơn, Bắc Sơn, Đông Triều) mở rộng về phía Bắc và quy tụ tại Tam Đảo, tạo thành 'phễu hút gió' đón gió mùa Đông Bắc tràn sâu vào nội địa.
 3. **Vị trí địa lí:** Nằm ở vĩ độ cao nhất cả nước, chịu ảnh hưởng sớm nhất và muộn nhất của gió mùa Đông Bắc (từ tháng 11 đến tháng 4 năm sau).
-*Đối chiếu Atlat:* Mở **Trang 9** xem mũi tên gió mùa Đông Bắc (màu xanh) và biểu đồ nhiệt độ tr.8 của trạm Lạng Sơn, Hà Nội.
+*Đối chiếu Atlat:* Mở **Trang 8 (Khí hậu)** xem mũi tên gió mùa mùa đông và biểu đồ của trạm Lạng Sơn, Láng (Hà Nội).
       `
     },
     {
@@ -436,46 +450,46 @@ window.GeoSmartAssistant = (function () {
 - **Đồng bằng sông Cửu Long:** Không có hệ thống đê ngăn lũ biển bao bọc, lũ hàng năm tràn ngập mênh mông:
   - Có 1,2 triệu ha đất phù sa ngọt màu mỡ ven sông Tiền và sông Hậu được bồi đắp liên tục.
   - Tuy nhiên, có tới 2,8 triệu ha là đất phèn và đất mặn (chiếm 60% diện tích) do địa hình trũng thấp và 3 mặt giáp biển.
-*Đối chiếu Atlat:* Mở **Trang 11 (Đất)** & **Trang 19 (Nông nghiệp)**.
+*Đối chiếu Atlat:* Mở **Trang 11 (Các nhóm đất chính)** và **Trang 19 (Nông nghiệp chung)**.
       `
     },
     {
       patterns: ["the manh kinh te bien nam trung bo", "kinh te bien duyen hai nam trung bo", "the manh nam trung bo"],
       title: "Thế mạnh phát triển kinh tế biển vùng Duyên hải Nam Trung Bộ",
-      atlatPages: [18, 23, 25],
+      atlatPages: [18, 24, 27],
       content: `
 **Bốn thế mạnh kinh tế biển nổi bật của Duyên hải Nam Trung Bộ:**
 1. **Giao thông vận tải biển & Cảng biển nước sâu:** Bờ biển khúc khuỷu nhiều vịnh kín gió nước sâu lý tưởng (Vân Phong, Dung Quất, Cam Ranh, Quy Nhơn) xây dựng cụm cảng trung chuyển quốc tế.
-2. **Khai thác và nuôi trồng hải sản:** Ngư trường trọng điểm cực Nam Trung Bộ (Ninh Thuận - Bình Thuận), biển ấm, nhiều bãi tôm, bãi cá lớn.
+2. **Khai thác và nuôi trồng hải sản:** Ngư trường trọng điểm ở cực Nam Trung Bộ (vùng biển Ninh Thuận - Bình Thuận cũ, nay thuộc Khánh Hòa và Lâm Đồng), biển ấm, nhiều bãi tôm, bãi cá lớn.
 3. **Du lịch biển - đảo:** Khí hậu nhiều nắng, bãi biển đẹp nổi tiếng thế giới (Nha Trang, Mũi Né, Mỹ Khê, Quy Nhơn).
-4. **Nghề làm muối & Khoáng sản biển:** Số giờ nắng cao, ít mưa, độ mặn nước biển cao (vựa muối Cà Ná, Sa Huỳnh); titan ở Bình Định.
-*Đối chiếu Atlat:* Mở **Trang 18 (Kinh tế chung)**, **Trang 23 (Giao thông)**.
+4. **Nghề làm muối & Khoáng sản biển:** Số giờ nắng cao, ít mưa, độ mặn nước biển cao (vựa muối Cà Ná, Sa Huỳnh); titan ở vùng ven biển.
+*Đối chiếu Atlat:* Mở **Trang 18 (Kinh tế chung)**, **Trang 24 (Giao thông vận tải)**, **Trang 27 (Du lịch)**.
       `
     },
     {
       patterns: ["tai sao tay nguyen trong ca phe", "vung chuyen canh ca phe lon nhat", "ca phe tay nguyen"],
       title: "Vì sao Tây Nguyên là vùng chuyên canh cà phê lớn nhất nước ta?",
-      atlatPages: [19, 28],
+      atlatPages: [19, 20],
       content: `
 **Các điều kiện quyết định giúp Tây Nguyên dẫn đầu về cà phê:**
 1. **Đất đai:** Đất đỏ bazan màu mỡ, tầng phong hóa dày, hàm lượng dinh dưỡng cao, phân bố trên các cao nguyên xếp tầng rộng lớn (Pleiku, Đắk Lắk, Di Linh) rất thuận lợi thành lập nông trường quy mô lớn.
 2. **Khí hậu:** Cận xích đạo gió mùa có 2 mùa mưa - khô rõ rệt. Mùa khô kéo dài là điều kiện vàng để thu hoạch, phơi sấy và chế biến cà phê chất lượng cao.
 3. **Địa hình:** Độ cao 500m - 1000m thích hợp tuyệt vời cho cà phê vối (Robusta) - loại cà phê xuất khẩu chủ lực của Việt Nam.
 4. **Chính sách & Thị trường:** Truyền thống canh tác lâu đời của đồng bào, chính sách phát triển cây công nghiệp của Nhà nước và thị trường xuất khẩu mở rộng.
-*Đối chiếu Atlat:* Mở **Trang 19 (Nông nghiệp)** & **Trang 28 (Vùng Tây Nguyên)**.
+*Đối chiếu Atlat:* Mở **Trang 19 (Nông nghiệp chung)** và **Trang 20 (Nông nghiệp)**.
       `
     },
     {
       patterns: ["y nghia duong ho chi minh", "duong ho chi minh", "tuyen duong ho chi minh"],
       title: "Ý nghĩa chiến lược của tuyến đường Hồ Chí Minh đối với nước ta",
-      atlatPages: [23],
+      atlatPages: [24],
       content: `
 **Ý nghĩa toàn diện của tuyến đường Hồ Chí Minh (Chuẩn đề thi THPT):**
 1. **Kinh tế:** Thúc đẩy sự phát triển kinh tế - xã hội của dải đất rộng lớn phía Tây đất nước; khai thác thế mạnh lâm nghiệp, khoáng sản, cây công nghiệp và du lịch sinh thái.
 2. **Xã hội:** Phân bố lại dân cư, giải quyết việc làm, nâng cao đời sống văn hóa cho đồng bào các dân tộc thiểu số vùng sâu, vùng xa.
 3. **Giao thông:** Giảm tải áp lực cho Quốc lộ 1A; tạo thành trục giao thông xương sống thứ hai chạy dọc Bắc - Nam; kết nối các tuyến giao thông Đông - Tây sang Lào và Campuchia.
 4. **An ninh quốc phòng:** Củng cố thế trận quốc phòng toàn dân và an ninh khu vực biên giới phía Tây Tổ quốc.
-*Đối chiếu Atlat:* Mở **Trang 23 (Giao thông vận tải)**.
+*Đối chiếu Atlat:* Mở **Trang 24 (Giao thông vận tải)**.
       `
     }
   ];
@@ -496,6 +510,30 @@ window.GeoSmartAssistant = (function () {
       .replace(/\s+/g, " ")
       .trim();
   }
+
+  // Từ khoá (đã bỏ dấu) → trang Atlat GD 2026. Xếp chủ đề hẹp trước chủ đề rộng.
+  const ATLAT_PAGE_KEYWORDS = [
+    [4, ["hanh chinh", "34 tinh", "34 don vi", "cuc bac", "cuc tay", "bien gioi"]],
+    [5, ["34 don vi", "cuc nam", "cuc dong", "dien tich lon nhat", "dong dan nhat"]],
+    [6, ["ve tinh", "vu tru"]],
+    [7, ["hinh the", "dia hinh", "day nui", "cao nguyen", "duong co so", "bai tam", "bai ca", "dong bien"]],
+    [9, ["bien doi khi hau", "nuoc bien dang", "nguy co ngap"]],
+    [8, ["khi hau", "luong mua", "gio mua", "mua bao", "con bao", "nhiet do"]],
+    [10, ["song ngoi", "thuy van", "luu vuc", "luu luong", "he thong song"]],
+    [11, ["nhom dat", "dat phu sa", "dat feralit"]],
+    [13, ["khoang san", "dia chat", "quang sat", "apatit"]],
+    [16, ["dan toc"]],
+    [17, ["dan so", "mat do dan", "lao dong"]],
+    [18, ["kinh te chung", "grdp", "co cau gdp"]],
+    [21, ["lam nghiep", "thuy san", "dien tich rung"]],
+    [19, ["nong nghiep"]],
+    [20, ["trong trot", "chan nuoi", "ca phe", "cao su"]],
+    [23, ["nang luong", "thuy dien", "nhiet dien", "dien gio", "khai thac than", "khai thac dau"]],
+    [22, ["cong nghiep chung", "khu cong nghiep", "khu cong nghe cao"]],
+    [24, ["giao thong", "cang bien", "san bay", "quoc lo", "duong sat"]],
+    [26, ["thuong mai", "xuat khau", "nhap khau"]],
+    [27, ["du lich"]]
+  ];
 
   function countYearsInText(text) {
     const yearMatches = text.match(/\b(19\d{2}|20\d{2})\b/g);
@@ -554,40 +592,24 @@ window.GeoSmartAssistant = (function () {
     }
     detectedGeoEntities.sort((a, b) => b.score - a.score);
 
-    // C. TỔNG HỢP TRANG ATLAT CHỈ DẪN
+    // C. KHỚP CÂU HỎI SƯ PHẠM NỘI TUYẾN
+    offlineQA = OFFLINE_QA_BASE.find(qa => qa.patterns.some(pattern => norm.includes(pattern))) || null;
+
+    // D. TRANG ATLAT CHỈ DẪN: trang đứng đầu là trang phù hợp nhất
     const pageSet = new Set();
+    const addPages = (pages) => (pages || []).forEach(page => pageSet.add(page));
+    for (const match of norm.matchAll(/\btrang (\d{1,2})\b/g)) {
+      if (Number(match[1]) >= 1 && Number(match[1]) <= 32) pageSet.add(Number(match[1]));
+    }
+    if (offlineQA) addPages(offlineQA.atlatPages);
     if (detectedGeoEntities.length > 0) {
-      const topGeo = detectedGeoEntities[0];
-      if (topGeo.atlatPage) pageSet.add(topGeo.atlatPage);
-      if (topGeo.atlatSubPages) {
-        topGeo.atlatSubPages.forEach(p => pageSet.add(p));
-      }
+      addPages([detectedGeoEntities[0].atlatPage]);
+      addPages(detectedGeoEntities[0].atlatSubPages);
     }
-
-    if (norm.includes("trang 8") || norm.includes("khi hau")) pageSet.add(8);
-    if (norm.includes("trang 9") || norm.includes("luong mua")) pageSet.add(9);
-    if (norm.includes("trang 10") || norm.includes("song ngoi") || norm.includes("thuy van")) pageSet.add(10);
-    if (norm.includes("trang 13") || norm.includes("khoang san") || norm.includes("dia chat")) pageSet.add(13);
-    if (norm.includes("trang 18") || norm.includes("kinh te chung") || norm.includes("grdp")) pageSet.add(18);
-    if (norm.includes("trang 19") || norm.includes("nong nghiep")) pageSet.add(19);
-    if (norm.includes("trang 21") || norm.includes("cong nghiep chung")) pageSet.add(21);
-    if (norm.includes("trang 22") || norm.includes("nang luong") || norm.includes("thuy dien")) pageSet.add(22);
-    if (norm.includes("trang 23") || norm.includes("giao thong") || norm.includes("cang bien")) pageSet.add(23);
-    if (norm.includes("trang 4") || norm.includes("trang 5") || norm.includes("hanh chinh") || norm.includes("34 tinh")) pageSet.add(4);
-
-    // D. KHỚP CÂU HỎI SƯ PHẠM NỘI TUYẾN
-    for (const qa of OFFLINE_QA_BASE) {
-      for (const pat of qa.patterns) {
-        if (norm.includes(pat)) {
-          offlineQA = qa;
-          if (qa.atlatPages) qa.atlatPages.forEach(p => pageSet.add(p));
-          break;
-        }
-      }
-      if (offlineQA) break;
+    for (const [page, keywords] of ATLAT_PAGE_KEYWORDS) {
+      if (keywords.some(keyword => norm.includes(keyword))) pageSet.add(page);
     }
-
-    referencedAtlatPages = Array.from(pageSet).sort((a, b) => a - b);
+    referencedAtlatPages = Array.from(pageSet);
 
     return {
       query: rawQuery,
@@ -602,7 +624,12 @@ window.GeoSmartAssistant = (function () {
   // =========================================================================
   // 6. GỌI GOOGLE GEMINI API CLOUD (FREE TIER INTEGRATION)
   // =========================================================================
-  async function callGeminiAPI(userQuery, systemInstruction) {
+  const GEMINI_SYSTEM_PROMPT = `Bạn là trợ lí dạy Địa lí THPT Việt Nam. Giải đáp câu hỏi Địa lí lớp 12, phân tích biểu đồ, chỉ ra chỗ dễ nhầm trong đề thi tốt nghiệp. Trả lời bằng tiếng Việt, súc tích, dùng Markdown đơn giản và in đậm từ khóa.
+Dùng 34 đơn vị hành chính cấp tỉnh theo Nghị quyết 202/2025/QH15; khi nhắc tỉnh cũ thì ghi rõ nay thuộc đơn vị nào.
+Khi dẫn Atlat Địa lí Việt Nam 2026 chỉ dùng số trang sau: 3 Kí hiệu chung; 4-5 Hành chính; 6 Việt Nam nhìn từ vũ trụ; 7 Hình thể, biển và hải đảo; 8 Khí hậu; 9 Biến đổi khí hậu; 10 Hệ thống sông, hồ; 11 Các nhóm đất chính; 12 Thảm thực vật và động vật; 13 Khoáng sản; 14-15 Các miền tự nhiên; 16 Dân tộc; 17 Dân số và lao động; 18 Kinh tế chung; 19 Nông nghiệp chung; 20 Nông nghiệp; 21 Lâm nghiệp và thuỷ sản; 22 Công nghiệp chung; 23 Một số ngành công nghiệp; 24 Giao thông vận tải; 25 Bưu chính viễn thông; 26 Thương mại; 27 Du lịch; 28-31 Các vùng kinh tế - xã hội; 32 Kinh tế biển, đảo.
+Nếu không chắc về một số liệu thì nói rõ là cần tra lại, không tự đặt ra số.`;
+
+  async function callGeminiAPI(userQuery, systemInstruction, signal) {
     const key = getGeminiApiKey();
     if (!key) {
       return {
@@ -612,66 +639,60 @@ window.GeoSmartAssistant = (function () {
       };
     }
 
-    const model = getGeminiModel() || "gemini-1.5-flash";
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent`;
 
     const promptText = `Câu hỏi Địa lí của học sinh: "${userQuery}".\nHãy giải đáp chi tiết, nêu rõ căn cứ lý thuyết Địa lí 12 và đối chiếu số trang Atlat Địa lí Việt Nam tương ứng.`;
 
     const bodyData = {
-      contents: [
-        {
-          role: "user",
-          parts: [{ text: promptText }]
-        }
-      ],
-      systemInstruction: {
-        parts: [
-          {
-            text: systemInstruction || "Bạn là Chuyên gia Trí tuệ Nhân tạo Địa lí THPT Việt Nam (GeoAtlas AI Tutor). Nhiệm vụ của bạn là giải đáp chính xác, sâu sắc các câu hỏi môn Địa lí lớp 12, phân tích biểu đồ, phát hiện bẫy thi trắc nghiệm tốt nghiệp THPT, đối chiếu các trang Atlat Địa lí Việt Nam bản in chuẩn của NXB Giáo dục Việt Nam. Trả lời bằng tiếng Việt sư phạm, súc tích, định dạng Markdown rõ ràng, làm nổi bật từ khóa quan trọng."
-          }
-        ]
-      },
-      generationConfig: {
-        temperature: 0.35,
-        maxOutputTokens: 1200
-      }
+      contents: [{ role: "user", parts: [{ text: promptText }] }],
+      systemInstruction: { parts: [{ text: systemInstruction || GEMINI_SYSTEM_PROMPT }] },
+      // Model Flash đời mới trừ cả phần suy luận vào hạn mức này nên phải để rộng, nếu không câu trả lời bị cắt
+      generationConfig: { temperature: 0.35, maxOutputTokens: 4096 }
     };
 
     try {
       const response = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(bodyData)
+        // Khóa gửi qua header để không nằm trong URL (URL dễ bị ghi vào nhật kí, lịch sử trình duyệt)
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify(bodyData),
+        signal
       });
 
       if (!response.ok) {
         const errJson = await response.json().catch(() => ({}));
+        const hints = {
+          400: "Khóa API có thể chưa đúng. Hãy kiểm tra lại trong phần Cài đặt.",
+          403: "Khóa API không có quyền dùng mô hình này.",
+          429: "Đã hết lượt miễn phí trong lúc này. Hãy đợi ít phút rồi hỏi lại."
+        };
         return {
           success: false,
           error: "API_ERROR",
-          message: errJson.error?.message || `Lỗi phản hồi Gemini API (${response.status})`
+          message: [hints[response.status], errJson.error?.message || `Lỗi phản hồi Gemini API (${response.status})`].filter(Boolean).join(" ")
         };
       }
 
-      const data = await response.json();
-      const answer = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      const candidate = (await response.json()).candidates?.[0];
+      const answer = (candidate?.content?.parts || []).filter(part => !part.thought).map(part => part.text || "").join("").trim();
       if (!answer) {
         return {
           success: false,
           error: "EMPTY_ANSWER",
-          message: "Không nhận được nội dung trả lời từ mô hình AI."
+          message: "Không nhận được nội dung trả lời từ mô hình AI. Hãy thử hỏi lại ngắn gọn hơn."
         };
       }
 
       return {
         success: true,
-        text: answer
+        text: candidate.finishReason === "MAX_TOKENS" ? `${answer}\n\n*(Câu trả lời dài nên bị cắt ở đây.)*` : answer
       };
     } catch (err) {
+      if (err.name === "AbortError") return { success: false, error: "ABORTED", message: "" };
       return {
         success: false,
         error: "NETWORK_ERROR",
-        message: `Lỗi kết nối mạng: ${err.message}. Đã tự động chuyển về AI Nội Tuyến.`
+        message: `Không kết nối được tới Gemini (${err.message}). Có thể bấm "Dùng AI Nội Tuyến" để tra cứu không cần mạng.`
       };
     }
   }
@@ -702,68 +723,109 @@ window.GeoSmartAssistant = (function () {
     `;
   }
 
-  function generateAtlatQuiz(pageNumber) {
-    const p = Number(pageNumber) || 4;
-    const quizzes = {
-      4: [
-        { q: "Căn cứ vào Atlat Địa lí Việt Nam trang 4 - 5, tỉnh nào sau đây giáp cả Lào và Campuchia?", a: "Kon Tum", options: ["Kon Tum", "Gia Lai", "Đắk Lắk", "Quảng Trị"] },
-        { q: "Căn cứ vào Atlat trang 4 - 5, điểm cực Bắc phần đất liền nước ta thuộc tỉnh nào?", a: "Hà Giang (xã Lũng Cú)", options: ["Hà Giang (xã Lũng Cú)", "Lào Cai", "Cao Bằng", "Tuyên Quang"] }
-      ],
-      8: [
-        { q: "Căn cứ vào Atlat Địa lí Việt Nam trang 8, trạm khí tượng nào sau đây có nhiệt độ trung bình năm thấp nhất?", a: "Sa Pa", options: ["Sa Pa", "Hà Nội", "Đà Nẵng", "Cần Thơ"] },
-        { q: "Trạm khí tượng Đà Lạt có tháng mưa nhiều nhất vào thời gian nào?", a: "Tháng 9 và 10", options: ["Tháng 9 và 10", "Tháng 1 và 2", "Tháng 4 và 5", "Tháng 12"] }
-      ],
-      13: [
-        { q: "Căn cứ vào Atlat Địa lí Việt Nam trang 13, mỏ sắt Thạch Khê thuộc tỉnh nào sau đây?", a: "Hà Tĩnh", options: ["Hà Tĩnh", "Quảng Bình", "Nghệ An", "Thanh Hóa"] },
-        { q: "Khoáng sản bôxit ở nước ta tập trung trữ lượng lớn nhất ở vùng nào?", a: "Tây Nguyên", options: ["Tây Nguyên", "Trung du miền núi Bắc Bộ", "Bắc Trung Bộ", "Đông Nam Bộ"] }
-      ],
-      22: [
-        { q: "Căn cứ vào Atlat Địa lí Việt Nam trang 22, nhà máy thủy điện Hòa Bình được xây dựng trên dòng sông nào?", a: "Sông Đà", options: ["Sông Đà", "Sông Mã", "Sông Gâm", "Sông Lô"] },
-        { q: "Nhà máy nhiệt điện Phú Mỹ sử dụng nguồn nhiên liệu nào sau đây?", a: "Khí tự nhiên", options: ["Khí tự nhiên", "Than đá", "Dầu thô", "Năng lượng gió"] }
-      ]
-    };
+  // Mọi đáp án đã đối chiếu với bản quét Atlat GD 2026 và 34 đơn vị hành chính.
+  // `note` hiện sau khi trả lời để học sinh biết đọc ở đâu trên trang.
+  const ATLAT_QUIZZES = {
+    4: [
+      { q: "Căn cứ vào Atlat trang 4 - 5, đơn vị nào sau đây giáp cả Lào và Campuchia?", a: "Quảng Ngãi", options: ["Quảng Ngãi", "Gia Lai", "Đắk Lắk", "Đà Nẵng"], note: "Ngã ba biên giới Việt - Lào - Campuchia trước 01/7/2025 thuộc Kon Tum, nay thuộc Quảng Ngãi." },
+      { q: "Căn cứ vào Atlat trang 4, điểm cực Bắc phần đất liền nước ta thuộc đơn vị nào?", a: "Tuyên Quang", options: ["Tuyên Quang", "Cao Bằng", "Lào Cai", "Lạng Sơn"], note: "Xã Lũng Cú trước 01/7/2025 thuộc Hà Giang, nay thuộc Tuyên Quang." }
+    ],
+    5: [
+      { q: "Theo bảng số liệu ở Atlat trang 5, đơn vị nào có diện tích lớn nhất?", a: "Lâm Đồng", options: ["Lâm Đồng", "Nghệ An", "Gia Lai", "Đắk Lắk"], note: "Lâm Đồng 24.233,1 km², sau đó là Gia Lai (21.576,5) và Đắk Lắk (18.096,4)." },
+      { q: "Theo bảng số liệu ở Atlat trang 5, đơn vị nào có số dân đông nhất?", a: "TP. Hồ Chí Minh", options: ["TP. Hồ Chí Minh", "Hà Nội", "Thanh Hoá", "Đồng Nai"], note: "TP. Hồ Chí Minh có 13.608,8 nghìn người." }
+    ],
+    7: [
+      { q: "Trên Atlat trang 7, đường cơ sở của nước ta được xác định qua các điểm nào?", a: "A1 đến A24", options: ["A1 đến A24", "A1 đến A11", "A1 đến A12", "A1 đến A34"], note: "Tài liệu cũ chỉ ghi đến A11 (đảo Cồn Cỏ). Bản Atlat này có 24 điểm, kéo tới Trà Cổ." },
+      { q: "Quần đảo Hoàng Sa trực thuộc đơn vị hành chính nào?", a: "TP. Đà Nẵng", options: ["TP. Đà Nẵng", "Khánh Hoà", "Quảng Ngãi", "Huế"], note: "Đặc khu Hoàng Sa thuộc TP. Đà Nẵng; đặc khu Trường Sa thuộc tỉnh Khánh Hoà." }
+    ],
+    8: [
+      { q: "Căn cứ vào Atlat trang 8, trạm khí tượng nào sau đây có nhiệt độ trung bình năm thấp nhất?", a: "Đà Lạt", options: ["Đà Lạt", "Láng", "Cần Thơ", "Cà Mau"], note: "Đà Lạt ở độ cao khoảng 1.500 m nên mát quanh năm dù thuộc miền khí hậu phía Nam." },
+      { q: "Căn cứ vào Atlat trang 8, vùng khí hậu nào sau đây thuộc miền khí hậu phía Nam?", a: "Nam Trung Bộ", options: ["Nam Trung Bộ", "Bắc Trung Bộ", "Đông Bắc", "Tây Bắc"], note: "Miền phía Nam gồm Nam Trung Bộ, Tây Nguyên và Nam Bộ. Ranh giới hai miền ở dãy Bạch Mã." }
+    ],
+    9: [
+      { q: "Căn cứ vào Atlat trang 9, khi nước biển dâng 100 cm, vùng nào có nguy cơ ngập lớn nhất?", a: "Đồng bằng sông Cửu Long", options: ["Đồng bằng sông Cửu Long", "Đồng bằng sông Hồng", "Bắc Trung Bộ", "Đông Nam Bộ"], note: "Đồng bằng sông Cửu Long thấp và có ba mặt giáp biển." }
+    ],
+    10: [
+      { q: "Căn cứ vào Atlat trang 10, lưu lượng nước sông Hồng (trạm Sơn Tây) lớn nhất vào tháng mấy?", a: "Tháng VIII", options: ["Tháng VIII", "Tháng VI", "Tháng IX", "Tháng XI"], note: "Sông Hồng đạt đỉnh tháng VIII, sông Tiền (Mỹ Thuận) tháng IX, sông Thu Bồn (Nông Sơn) tháng XI." },
+      { q: "Căn cứ vào Atlat trang 10, hệ thống sông nào có diện tích lưu vực trong nước lớn nhất?", a: "Sông Hồng", options: ["Sông Hồng", "Sông Mê Công", "Sông Đồng Nai", "Sông Cả"], note: "Phần trong nước: sông Hồng 72.700 km², sông Mê Công 71.000 km²." }
+    ],
+    13: [
+      { q: "Căn cứ vào Atlat trang 13, mỏ sắt Thạch Khê thuộc tỉnh nào sau đây?", a: "Hà Tĩnh", options: ["Hà Tĩnh", "Quảng Trị", "Nghệ An", "Thanh Hoá"], note: "Tìm kí hiệu tam giác đen (sắt) ở ven biển Hà Tĩnh." },
+      { q: "Căn cứ vào Atlat trang 13, bôxit tập trung nhiều nhất ở tỉnh nào sau đây?", a: "Lâm Đồng", options: ["Lâm Đồng", "Lào Cai", "Quảng Ninh", "Hà Tĩnh"], note: "Phần lớn mỏ nằm ở địa bàn Đắk Nông cũ, nay thuộc Lâm Đồng." }
+    ],
+    18: [
+      { q: "Căn cứ vào Atlat trang 18, đơn vị nào có quy mô GRDP từ 1 000 nghìn tỉ đồng trở lên?", a: "TP. Hồ Chí Minh", options: ["TP. Hồ Chí Minh", "Hải Phòng", "Đà Nẵng", "Cần Thơ"], note: "Chỉ TP. Hồ Chí Minh và Hà Nội có vòng tròn cỡ lớn nhất." },
+      { q: "Căn cứ vào Atlat trang 18, đơn vị nào có GRDP bình quân đầu người từ 125 triệu đồng trở lên?", a: "Quảng Ninh", options: ["Quảng Ninh", "Điện Biên", "Cao Bằng", "An Giang"], note: "Đọc theo màu nền, không đọc theo kích thước vòng tròn." }
+    ],
+    19: [
+      { q: "Căn cứ vào Atlat trang 19, từ 2010 đến 2024, tỉ trọng thuỷ sản trong giá trị sản xuất nông, lâm nghiệp và thuỷ sản thay đổi thế nào?", a: "Tăng từ 20,3% lên 22,6%", options: ["Tăng từ 20,3% lên 22,6%", "Giảm từ 22,6% xuống 20,3%", "Tăng từ 2,6% lên 3,0%", "Giảm từ 77,1% xuống 74,4%"], note: "77,1% → 74,4% là nông nghiệp; 2,6% → 3,0% là lâm nghiệp." }
+    ],
+    21: [
+      { q: "Căn cứ vào Atlat trang 21, tổng sản lượng thuỷ sản nước ta năm 2024 là bao nhiêu?", a: "9,7 triệu tấn", options: ["9,7 triệu tấn", "5,8 triệu tấn", "3,9 triệu tấn", "5,2 triệu tấn"], note: "Gồm nuôi trồng 5,8 và khai thác 3,9 triệu tấn; 5,2 triệu tấn là tổng của năm 2010." }
+    ],
+    22: [
+      { q: "Căn cứ vào Atlat trang 22, năm 2024 nhóm ngành nào chiếm tỉ trọng lớn nhất trong giá trị sản xuất công nghiệp?", a: "Chế biến, chế tạo", options: ["Chế biến, chế tạo", "Khai khoáng", "Sản xuất, phân phối điện, khí đốt", "Cung cấp nước, xử lí rác thải"], note: "Chế biến, chế tạo chiếm 91,7% (năm 2010 là 86,2%)." }
+    ],
+    23: [
+      { q: "Căn cứ vào Atlat trang 23, nhà máy thủy điện Hòa Bình nằm trên dòng sông nào?", a: "Sông Đà", options: ["Sông Đà", "Sông Mã", "Sông Gâm", "Sông Lô"], note: "Sông Đà có ba nhà máy trên 1 000 MW: Lai Châu, Sơn La, Hòa Bình." },
+      { q: "Nhà máy nhiệt điện Phú Mỹ sử dụng nguồn nhiên liệu nào sau đây?", a: "Khí tự nhiên", options: ["Khí tự nhiên", "Than đá", "Dầu thô", "Than bùn"], note: "Phú Mỹ dùng khí từ thềm lục địa phía Nam đưa vào bờ bằng đường ống." }
+    ]
+  };
 
-    const list = quizzes[p] || quizzes[4];
-    return list.map((item, idx) => `
-      <div class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2 text-xs">
-        <div class="font-bold text-slate-900 dark:text-white">Câu ${idx + 1}: ${item.q}</div>
-        <div class="grid grid-cols-2 gap-1.5 pt-1">
-          ${item.options.map(opt => `
+  function hasAtlatQuiz(pageNumber) {
+    return Boolean(ATLAT_QUIZZES[Number(pageNumber)]);
+  }
+
+  function shuffled(items) {
+    const out = [...items];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+
+  function generateAtlatQuiz(pageNumber) {
+    const questions = ATLAT_QUIZZES[Number(pageNumber)];
+    if (!questions) {
+      return `<div class="text-xs text-slate-500 dark:text-slate-400">Chưa có câu hỏi cho trang ${escapeHtml(pageNumber)}.</div>`;
+    }
+    return questions.map((item, idx) => `
+      <div class="assistant-quiz p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2 text-xs">
+        <div class="font-bold text-slate-900 dark:text-white">Câu ${idx + 1}: ${escapeHtml(item.q)}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+          ${shuffled(item.options).map((option, i) => `
             <button 
-              onclick="GeoSmartAssistant.handleQuizOption(this, ${opt === item.a})" 
-              class="p-2 text-left rounded-lg bg-slate-50 dark:bg-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-600 text-[11px] transition"
+              onclick="GeoSmartAssistant.handleQuizOption(this)"
+              data-correct="${option === item.a}"
+              class="p-2 text-left rounded-lg bg-slate-50 dark:bg-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-600 text-xs transition"
             >
-              ${opt}
+              <strong>${"ABCD"[i]}.</strong> ${escapeHtml(option)}
             </button>
           `).join('')}
         </div>
-        <div class="text-[10px] text-slate-400 font-mono pt-1">💡 Bấm vào phương án để kiểm tra đáp án đúng.</div>
+        <div class="quiz-note hidden text-xs text-slate-600 dark:text-slate-300 leading-relaxed" role="status">💡 ${escapeHtml(item.note)}</div>
       </div>
     `).join('');
   }
 
-  function handleQuizOption(btn, isCorrect) {
-    if (!btn) return;
-    const parent = btn.closest('.grid');
-    if (parent) {
-      parent.querySelectorAll('button').forEach(b => {
-        b.disabled = true;
-        b.classList.add('cursor-not-allowed', 'opacity-80');
-      });
-    }
-    if (isCorrect) {
-      btn.classList.remove('bg-slate-50', 'dark:bg-slate-700/60');
-      btn.classList.add('bg-emerald-600', 'text-white', 'font-bold', 'shadow-sm');
-      if (typeof window.showAppToast === 'function') {
-        window.showAppToast('🎉 Chính xác! Đáp án đúng.');
-      }
-    } else {
-      btn.classList.remove('bg-slate-50', 'dark:bg-slate-700/60');
-      btn.classList.add('bg-rose-100', 'text-rose-800', 'line-through', 'border-rose-300');
-      if (typeof window.showAppToast === 'function') {
-        window.showAppToast('❌ Sai rồi! Hãy đối chiếu lại Atlat.');
-      }
-    }
+  function handleQuizOption(btn) {
+    const card = btn?.closest(".assistant-quiz");
+    if (!card) return;
+    const paint = (button, ...classes) => {
+      button.classList.remove("bg-slate-50", "dark:bg-slate-700/60", "text-slate-800", "dark:text-slate-200");
+      button.classList.add(...classes);
+    };
+    card.querySelectorAll("button").forEach(button => {
+      button.disabled = true;
+      button.classList.add("cursor-not-allowed");
+      // Luôn chỉ ra phương án đúng, kể cả khi học sinh chọn sai
+      if (button.dataset.correct === "true") paint(button, "bg-emerald-600", "text-white", "font-bold");
+    });
+    const isCorrect = btn.dataset.correct === "true";
+    if (!isCorrect) paint(btn, "bg-rose-100", "text-rose-800", "line-through", "border-rose-300");
+    card.querySelector(".quiz-note")?.classList.remove("hidden");
+    toast(isCorrect ? "🎉 Chính xác!" : "❌ Chưa đúng. Phương án đúng được tô xanh.");
   }
 
   function copyAIResponse(btn) {
@@ -773,7 +835,7 @@ window.GeoSmartAssistant = (function () {
       const text = textEl ? textEl.innerText : '';
       if (text && navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
-          if (typeof window.showAppToast === 'function') window.showAppToast('📋 Đã sao chép câu trả lời AI!');
+          toast('📋 Đã sao chép câu trả lời AI!');
         }).catch(() => {
           fallbackCopyText(text);
         });
@@ -792,9 +854,7 @@ window.GeoSmartAssistant = (function () {
     ta.select();
     document.execCommand('copy');
     document.body.removeChild(ta);
-    if (typeof window.showAppToast === 'function') {
-      window.showAppToast('📋 Đã sao chép câu trả lời AI!');
-    }
+    toast('📋 Đã sao chép câu trả lời AI!');
   }
 
   // =========================================================================
@@ -805,6 +865,9 @@ window.GeoSmartAssistant = (function () {
 
     const modal = document.createElement("div");
     modal.id = "smart-assistant-modal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "Trợ lí Địa lí");
     modal.className = "hidden fixed inset-0 z-[9500] bg-slate-950/75 backdrop-blur-md flex items-start justify-center pt-8 sm:pt-14 p-3 sm:p-4 animate-in fade-in duration-200";
     modal.innerHTML = `
       <div class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[88vh]">
@@ -817,6 +880,7 @@ window.GeoSmartAssistant = (function () {
             <input 
               type="text" 
               id="assistant-modal-input" 
+              aria-label="Câu hỏi hoặc địa danh cần tra cứu"
               placeholder="Dán câu hỏi biểu đồ hoặc gõ: 'Dung Quất', 'bôxit', 'thủy điện Hòa Bình'..." 
               class="w-full pl-3 pr-10 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-indigo-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
               autocomplete="off"
@@ -841,11 +905,11 @@ window.GeoSmartAssistant = (function () {
 
         <!-- Thanh Chuyển Đổi Chế Độ AI & Cài Đặt API Key -->
         <div class="px-3.5 sm:px-4 py-2 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/50 flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
-          <div class="flex items-center space-x-1 bg-white dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-xs">
+          <div class="flex items-center space-x-1 bg-white dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
             <button 
               id="ai-mode-btn-offline" 
               onclick="GeoSmartAssistant.setAIMode('offline')" 
-              class="px-2.5 py-1 rounded-md font-bold text-xs transition flex items-center space-x-1 bg-indigo-600 text-white shadow-xs"
+              class="px-2.5 py-1 rounded-md font-bold text-xs transition flex items-center space-x-1 bg-indigo-600 text-white shadow-sm"
               title="100% Ngoại tuyến, không cần mạng hay API Key"
             >
               <span>⚡</span> <span>AI Nội Tuyến (Offline)</span>
@@ -863,7 +927,7 @@ window.GeoSmartAssistant = (function () {
           <div class="flex items-center space-x-1.5">
             <button 
               onclick="GeoSmartAssistant.openAISettings()" 
-              class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center space-x-1 shadow-xs transition"
+              class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center space-x-1 shadow-sm transition"
               title="Cài đặt API Key miễn phí từ Google AI Studio"
             >
               <span>⚙️</span> <span class="hidden sm:inline">Cài đặt API Key</span>
@@ -884,23 +948,7 @@ window.GeoSmartAssistant = (function () {
 
         <!-- Khung kết quả phân tích & Trả lời chuyên gia -->
         <div id="assistant-results-container" class="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4">
-          <div id="assistant-empty-state" class="text-center py-8 space-y-3">
-            <div class="text-4xl">💡</div>
-            <div class="font-bold text-sm text-slate-800 dark:text-slate-200">
-              Trợ Lí Trí Tuệ Nhân Tạo Địa Lí & Chẩn Đoán Đề Thi THPT
-            </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-              Dán câu hỏi biểu đồ bất kì hoặc gõ tên địa danh, khoáng sản, khu kinh tế. Hệ thống sẽ giải mã quy tắc thi, định vị trên bản đồ số và chỉ dẫn trang Atlat tương ứng.
-            </p>
-            <div class="pt-2 flex flex-wrap items-center justify-center gap-2">
-              <button onclick="GeoSmartAssistant.triggerTableHelper()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-slate-50 transition shadow-xs flex items-center space-x-1">
-                <span>📝</span> <span>AI Hướng dẫn nhận xét bảng số liệu</span>
-              </button>
-              <button onclick="GeoSmartAssistant.triggerQuizHelper(8)" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-slate-50 transition shadow-xs flex items-center space-x-1">
-                <span>🎯</span> <span>Tạo câu hỏi trắc nghiệm Atlat tr.8</span>
-              </button>
-            </div>
-          </div>
+          ${renderEmptyState()}
         </div>
       </div>
     `;
@@ -917,14 +965,14 @@ window.GeoSmartAssistant = (function () {
         handleSearch(val);
       });
       input.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeModal();
-        if (e.key === "Enter") {
-          const res = analyzeQuery(input.value);
-          if (res && res.geoEntities.length > 0) {
-            const first = res.geoEntities[0];
-            flyToGeo(first.lat, first.lng, first.name, first.layerKey);
-          }
+        // Bộ gõ tiếng Việt cũng phát phím Enter khi chốt chữ, không tính là gửi câu hỏi
+        if (e.key !== "Enter" || e.isComposing) return;
+        if (currentAIMode === "gemini") {
+          askDeepAI(input.value);
+          return;
         }
+        const place = analyzeQuery(input.value)?.geoEntities[0];
+        if (place) flyToGeo(place.lat, place.lng, place.name, place.layerKey, place.zoom);
       });
     }
 
@@ -935,16 +983,38 @@ window.GeoSmartAssistant = (function () {
     updateAIModeUI();
   }
 
+  function renderEmptyState() {
+    return `
+      <div id="assistant-empty-state" class="text-center py-8 space-y-3">
+        <div class="text-4xl">💡</div>
+        <div class="font-bold text-sm text-slate-800 dark:text-slate-200">
+          Trợ Lí Trí Tuệ Nhân Tạo Địa Lí & Chẩn Đoán Đề Thi THPT
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+          Dán câu hỏi biểu đồ bất kì hoặc gõ tên địa danh, khoáng sản, khu kinh tế. Hệ thống sẽ giải mã quy tắc thi, định vị trên bản đồ số và chỉ dẫn trang Atlat tương ứng.
+        </p>
+        <div class="pt-2 flex flex-wrap items-center justify-center gap-2">
+          <button onclick="GeoSmartAssistant.triggerTableHelper()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-slate-50 transition shadow-sm flex items-center space-x-1">
+            <span>📝</span> <span>AI Hướng dẫn nhận xét bảng số liệu</span>
+          </button>
+          <button onclick="GeoSmartAssistant.triggerQuizHelper(8)" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-slate-50 transition shadow-sm flex items-center space-x-1">
+            <span>🎯</span> <span>Câu hỏi trắc nghiệm Atlat tr.8</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
   function updateAIModeUI() {
     const btnOffline = document.getElementById("ai-mode-btn-offline");
     const btnGemini = document.getElementById("ai-mode-btn-gemini");
     if (!btnOffline || !btnGemini) return;
 
     if (currentAIMode === "gemini") {
-      btnGemini.className = "px-2.5 py-1 rounded-md font-bold text-xs transition flex items-center space-x-1 bg-indigo-600 text-white shadow-xs";
+      btnGemini.className = "px-2.5 py-1 rounded-md font-bold text-xs transition flex items-center space-x-1 bg-indigo-600 text-white shadow-sm";
       btnOffline.className = "px-2.5 py-1 rounded-md font-semibold text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center space-x-1";
     } else {
-      btnOffline.className = "px-2.5 py-1 rounded-md font-bold text-xs transition flex items-center space-x-1 bg-indigo-600 text-white shadow-xs";
+      btnOffline.className = "px-2.5 py-1 rounded-md font-bold text-xs transition flex items-center space-x-1 bg-indigo-600 text-white shadow-sm";
       btnGemini.className = "px-2.5 py-1 rounded-md font-semibold text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center space-x-1";
     }
   }
@@ -957,6 +1027,9 @@ window.GeoSmartAssistant = (function () {
 
     const modal = document.createElement("div");
     modal.id = "ai-settings-modal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "Cấu hình Gemini AI");
     modal.className = "hidden fixed inset-0 z-[9600] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200";
     modal.innerHTML = `
       <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
@@ -970,30 +1043,29 @@ window.GeoSmartAssistant = (function () {
 
         <div class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed space-y-2">
           <p>
-            Google cung cấp gói <strong>miễn phí hoàn toàn (Free Tier)</strong> cho mô hình <strong>Gemini Flash</strong> qua Google AI Studio không yêu cầu thẻ tín dụng.
+            Google có gói <strong>miễn phí, giới hạn số lượt</strong> cho mô hình <strong>Gemini Flash</strong> qua Google AI Studio, không yêu cầu thẻ tín dụng.
           </p>
           <div class="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 text-[11px] text-blue-800 dark:text-blue-200">
-            🔒 <strong>Bảo mật riêng tư tuyệt đối:</strong> Khóa API được lưu cục bộ trên trình duyệt máy bạn (localStorage) và chỉ gửi trực tiếp tới máy chủ Google khi bạn yêu cầu.
+            🔒 Khóa API lưu trong trình duyệt này và chỉ gửi thẳng tới máy chủ Google khi bạn bấm hỏi. Trên máy dùng chung (phòng máy, máy trường), hãy bấm <strong>Xóa khóa</strong> sau khi dùng.
           </div>
         </div>
 
         <div class="space-y-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Khóa API Google Gemini:</label>
+            <label for="ai-settings-key-input" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Khóa API Google Gemini:</label>
             <input 
               type="password" 
               id="ai-settings-key-input" 
               placeholder="AIzaSy..." 
-              value="${geminiApiKey}"
+              autocomplete="off"
               class="w-full text-xs font-mono p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Phiên bản mô hình:</label>
+            <label for="ai-settings-model-select" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Phiên bản mô hình:</label>
             <select id="ai-settings-model-select" class="w-full text-xs p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
-              <option value="gemini-1.5-flash" ${geminiModel === 'gemini-1.5-flash' ? 'selected' : ''}>Gemini 1.5 Flash (Gọn nhẹ, phản hồi nhanh, Free Tier)</option>
-              <option value="gemini-2.5-flash" ${geminiModel === 'gemini-2.5-flash' ? 'selected' : ''}>Gemini 2.5 Flash (Thế hệ mới nhất, suy luận sâu)</option>
+              ${Object.entries(GEMINI_MODELS).map(([id, label]) => `<option value="${id}">${label}</option>`).join("")}
             </select>
           </div>
 
@@ -1027,7 +1099,9 @@ window.GeoSmartAssistant = (function () {
     const modal = document.getElementById("ai-settings-modal");
     const input = document.getElementById("ai-settings-key-input");
     if (modal) modal.classList.remove("hidden");
+    const select = document.getElementById("ai-settings-model-select");
     if (input) input.value = geminiApiKey;
+    if (select) select.value = geminiModel;
   }
 
   function closeAISettings() {
@@ -1044,18 +1118,14 @@ window.GeoSmartAssistant = (function () {
       setAIMode("gemini");
     }
     closeAISettings();
-    if (typeof window.showAppToast === "function") {
-      window.showAppToast("✅ Đã lưu cấu hình Google Gemini AI thành công!");
-    }
+    toast("✅ Đã lưu cấu hình Google Gemini AI thành công!");
   }
 
   function clearAISettings() {
     setGeminiApiKey("");
     setAIMode("offline");
     closeAISettings();
-    if (typeof window.showAppToast === "function") {
-      window.showAppToast("ℹ️ Đã xóa khóa API và chuyển sang AI Nội Tuyến.");
-    }
+    toast("ℹ️ Đã xóa khóa API và chuyển sang AI Nội Tuyến.");
   }
 
   // =========================================================================
@@ -1076,8 +1146,20 @@ window.GeoSmartAssistant = (function () {
   }
 
   function closeModal() {
+    cancelPendingQuestion();
     const modal = document.getElementById("smart-assistant-modal");
     if (modal) modal.classList.add("hidden");
+  }
+
+  /** Esc chỉ đóng hộp đang nằm trên cùng. Trả về true nếu đã đóng một hộp. */
+  function closeTopmost() {
+    const isOpen = (id) => {
+      const el = document.getElementById(id);
+      return Boolean(el && !el.classList.contains("hidden"));
+    };
+    if (isOpen("ai-settings-modal")) { closeAISettings(); return true; }
+    if (isOpen("smart-assistant-modal")) { closeModal(); return true; }
+    return false;
   }
 
   function clearInput() {
@@ -1103,6 +1185,7 @@ window.GeoSmartAssistant = (function () {
   }
 
   function triggerTableHelper() {
+    cancelPendingQuestion();
     const container = document.getElementById("assistant-results-container");
     if (container) {
       container.innerHTML = `
@@ -1111,7 +1194,7 @@ window.GeoSmartAssistant = (function () {
             <span>📝</span> <span>Cẩm Nang AI: Viết Nhận Xét Bảng Số Liệu Chuẩn Điểm Tuyệt Đối</span>
           </div>
           <div class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-            ${generateTableReview()}
+            ${renderMarkdown(generateTableReview())}
           </div>
           <div class="pt-2">
             <button onclick="GeoSmartAssistant.goToCalcMode('proportion')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">
@@ -1124,6 +1207,7 @@ window.GeoSmartAssistant = (function () {
   }
 
   function triggerQuizHelper(pageNum = 8) {
+    cancelPendingQuestion();
     const container = document.getElementById("assistant-results-container");
     if (container) {
       container.innerHTML = `
@@ -1142,12 +1226,26 @@ window.GeoSmartAssistant = (function () {
     }
   }
 
+  // Câu hỏi đang chờ Gemini trả lời: { query, controller } hoặc null
+  let pendingQuestion = null;
+
+  function cancelPendingQuestion() {
+    pendingQuestion?.controller.abort();
+    pendingQuestion = null;
+  }
+
   async function askDeepAI(query) {
-    const q = (query && typeof query === "string" && query.trim()) 
-      ? query.trim() 
-      : (currentSearchQuery || (document.getElementById("smart-assistant-input")?.value || "").trim());
+    const q = (typeof query === "string" && query.trim())
+      || currentSearchQuery.trim()
+      || (document.getElementById("assistant-modal-input")?.value || "").trim();
     const container = document.getElementById("assistant-results-container");
-    if (!container) return;
+    if (!container || !q) return;
+    if (pendingQuestion?.query === q) return; // bấm Enter nhiều lần cho cùng một câu
+
+    cancelPendingQuestion();
+    currentSearchQuery = q;
+    const question = { query: q, controller: new AbortController() };
+    pendingQuestion = question;
 
     container.innerHTML = `
       <div class="p-6 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 text-center space-y-3">
@@ -1159,14 +1257,17 @@ window.GeoSmartAssistant = (function () {
       </div>
     `;
 
-    const res = await callGeminiAPI(q);
+    const res = await callGeminiAPI(q, null, question.controller.signal);
+    if (pendingQuestion !== question) return; // người dùng đã gõ câu khác hoặc đóng hộp
+    pendingQuestion = null;
+
     if (!res.success) {
       container.innerHTML = `
         <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-xs text-amber-900 dark:text-amber-200 space-y-2">
           <div class="font-bold flex items-center space-x-1">
             <span>⚠️</span> <span>Thông báo từ hệ thống AI:</span>
           </div>
-          <div>${res.message}</div>
+          <div>${escapeHtml(res.message)}</div>
           <div class="pt-2 flex items-center space-x-2">
             <button onclick="GeoSmartAssistant.openAISettings()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-xs">
               ⚙️ Nhập API Key miễn phí
@@ -1188,10 +1289,11 @@ window.GeoSmartAssistant = (function () {
           </div>
           <span class="text-[9px] px-2 py-0.5 rounded-full bg-indigo-600 text-white font-mono font-bold">${geminiModel}</span>
         </div>
-        <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed prose prose-sm dark:prose-invert max-w-none space-y-2 whitespace-pre-line">
-          ${res.text}
+        <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed prose prose-sm dark:prose-invert max-w-none space-y-2">
+          ${renderMarkdown(res.text)}
         </div>
-                <div class="pt-2 flex items-center space-x-2 border-t border-slate-100 dark:border-slate-800">
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">AI có thể sai. Hãy đối chiếu số liệu với Atlat và sách giáo khoa.</p>
+        <div class="pt-2 flex items-center space-x-2 border-t border-slate-100 dark:border-slate-800">
           <button onclick="GeoSmartAssistant.copyAIResponse(this)" class="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100">
             📋 Sao chép
           </button>
@@ -1216,38 +1318,17 @@ window.GeoSmartAssistant = (function () {
 
   function handleSearch(query) {
     currentSearchQuery = typeof query === "string" ? query : (currentSearchQuery || "");
+    cancelPendingQuestion();
     const container = document.getElementById("assistant-results-container");
     if (!container) return;
 
     if (!query || !query.trim()) {
-      container.innerHTML = `
-        <div id="assistant-empty-state" class="text-center py-8 space-y-3">
-          <div class="text-4xl">💡</div>
-          <div class="font-bold text-sm text-slate-800 dark:text-slate-200">
-            Trợ Lí Trí Tuệ Nhân Tạo Địa Lí & Chẩn Đoán Đề Thi THPT
-          </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-            Dán câu hỏi biểu đồ bất kì hoặc gõ tên địa danh, khoáng sản, khu kinh tế. Hệ thống sẽ giải mã quy tắc thi, định vị trên bản đồ số và chỉ dẫn trang Atlat tương ứng.
-          </p>
-          <div class="pt-2 flex flex-wrap items-center justify-center gap-2">
-            <button onclick="GeoSmartAssistant.triggerTableHelper()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-slate-50 transition shadow-xs flex items-center space-x-1">
-              <span>📝</span> <span>AI Hướng dẫn nhận xét bảng số liệu</span>
-            </button>
-            <button onclick="GeoSmartAssistant.triggerQuizHelper(8)" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-slate-50 transition shadow-xs flex items-center space-x-1">
-              <span>🎯</span> <span>Tạo câu hỏi trắc nghiệm Atlat tr.8</span>
-            </button>
-          </div>
-        </div>
-      `;
+      container.innerHTML = renderEmptyState();
       return;
     }
 
-    // Nếu người dùng đang chọn chế độ Gemini Cloud và đã có API key, hỏi sâu trực tiếp
-    if (currentAIMode === "gemini" && geminiApiKey) {
-      askDeepAI(query);
-      return;
-    }
-
+    // Tra cứu nội tuyến chạy ngay khi gõ. Gemini chỉ được gọi khi bấm Enter hoặc nút Hỏi (xem askDeepAI),
+    // vì gửi theo từng phím gõ sẽ dùng hết lượt miễn phí.
     const res = analyzeQuery(query);
     if (!res || (!res.chart && res.geoEntities.length === 0 && res.atlatPages.length === 0 && !res.offlineQA)) {
       renderFallbackSearch(query, container);
@@ -1261,11 +1342,11 @@ window.GeoSmartAssistant = (function () {
       <div class="p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 flex items-center justify-between">
         <div class="flex items-center space-x-2 text-xs text-indigo-900 dark:text-indigo-200">
           <span>🧠</span>
-          <span>Cần AI phân tích sâu hơn bài làm này?</span>
+          <span>${currentAIMode === "gemini" ? "Nhấn Enter hoặc nút bên để hỏi Gemini" : "Cần AI phân tích sâu hơn bài làm này?"}</span>
         </div>
         <button 
           onclick="GeoSmartAssistant.askDeepAI()" 
-          class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] shadow-xs transition flex items-center space-x-1"
+          class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] shadow-sm transition flex items-center space-x-1"
         >
           <span>Hỏi sâu với Gemini AI ↗</span>
         </button>
@@ -1282,13 +1363,13 @@ window.GeoSmartAssistant = (function () {
               <span>🎓</span>
               <span>Kiến Thức Trọng Tâm THPT</span>
             </span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-600 text-white shadow-xs">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-600 text-white shadow-sm">
               AI Sư Phạm Tự Động
             </span>
           </div>
-          <div class="font-bold text-xs text-slate-900 dark:text-white">${qa.title}</div>
-          <div class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line bg-white/80 dark:bg-slate-800/80 p-3 rounded-lg border border-blue-100 dark:border-blue-900/40">
-            ${qa.content}
+          <div class="font-bold text-xs text-slate-900 dark:text-white">${escapeHtml(qa.title)}</div>
+          <div class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed space-y-1.5 bg-white/80 dark:bg-slate-800/80 p-3 rounded-lg border border-blue-100 dark:border-blue-900/40">
+            ${renderMarkdown(qa.content)}
           </div>
         </div>
       `;
@@ -1304,27 +1385,27 @@ window.GeoSmartAssistant = (function () {
               <span>${c.icon}</span>
               <span>1. Quy Tắc Biểu Đồ & Chẩn Đoán Đề Thi</span>
             </span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shadow-xs">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shadow-sm">
               Khuyên dùng: ${c.name.split('(')[0].trim()}
             </span>
           </div>
 
           <div class="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-relaxed bg-white/80 dark:bg-slate-800/80 p-2.5 rounded-lg border border-indigo-100 dark:border-indigo-900/40">
-            🎯 <strong>Căn cứ lựa chọn:</strong> ${c.rule}
+            🎯 <strong>Căn cứ lựa chọn:</strong> ${renderInline(c.rule)}
           </div>
 
           <div class="p-2.5 rounded-lg bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-xs text-rose-800 dark:text-rose-200 space-y-1">
             <div class="font-bold flex items-center space-x-1 text-rose-700 dark:text-rose-300">
               <span>⚠️</span> <span>Cảnh Báo Bẫy Đề Thi Tốt Nghiệp THPT:</span>
             </div>
-            <div class="text-[11px] leading-relaxed">${c.trap}</div>
+            <div class="text-[11px] leading-relaxed">${renderInline(c.trap)}</div>
           </div>
 
-          <div class="p-2.5 rounded-lg bg-slate-100/90 dark:bg-slate-800/60 text-xs text-slate-700 dark:text-slate-300 space-y-1 font-mono text-[11px]">
+          <div class="p-2.5 rounded-lg bg-slate-100/90 dark:bg-slate-800/60 text-xs text-slate-700 dark:text-slate-300 space-y-1 text-[11px]">
             <div class="font-bold text-slate-900 dark:text-white font-sans flex items-center space-x-1">
               <span>📐</span> <span>Công thức tính toán tương ứng:</span>
             </div>
-            <div>${c.formula}</div>
+            <div>${renderInline(c.formula)}</div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-1">
@@ -1359,7 +1440,7 @@ window.GeoSmartAssistant = (function () {
               <span>📍</span>
               <span>2. Định Vị Bản Đồ Số GIS & Dữ Liệu Thực Tế</span>
             </span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white shadow-xs">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white shadow-sm">
               ${top.category}
             </span>
           </div>
@@ -1374,14 +1455,14 @@ window.GeoSmartAssistant = (function () {
             </div>
             ${top.examTip ? `
               <div class="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 pt-1 border-t border-emerald-50 dark:border-slate-700">
-                💡 <strong>Điểm thi THPT:</strong> ${top.examTip}
+                💡 <strong>Điểm thi THPT:</strong> ${renderInline(top.examTip)}
               </div>
             ` : ""}
           </div>
 
           <div class="flex items-center space-x-2 pt-1">
             <button 
-              onclick="GeoSmartAssistant.flyToGeo(${top.lat}, ${top.lng}, '${top.name.replace(/'/g, "\\'")}', '${top.layerKey}')" 
+              onclick="GeoSmartAssistant.flyToGeo(${top.lat}, ${top.lng}, '${top.name.replace(/'/g, "\\'")}', '${top.layerKey}', ${top.zoom})" 
               class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center space-x-1.5 shadow-sm transition"
             >
               <span>🗺️</span>
@@ -1395,6 +1476,8 @@ window.GeoSmartAssistant = (function () {
     // CARD 3: CHỈ DẪN TRANG ATLAT GIẤY TƯƠNG ỨNG
     if (res.atlatPages.length > 0) {
       const primaryPage = res.atlatPages[0];
+      const hasScan = (page) => window.AtlasEngine?.hasAtlatPageScan?.(page) !== false;
+      const scannedPages = res.atlatPages.filter(hasScan);
       html += `
         <div class="p-4 rounded-xl bg-gradient-to-br from-amber-50/80 to-orange-50/50 dark:from-amber-950/40 dark:to-slate-900 border border-amber-200 dark:border-amber-900/60 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
@@ -1402,17 +1485,18 @@ window.GeoSmartAssistant = (function () {
               <span>📖</span>
               <span>3. Chỉ Dẫn Trang Atlat Địa Lí Việt Nam (Bản In Chuẩn)</span>
             </span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-600 text-white shadow-xs">
-              Mở trang ${primaryPage}
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-600 text-white shadow-sm">
+              Trang ${primaryPage}
             </span>
           </div>
 
           <div class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed bg-white/80 dark:bg-slate-800/80 p-3 rounded-lg border border-amber-100 dark:border-amber-900/40 space-y-2">
             <div>
               Học sinh cần đối chiếu thông tin này trên <strong>Trang in số ${primaryPage}</strong> ${res.atlatPages.length > 1 ? `(kèm các trang bổ trợ: ${res.atlatPages.slice(1).join(', ')})` : ""} trong Atlat Địa lí Việt Nam do NXB Giáo dục phát hành.
+              ${scannedPages.length < res.atlatPages.length ? `<div class="pt-1 text-slate-500 dark:text-slate-400">Ứng dụng chưa có bản quét trang ${res.atlatPages.filter(p => !hasScan(p)).join(', ')}: mời mở Atlat giấy.</div>` : ""}
             </div>
             <div class="flex flex-wrap items-center gap-1.5 pt-1">
-              ${res.atlatPages.map(p => `
+              ${scannedPages.map(p => `
                 <button 
                   onclick="GeoSmartAssistant.flipToAtlatPage(${p})" 
                   class="px-2.5 py-1 rounded-md bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/60 dark:hover:bg-amber-800 text-amber-900 dark:text-amber-100 font-bold text-xs transition flex items-center space-x-1"
@@ -1425,19 +1509,19 @@ window.GeoSmartAssistant = (function () {
           </div>
 
           <div class="pt-1 flex items-center space-x-2">
-            <button 
+            ${hasScan(primaryPage) ? `<button 
               onclick="GeoSmartAssistant.flipToAtlatPage(${primaryPage})" 
               class="w-full sm:w-auto px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center justify-center space-x-2 shadow-sm transition"
             >
               <span>📖</span>
               <span>Lật Trang 3D sang Trang ${primaryPage} (Atlat Giấy)</span>
-            </button>
-            <button 
+            </button>` : ""}
+            ${hasAtlatQuiz(primaryPage) ? `<button 
               onclick="GeoSmartAssistant.triggerQuizHelper(${primaryPage})" 
               class="px-3 py-2 rounded-lg border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-800 text-amber-800 dark:text-amber-200 font-bold text-xs hover:bg-amber-50"
             >
               🎯 Đố vui Trang ${primaryPage}
-            </button>
+            </button>` : ""}
           </div>
         </div>
       `;
@@ -1451,7 +1535,7 @@ window.GeoSmartAssistant = (function () {
       <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center space-y-3">
         <div class="text-2xl">🔍</div>
         <div class="text-xs text-slate-700 dark:text-slate-300">
-          Chưa tìm thấy mục tra cứu định sẵn cho "<strong>${query}</strong>".
+          Chưa tìm thấy mục tra cứu định sẵn cho "<strong>${escapeHtml(query)}</strong>".
         </div>
         <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
           <button 
@@ -1474,37 +1558,46 @@ window.GeoSmartAssistant = (function () {
   // =========================================================================
   // 11. HÀNH ĐỘNG ĐIỀU HƯỚNG LIÊN PHÂN HỆ
   // =========================================================================
-  function flyToGeo(lat, lng, name, layerKey) {
+  // Mở phân hệ Bản đồ ở đúng chế độ xem. Bản đồ bị ẩn thì Leaflet đo được cỡ 0 × 0 và bay tới toạ độ NaN,
+  // nên phải hiện tab lên rồi mới đo lại kích thước.
+  function showAtlas(viewMode) {
     closeModal();
-    if (window.AtlasEngine) {
-      window.AtlasEngine.setAtlasViewMode("gis");
-      const map = window.AtlasEngine.getMap();
-      if (map) {
-        map.flyTo([lat, lng], 11, { duration: 1.2 });
-        setTimeout(() => {
-          L.popup()
-            .setLatLng([lat, lng])
-            .setContent(`
-              <div class="p-2 space-y-1">
-                <div class="font-bold text-xs text-blue-700">${name}</div>
-                <div class="text-[10px] text-slate-500 font-mono">${lat.toFixed(4)}°B, ${lng.toFixed(4)}°Đ</div>
-                <div class="text-[11px] text-slate-700">Đã định vị thành công từ Hộp Tra Cứu Thông Minh.</div>
-              </div>
-            `)
-            .openOn(map);
-        }, 1250);
-      }
+    if (document.getElementById("mode-atlas")?.classList.contains("hidden")) {
+      document.querySelector('[data-tab-target="mode-atlas"]')?.click();
     }
+    if (window.AtlasEngine.getAtlasViewMode() !== viewMode) window.AtlasEngine.setAtlasViewMode(viewMode);
+    window.AtlasEngine.getMap()?.invalidateSize();
+  }
+
+  function flyToGeo(lat, lng, name, layerKey, zoom = 11) {
+    const map = window.AtlasEngine?.getMap();
+    if (!map) return;
+    showAtlas("gis");
+    if (layerKey) window.AtlasEngine.toggleLayer(layerKey, true);
+
+    map.once("moveend", () => {
+      L.popup()
+        .setLatLng([lat, lng])
+        .setContent(`
+          <div class="p-2 space-y-1">
+            <div class="font-bold text-xs text-blue-700 dark:text-blue-300">${escapeHtml(name)}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">${lat.toFixed(4)}°B, ${lng.toFixed(4)}°Đ</div>
+          </div>
+        `)
+        .openOn(map);
+    });
+    map.flyTo([lat, lng], zoom, { duration: 1.2 });
   }
 
   function flipToAtlatPage(pageNum) {
-    closeModal();
-    if (window.AtlasEngine) {
-      window.AtlasEngine.setAtlasViewMode("book");
-      setTimeout(() => {
-        window.AtlasEngine.selectAtlatBookPage(pageNum);
-      }, 50);
+    const engine = window.AtlasEngine;
+    if (!engine) return;
+    if (!engine.hasAtlatPageScan(pageNum)) {
+      engine.selectAtlatBookPage(pageNum); // chỉ hiện thông báo chưa có bản quét
+      return;
     }
+    showAtlas("book");
+    engine.selectAtlatBookPage(pageNum);
   }
 
   function goToChartMode() {
@@ -1527,14 +1620,12 @@ window.GeoSmartAssistant = (function () {
   }
 
   function runGisSearch(query) {
-    const q = (query && typeof query === "string" && query.trim()) 
-      ? query.trim() 
-      : (currentSearchQuery || (document.getElementById("smart-assistant-input")?.value || "").trim());
-    closeModal();
-    if (window.AtlasEngine && window.AtlasEngine.searchAndFlyTo) {
-      window.AtlasEngine.setAtlasViewMode("gis");
-      window.AtlasEngine.searchAndFlyTo(q);
-    }
+    const q = (typeof query === "string" && query.trim())
+      || currentSearchQuery.trim()
+      || (document.getElementById("assistant-modal-input")?.value || "").trim();
+    if (!q || !window.AtlasEngine) return;
+    showAtlas("gis");
+    window.AtlasEngine.searchAndFlyTo(q);
   }
 
   // =========================================================================
@@ -1572,7 +1663,8 @@ window.GeoSmartAssistant = (function () {
             const val = atlasSearchInput.value.trim();
             const analysis = analyzeQuery(val);
             if (analysis && (analysis.chart || analysis.offlineQA)) {
-              e.stopPropagation();
+              // app.js cũng nghe Enter trên chính ô này để tìm địa danh; phải chặn cả bộ nghe cùng phần tử
+              e.stopImmediatePropagation();
               openModal(val);
             }
           }
@@ -1585,6 +1677,7 @@ window.GeoSmartAssistant = (function () {
     init,
     openModal,
     closeModal,
+    closeTopmost,
     clearInput,
     setSearch,
     handleSearch,
@@ -1617,7 +1710,8 @@ window.GeoSmartAssistant = (function () {
     triggerTableHelper,
     triggerQuizHelper,
     generateTableReview,
-    generateAtlatQuiz
+    generateAtlatQuiz,
+    hasAtlatQuiz
   };
 })();
 

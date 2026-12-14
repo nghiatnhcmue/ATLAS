@@ -26,10 +26,12 @@ function check(id, title, fn) {
 
 // Load GeoSmartAssistant in simulated environment
 const code = fs.readFileSync(path.join("js", "geo-smart-assistant.js"), "utf-8");
+const geoUtilsCode = fs.readFileSync(path.join("js", "geo-utils.js"), "utf-8");
 const dummyWindow = {
   addEventListener: () => {},
   removeEventListener: () => {}
 };
+new Function("window", geoUtilsCode)(dummyWindow);
 const evalFn = new Function("window", "document", code);
 evalFn(dummyWindow, {
   readyState: "complete",
@@ -94,13 +96,13 @@ check("ASSIST-06", "Định vị không gian: 'mỏ bôxit Tây Nguyên' -> Đ�
   assert(res.atlatPages.includes(13), "Refers to Mineral page 13");
 });
 
-check("ASSIST-07", "Định vị không gian: 'thủy điện Hòa Bình' -> Sông Đà & Atlat Trang 22", () => {
+check("ASSIST-07", "Định vị không gian: 'thủy điện Hòa Bình' -> Sông Đà & Atlat Trang 23", () => {
   const res = Assistant.analyzeQuery("thủy điện Hòa Bình nằm trên sông nào");
   assert(res.geoEntities.length > 0, "Hoa Binh hydro found");
   const top = res.geoEntities[0];
   assert(top.name.includes("Hòa Bình"), "Matches Hoa Binh");
   assert(top.highlights.includes("sông Đà"), "Notes Song Da river");
-  assert(res.atlatPages.includes(22), "Refers to Power page 22");
+  assert.strictEqual(res.atlatPages[0], 23, "Trang đầu tiên phải là 23 (Một số ngành công nghiệp)");
 });
 
 check("ASSIST-08", "Tích hợp giao diện: Header có thanh tra cứu, script tag có mặt trong index.html và 200.html", () => {
@@ -117,7 +119,7 @@ check("ASSIST-09", "AI Sư Phạm Nội Tuyến: Trả lời câu hỏi trọng 
   assert(res.offlineQA, "Offline QA matched");
   assert(res.offlineQA.title.includes("Miền Bắc"), "Title matches Northern winter");
   assert(res.offlineQA.content.includes("Gió mùa Đông Bắc"), "Explains Northeast monsoon");
-  assert(res.atlatPages.includes(8) || res.atlatPages.includes(9), "Refers to Climate pages 8 or 9");
+  assert.strictEqual(res.atlatPages[0], 8, "Gió mùa và nhiệt độ ở trang 8 (trang 9 là Biến đổi khí hậu)");
 });
 
 check("ASSIST-10", "AI Tools: Sinh mẫu nhận xét bảng số liệu 4 bước chuẩn Bộ GD&ĐT", () => {
@@ -131,10 +133,25 @@ check("ASSIST-10", "AI Tools: Sinh mẫu nhận xét bảng số liệu 4 bướ
 check("ASSIST-11", "AI Tools: Sinh câu hỏi trắc nghiệm tự động theo trang Atlat", () => {
   const quiz8 = Assistant.generateAtlatQuiz(8);
   assert(quiz8.includes("trạm khí tượng"), "Quiz page 8 contains meteorological questions");
-  assert(quiz8.includes("Sa Pa"), "Mentions Sa Pa station");
+  assert(quiz8.includes("Đà Lạt"), "Mentions Da Lat station");
+  assert(!quiz8.includes("Sa Pa"), "Sa Pa không có trong 15 trạm in ở trang 8");
 
-  const quiz22 = Assistant.generateAtlatQuiz(22);
-  assert(quiz22.includes("thủy điện Hòa Bình"), "Quiz page 22 contains power plant questions");
+  const quiz23 = Assistant.generateAtlatQuiz(23);
+  assert(quiz23.includes("thủy điện Hòa Bình"), "Quiz page 23 contains power plant questions");
+  assert(!Assistant.hasAtlatQuiz(6), "Trang chưa có câu hỏi thì không hiện nút đố vui");
+
+  for (const page of [4, 5, 7, 8, 9, 10, 13, 18, 19, 21, 22, 23]) {
+    const html = Assistant.generateAtlatQuiz(page);
+    const questions = html.split("assistant-quiz").length - 1;
+    assert(questions >= 1, `Trang ${page} có câu hỏi`);
+    assert.strictEqual(html.split('data-correct="true"').length - 1, questions, `Trang ${page}: mỗi câu đúng một đáp án`);
+    assert.strictEqual(html.split("data-correct=").length - 1, questions * 4, `Trang ${page}: mỗi câu bốn phương án`);
+  }
+});
+
+check("ASSIST-12", "Đáp án không cố định ở phương án A", () => {
+  const firstIsCorrect = Array.from({ length: 60 }, () => /data-correct="(true|false)"/.exec(Assistant.generateAtlatQuiz(8))[1]);
+  assert(firstIsCorrect.includes("true") && firstIsCorrect.includes("false"), "Vị trí đáp án phải được trộn");
 });
 
 console.log("======================================================================");
