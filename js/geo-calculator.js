@@ -1165,6 +1165,8 @@ const GeoCalculator = (function () {
       return;
     }
 
+    window.GeoProgress?.recordCalcRun?.(formula.id);
+
     currentSolutionData = {
       formulaName: formula.name,
       resultText: res.resultText,

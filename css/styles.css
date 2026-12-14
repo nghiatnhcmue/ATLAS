@@ -556,7 +556,7 @@ table, .tabular-nums, .font-mono {
 /* Extra small mobile (< 480px) */
 @media (max-width: 479px) {
   .segmented-pill-btn {
-    padding: 0.35rem 0.3rem !important;
+    padding: 0.35rem 0.2rem !important;
     font-size: 11px !important;
   }
 

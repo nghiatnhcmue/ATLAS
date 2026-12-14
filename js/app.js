@@ -26,8 +26,21 @@ document.addEventListener("DOMContentLoaded", () => {
     console.error("GeoCalculator init error:", e);
   }
 
+  try {
+    if (typeof GeoProgress?.init === "function") GeoProgress.init();
+  } catch (e) {
+    console.error("GeoProgress init error:", e);
+  }
+
+  try {
+    if (typeof GeoExam?.init === "function") GeoExam.init();
+  } catch (e) {
+    console.error("GeoExam init error:", e);
+  }
+
   setupSearch();
   initSplitResizers();
+  initPWA();
 
 
 
@@ -43,6 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Escape") {
       // Hộp trợ lí nằm trên cùng nên đóng trước, các hộp bên dưới giữ nguyên
       if (window.GeoSmartAssistant?.closeTopmost()) return;
+      if (window.GeoProgress?.closeModal?.()) return;
       AtlasEngine?.closeSymbolHandbook?.();
       AtlasEngine?.closeCompareModal?.();
       AtlasEngine?.closeMiniGame?.();
@@ -355,5 +369,45 @@ function initSplitResizers() {
         window.showAppToast(`Đã khôi phục kích thước mặc định: ${defPct}% / ${100 - defPct}%`);
       }
     });
+  });
+}
+
+function initPWA() {
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  let deferredPrompt = null;
+  const installBtn = document.getElementById("pwa-install-btn");
+
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBtn) {
+      installBtn.classList.remove("hidden");
+      installBtn.classList.add("flex");
+    }
+  });
+
+  if (installBtn) {
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      try {
+        await deferredPrompt.userChoice;
+      } catch (_) {}
+      deferredPrompt = null;
+      installBtn.classList.add("hidden");
+      installBtn.classList.remove("flex");
+    });
+  }
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    if (installBtn) {
+      installBtn.classList.add("hidden");
+      installBtn.classList.remove("flex");
+    }
+    window.showAppToast?.("📲 Đã cài đặt GeoAtlas lên thiết bị!");
   });
 }

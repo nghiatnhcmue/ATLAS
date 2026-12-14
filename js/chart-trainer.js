@@ -675,7 +675,16 @@ const ChartTrainer = (function () {
 
   function checkTrueFalseAnswers() {
     tfChecked = true;
-    renderControlPanel(questionsData[currentIndex]);
+    const q = questionsData[currentIndex];
+    const props = q?.true_false_quiz || [];
+    if (q?.id && props.length) {
+      let correctCount = 0;
+      props.forEach(p => {
+        if (tfUserAnswers[p.id] === p.is_correct) correctCount++;
+      });
+      window.GeoProgress?.recordChartTF?.(q.id, correctCount, props.length);
+    }
+    renderControlPanel(q);
   }
 
   function getDetailedCritique(q, selectedType) {
@@ -891,6 +900,11 @@ const ChartTrainer = (function () {
   function selectChartType(chartType) {
     activeChartType = chartType;
     const q = questionsData[currentIndex];
+    if (q?.id) {
+      const ambig = checkAmbiguousCase(q, chartType);
+      const isOk = chartType === q.optimal_chart || Boolean(ambig?.isAmbiguous);
+      window.GeoProgress?.recordChartAttempt?.(q.id, isOk, chartType, q.topic || q.optimal_chart);
+    }
 
     // Cập nhật lại khung tương tác chọn biểu đồ (cập nhật visual buttons & feedback card)
     const container = document.getElementById("chart-multiple-choice-container");

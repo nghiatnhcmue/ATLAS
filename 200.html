@@ -7,6 +7,8 @@
   <meta name="description" content="Bản đồ số theo Atlat Địa lí Việt Nam 2026, luyện nhận dạng biểu đồ và máy tính công thức Địa lí cho học sinh THPT.">
   <meta name="theme-color" content="#2563eb">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./public/icons/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="canonical" href="https://atlas.nghiaedu.workers.dev/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="vi_VN">
@@ -37,8 +39,8 @@
   <meta http-equiv="Expires" content="0">
 
   <!-- styles.css trước, tailwind.css sau (class tiện ích phải thắng). tailwind.css sinh bằng: npm run build:css -->
-  <link rel="stylesheet" href="./css/styles.css?v=2026.3.17">
-  <link rel="stylesheet" href="./css/tailwind.css?v=2026.3.17">
+  <link rel="stylesheet" href="./css/styles.css?v=2026.4.0">
+  <link rel="stylesheet" href="./css/tailwind.css?v=2026.4.0">
 </head>
 
 <body class="min-h-[100dvh] lg:h-[100dvh] overflow-x-hidden lg:overflow-hidden flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased">
@@ -66,39 +68,52 @@
       </div>
     </div>
 
-    <!-- Center: 3 phân hệ. Dưới 1024px nằm riêng một hàng và chia đều; nhãn đầy đủ chỉ hiện khi đủ chỗ -->
+    <!-- Center: 4 phân hệ. Dưới 1024px nằm riêng một hàng và chia đều; nhãn đầy đủ chỉ hiện khi đủ chỗ -->
     <nav aria-label="Phân hệ" class="order-last lg:order-none w-full lg:w-auto flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 sm:p-1 rounded-xl border border-slate-200 dark:border-slate-700 shadow-inner shrink-0">
       <button 
         data-tab-target="mode-atlas" 
-        class="mode-nav-btn segmented-pill-btn px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-xs font-semibold flex flex-1 lg:flex-none items-center justify-center space-x-1 sm:space-x-1.5 whitespace-nowrap bg-blue-600 text-white shadow-sm"
+        class="mode-nav-btn segmented-pill-btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs font-semibold flex flex-1 lg:flex-none items-center justify-center space-x-1 whitespace-nowrap bg-blue-600 text-white shadow-sm"
         aria-current="page"
       >
-        <span>🗺️</span>
+        <span class="hidden min-[420px]:inline">🗺️</span>
         <span class="hidden min-[1760px]:inline">1. Atlat Số Thông Minh</span>
-        <span class="min-[1760px]:hidden">1. Atlat Số</span>
+        <span class="hidden min-[480px]:inline min-[1760px]:hidden">1. Atlat</span>
+        <span class="min-[480px]:hidden">Atlat</span>
       </button>
 
       <button 
         data-tab-target="mode-charts" 
-        class="mode-nav-btn segmented-pill-btn px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-xs font-semibold flex flex-1 lg:flex-none items-center justify-center space-x-1 sm:space-x-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+        class="mode-nav-btn segmented-pill-btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs font-semibold flex flex-1 lg:flex-none items-center justify-center space-x-1 whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
       >
-        <span>📊</span>
+        <span class="hidden min-[420px]:inline">📊</span>
         <span class="hidden min-[1760px]:inline">2. Nhận Dạng Biểu Đồ</span>
-        <span class="min-[1760px]:hidden">2. Biểu Đồ</span>
+        <span class="hidden min-[480px]:inline min-[1760px]:hidden">2. Biểu Đồ</span>
+        <span class="min-[480px]:hidden">Biểu Đồ</span>
       </button>
 
       <button 
         data-tab-target="mode-calc" 
-        class="mode-nav-btn segmented-pill-btn px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-xs font-semibold flex flex-1 lg:flex-none items-center justify-center space-x-1 sm:space-x-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+        class="mode-nav-btn segmented-pill-btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs font-semibold flex flex-1 lg:flex-none items-center justify-center space-x-1 whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
       >
-        <span>🧮</span>
+        <span class="hidden min-[420px]:inline">🧮</span>
         <span class="hidden min-[1760px]:inline">3. Máy Tính & Công Thức</span>
-        <span class="min-[1760px]:hidden">3. Máy Tính</span>
+        <span class="hidden min-[480px]:inline min-[1760px]:hidden">3. Máy Tính</span>
+        <span class="min-[480px]:hidden">Máy Tính</span>
+      </button>
+
+      <button 
+        data-tab-target="mode-exam" 
+        class="mode-nav-btn segmented-pill-btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs font-semibold flex flex-1 lg:flex-none items-center justify-center space-x-1 whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+      >
+        <span class="hidden min-[420px]:inline">📝</span>
+        <span class="hidden min-[1760px]:inline">4. Thi Thử THPT</span>
+        <span class="hidden min-[480px]:inline min-[1760px]:hidden">4. Thi Thử</span>
+        <span class="min-[480px]:hidden">Thi Thử</span>
       </button>
     </nav>
 
     <!-- Hộp Tìm Kiếm & Hỏi Đáp Thông Minh (Smart Geo-Search & Expert Assistant) -->
-    <div class="relative hidden lg:flex items-center w-52 min-[1760px]:w-64">
+    <div class="relative hidden lg:flex items-center w-40 xl:w-56 min-[1760px]:w-64">
       <div class="relative w-full">
         <span class="absolute inset-y-0 left-0 flex items-center pl-2.5 pointer-events-none text-indigo-500 text-xs">✨</span>
         <input 
@@ -133,12 +148,32 @@
       </div>
 
       <button 
+        id="pwa-install-btn"
+        title="Cài ứng dụng GeoAtlas về máy để học ngoại tuyến"
+        class="hidden items-center space-x-1 px-2 sm:px-2.5 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-xs font-bold shadow-sm transition"
+      >
+        <span>📲</span>
+        <span class="hidden xl:inline">Cài App</span>
+      </button>
+
+      <button 
+        id="btn-open-progress"
+        onclick="GeoProgress.openModal()"
+        title="Xem tiến độ học tập & sao lưu dữ liệu"
+        class="flex items-center space-x-1 px-2 sm:px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold shadow-sm transition"
+      >
+        <span>📈</span>
+        <span class="hidden xl:inline">Tiến Độ</span>
+        <span id="progress-streak-badge" class="hidden px-1.5 py-0.2 rounded-full bg-orange-100 dark:bg-orange-950 text-orange-700 dark:text-orange-300 text-[11px] font-mono font-bold"></span>
+      </button>
+
+      <button 
         onclick="AtlasEngine.openSymbolHandbook()"
         title="Mở Sổ Tay Ký Hiệu & Cẩm Nang Atlat Chuẩn THPT"
         class="flex items-center space-x-1 px-2 sm:px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold shadow-sm transition"
       >
         <span>📖</span>
-        <span class="hidden sm:inline">Sổ Tay</span>
+        <span class="hidden xl:inline">Sổ Tay</span>
       </button>
 
       <button 
@@ -197,6 +232,17 @@
             <span>⚡</span>
             <span class="hidden sm:inline">Đối Chiếu Song Song</span>
             <span class="sm:hidden">Song Song</span>
+          </button>
+          <button 
+            id="btn-toggle-no-atlat" 
+            type="button"
+            aria-pressed="false"
+            onclick="AtlasEngine.toggleNoAtlatMode()" 
+            class="px-2 sm:px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-semibold text-xs transition flex items-center space-x-1"
+            title="Ẩn toàn bộ tên tỉnh, tooltip và khóa Atlat bản in để luyện ghi nhớ không gian theo chuẩn THPT 2025+"
+          >
+            <span>🎓</span>
+            <span class="hidden md:inline">Không Atlat</span>
           </button>
         </div>
 
@@ -299,6 +345,12 @@
             </button>
           </div>
           
+          <!-- Biểu ngữ Chế độ Không Atlat -->
+          <div id="no-atlat-banner" class="hidden absolute bottom-14 left-1/2 -translate-x-1/2 z-[910] px-3 py-1.5 rounded-full bg-rose-600/95 text-white text-[11px] font-bold shadow-lg flex items-center space-x-2 backdrop-blur-sm">
+            <span>🔒 Chế độ Không Atlat: đã ẩn nhãn &amp; khóa Atlat giấy</span>
+            <button type="button" onclick="AtlasEngine.toggleNoAtlatMode(false)" class="underline hover:text-rose-100">Tắt</button>
+          </div>
+
           <!-- Tọa độ con trỏ chuột thời gian thực -->
           <div class="absolute bottom-12 sm:bottom-12 right-2 sm:right-3 floating-map-ctrl bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] font-mono text-slate-600 dark:text-slate-300 shadow-sm border border-slate-200 dark:border-slate-700 pointer-events-none hidden sm:block">
             📍 Tọa độ: <span id="cursor-coords" class="font-bold text-blue-600 dark:text-blue-400">16.0000°B, 107.5000°Đ</span>
@@ -773,6 +825,15 @@
       </div>
     </div>
 
+    <!-- ==================================================================== -->
+    <!-- PHÂN HỆ 4: PHÒNG THI THỬ THPT 28 CÂU (GDPT 2018)                      -->
+    <!-- ==================================================================== -->
+    <div id="mode-exam" class="mode-view hidden p-2 sm:p-4 min-h-full lg:h-full lg:overflow-y-auto">
+      <div class="max-w-3xl mx-auto p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+        Đang tải Phòng Thi Thử Địa Lí THPT...
+      </div>
+    </div>
+
   </main>
 
   <!-- Modal So Sánh 2 Thực Thể (Compare Mode Modal) -->
@@ -813,11 +874,12 @@
       <button onclick="AtlasEngine.closeMiniGame()" aria-label="Đóng đấu trường Atlat" class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 text-xs font-bold">✕ Đóng</button>
     </div>
 
-    <!-- 3 Chế độ chơi Tabs -->
-    <div class="flex items-center space-x-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-[11px]">
-      <button id="game-tab-speed" onclick="AtlasEngine.setGameMode('speed')" class="flex-1 py-1 rounded-md bg-amber-500 text-white font-bold transition text-center shadow-sm">⚡ Định Vị 15s</button>
-      <button id="game-tab-silhouette" onclick="AtlasEngine.setGameMode('silhouette')" class="flex-1 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-center font-medium">👥 Đoán Bóng</button>
-      <button id="game-tab-symbols" onclick="AtlasEngine.setGameMode('symbols')" class="flex-1 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-center font-medium">💎 Ký Hiệu Mỏ</button>
+    <!-- 4 Chế độ chơi Tabs -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-[11px]">
+      <button id="game-tab-speed" onclick="AtlasEngine.setGameMode('speed')" class="py-1 px-1.5 rounded-md bg-amber-500 text-white font-bold transition text-center shadow-sm truncate">⚡ Định Vị 15s</button>
+      <button id="game-tab-silhouette" onclick="AtlasEngine.setGameMode('silhouette')" class="py-1 px-1.5 rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-center font-medium truncate">👥 Đoán Bóng</button>
+      <button id="game-tab-symbols" onclick="AtlasEngine.setGameMode('symbols')" class="py-1 px-1.5 rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-center font-medium truncate">💎 Ký Hiệu Mỏ</button>
+      <button id="game-tab-noatlat" onclick="AtlasEngine.setGameMode('noatlat')" class="py-1 px-1.5 rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-center font-medium truncate">🧠 Không Atlat</button>
     </div>
 
     <!-- Vùng tương tác động của chế độ chơi -->
@@ -1267,7 +1329,7 @@
           <input type="checkbox" onchange="AtlasVisitorTracker.toggleRequireAuth(this.checked)" class="rounded text-blue-600">
           <span>Yêu cầu điểm danh khi vào học</span>
         </label>
-        <span class="text-[11px] text-slate-500 dark:text-slate-400">v2026.3.17</span>
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">v2026.4.0</span>
       </div>
     </div>
   </div>
@@ -1298,15 +1360,34 @@
     </div>
   </div>
 
+  <!-- Modal Theo dõi Tiến độ Học tập & Sao lưu -->
+  <div id="progress-modal" role="dialog" aria-modal="true" aria-labelledby="progress-modal-title" class="hidden fixed inset-0 z-[2100] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-600/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg">📈</div>
+          <div>
+            <h3 id="progress-modal-title" class="font-bold text-sm text-slate-900 dark:text-white">Tiến Độ Học Tập &amp; Sẵn Sàng Thi THPT</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Lưu cục bộ trên trình duyệt • Không cần tài khoản máy chủ</p>
+          </div>
+        </div>
+        <button type="button" onclick="GeoProgress.closeModal()" aria-label="Đóng bảng tiến độ" class="px-2.5 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold text-sm">✕</button>
+      </div>
+      <div id="progress-modal-body" class="p-4 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
   <!-- Core JavaScript Modules (Master Embedded Atlat Data first) with Cache-Buster -->
-  <script src="./js/geo-utils.js?v=2026.3.17"></script>
-  <script src="./js/atlat-data.js?v=2026.3.17"></script>
-  <script src="./js/atlas-engine.js?v=2026.3.17"></script>
-  <script src="./js/chart-trainer.js?v=2026.3.17"></script>
-  <script src="./js/geo-calculator.js?v=2026.3.17"></script>
-  <script src="./js/visitor-tracker.js?v=2026.3.17"></script>
-  <script src="./js/geo-smart-assistant.js?v=2026.3.17"></script>
-  <script src="./js/app.js?v=2026.3.17"></script>
+  <script src="./js/geo-utils.js?v=2026.4.0"></script>
+  <script src="./js/geo-progress.js?v=2026.4.0"></script>
+  <script src="./js/atlat-data.js?v=2026.4.0"></script>
+  <script src="./js/atlas-engine.js?v=2026.4.0"></script>
+  <script src="./js/chart-trainer.js?v=2026.4.0"></script>
+  <script src="./js/geo-calculator.js?v=2026.4.0"></script>
+  <script src="./js/geo-exam.js?v=2026.4.0"></script>
+  <script src="./js/visitor-tracker.js?v=2026.4.0"></script>
+  <script src="./js/geo-smart-assistant.js?v=2026.4.0"></script>
+  <script src="./js/app.js?v=2026.4.0"></script>
 
 
 </body>

@@ -1,0 +1,898 @@
+{
+  "version": "2026.4.0",
+  "rubric": {
+    "part1_point": 0.25,
+    "part2_points": [0, 0.1, 0.25, 0.5, 1.0],
+    "part3_point": 0.25,
+    "duration_sec": 3000
+  },
+  "questions": [
+    {
+      "id": "P1_TN_01",
+      "part": 1,
+      "topic": "Tự nhiên Việt Nam",
+      "level": "Nhận biết",
+      "prompt": "Nước ta nằm hoàn toàn trong đới nóng (vùng nội chí tuyến bán cầu Bắc) nên có đặc điểm thiên nhiên cơ bản nào sau đây?",
+      "options": [
+        "Nhiệt độ trung bình năm cao, lượng bức xạ Mặt Trời lớn",
+        "Có bốn mùa xuân, hạ, thu, đông phân hóa rõ ở mọi miền",
+        "Khí hậu khô hạn quanh năm, độ ẩm không khí luôn thấp",
+        "Chịu ảnh hưởng trực tiếp của hoàn lưu gió Tây ôn đới"
+      ],
+      "answer": 0,
+      "atlat_hint": "Atlat tr.4-5 & tr.8 (Vị trí địa lí và Khí hậu)",
+      "explanation": "Vị trí nằm hoàn toàn trong vùng nội chí tuyến bán cầu Bắc quy định tính chất nhiệt đới ẩm với nền nhiệt cao và tổng bức xạ lớn quanh năm."
+    },
+    {
+      "id": "P1_TN_02",
+      "part": 1,
+      "topic": "Tự nhiên Việt Nam",
+      "level": "Thông hiểu",
+      "prompt": "Gió mùa Đông Bắc thổi vào nước ta vào nửa sau mùa đông thường gây ra kiểu thời tiết đặc trưng nào ở đồng bằng Bắc Bộ?",
+      "options": [
+        "Lạnh khô, ít mưa và trời quang mây",
+        "Lạnh ẩm, có mưa phùn ven biển và đồng bằng",
+        "Nắng nóng gay gắt kèm gió phơn khô ráo",
+        "Mưa rào lớn trên diện rộng kèm giông bão"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.8 (Gió mùa mùa đông)",
+      "explanation": "Nửa sau mùa đông (tháng 1-3), khối khí lạnh di chuyển lệch đông qua biển Đông nên tăng cường ẩm, gây mưa phùn lạnh ẩm ở đồng bằng Bắc Bộ và ven biển Bắc Trung Bộ."
+    },
+    {
+      "id": "P1_TN_03",
+      "part": 1,
+      "topic": "Tự nhiên Việt Nam",
+      "level": "Nhận biết",
+      "prompt": "Dãy núi nào sau đây được xem là ranh giới tự nhiên phân chia hai miền khí hậu phía Bắc và phía Nam nước ta?",
+      "options": [
+        "Dãy Hoàng Liên Sơn",
+        "Dãy Trường Sơn Bắc",
+        "Dãy Bạch Mã (khoảng vĩ tuyến 16°B)",
+        "Dãy Con Voi"
+      ],
+      "answer": 2,
+      "atlat_hint": "Atlat tr.7 & tr.8 (Hình thể và Miền khí hậu)",
+      "explanation": "Dãy Bạch Mã (khoảng 16°B) chắn khối khí lạnh gió mùa Đông Bắc suy yếu, tạo ranh giới giữa miền khí hậu phía Bắc có mùa đông lạnh và miền khí hậu phía Nam nóng quanh năm."
+    },
+    {
+      "id": "P1_TN_04",
+      "part": 1,
+      "topic": "Tự nhiên Việt Nam",
+      "level": "Thông hiểu",
+      "prompt": "Hiện tượng gió Tây khô nóng (gió phơn) hoạt động mạnh vào đầu mùa hạ ở đồng bằng ven biển Bắc Trung Bộ là do tác động kết hợp của",
+      "options": [
+        "gió mùa Tây Nam và hướng tây bắc - đông nam của dãy Trường Sơn Bắc",
+        "Tín phong bán cầu Bắc và dãy Bạch Mã chạy theo hướng tây - đông",
+        "gió mùa Đông Bắc và các cánh cung núi ở vùng Đông Bắc",
+        "gió mùa Tây Nam từ áp cao cận chí tuyến và cao nguyên Lâm Viên"
+      ],
+      "answer": 0,
+      "atlat_hint": "Atlat tr.7 & tr.8 (Hướng địa hình Trường Sơn Bắc và gió Tây)",
+      "explanation": "Đầu mùa hạ, khối khí nóng ẩm từ vịnh Ben-gan (gió mùa Tây Nam) vượt dãy Trường Sơn Bắc gây mưa sườn tây rồi tràn xuống sườn đông biến tính thành gió phơn khô nóng."
+    },
+    {
+      "id": "P1_TN_05",
+      "part": 1,
+      "topic": "Tự nhiên Việt Nam",
+      "level": "Thông hiểu",
+      "prompt": "Theo bản đồ hành chính 34 đơn vị cấp tỉnh (sau sắp xếp 2025), tỉnh có điểm cực Bắc của nước ta thuộc địa bàn tỉnh nào?",
+      "options": [
+        "Tỉnh Lào Cai",
+        "Tỉnh Tuyên Quang",
+        "Tỉnh Cao Bằng",
+        "Tỉnh Lạng Sơn"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.4-5 (Cực Bắc Lũng Cú sau hợp nhất Hà Giang - Tuyên Quang)",
+      "explanation": "Sau khi sáp nhập Hà Giang và Tuyên Quang thành tỉnh Tuyên Quang mới (năm 2025), điểm cực Bắc Lũng Cú thuộc địa phận tỉnh Tuyên Quang."
+    },
+    {
+      "id": "P1_TN_06",
+      "part": 1,
+      "topic": "Tự nhiên Việt Nam",
+      "level": "Vận dụng",
+      "prompt": "Đai ôn đới gió mùa trên núi (độ cao trên 2.600 m) ở nước ta chỉ xuất hiện ở vùng nào sau đây?",
+      "options": [
+        "Vùng núi Đông Bắc",
+        "Vùng núi Tây Bắc (dãy Hoàng Liên Sơn)",
+        "Vùng núi Trường Sơn Bắc",
+        "Vùng núi và cao nguyên Tây Nguyên"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.7 (Phân tầng độ cao địa hình)",
+      "explanation": "Đai ôn đới gió mùa trên núi chỉ có ở độ cao trên 2.600 m, tập trung duy nhất ở dãy Hoàng Liên Sơn thuộc vùng núi Tây Bắc (đỉnh Phanxipăng 3.143 m)."
+    },
+    {
+      "id": "P1_DS_01",
+      "part": 1,
+      "topic": "Dân cư & Đô thị",
+      "level": "Nhận biết",
+      "prompt": "Hiện nay, cơ cấu dân số theo độ tuổi của Việt Nam đang chuyển dịch theo xu hướng nào sau đây?",
+      "options": [
+        "Trẻ hóa nhanh với tỉ lệ người dưới 15 tuổi tăng liên tục",
+        "Già hóa dân số với tỉ trọng nhóm từ 65 tuổi trở lên tăng",
+        "Ổn định hoàn toàn, không thay đổi tỉ trọng các nhóm tuổi",
+        "Thiếu hụt nghiêm trọng lực lượng lao động trẻ do di cư"
+      ],
+      "answer": 1,
+      "atlat_hint": "Chuyên đề Dân số & Lao động GDPT 2018",
+      "explanation": "Do tỉ lệ sinh giảm và tuổi thọ trung bình tăng, Việt Nam đang bước vào giai đoạn già hóa dân số nhanh."
+    },
+    {
+      "id": "P1_DS_02",
+      "part": 1,
+      "topic": "Dân cư & Đô thị",
+      "level": "Nhận biết",
+      "prompt": "Vùng có mật độ dân số cao nhất cả nước ta hiện nay là",
+      "options": [
+        "Đông Nam Bộ",
+        "Đồng bằng sông Cửu Long",
+        "Đồng bằng sông Hồng",
+        "Bắc Trung Bộ"
+      ],
+      "answer": 2,
+      "atlat_hint": "Atlat tr.17 (Mật độ dân số)",
+      "explanation": "Đồng bằng sông Hồng có lịch sử khai thác lãnh thổ lâu đời, nền kinh tế phát triển và đô thị hóa cao, là vùng có mật độ dân số cao nhất cả nước (dẫn đầu là Hà Nội)."
+    },
+    {
+      "id": "P1_DS_03",
+      "part": 1,
+      "topic": "Dân cư & Đô thị",
+      "level": "Thông hiểu",
+      "prompt": "Phân bố dân cư nước ta chưa đồng đều giữa đồng bằng với trung du miền núi gây khó khăn chủ yếu nào cho phát triển kinh tế?",
+      "options": [
+        "Làm thiếu hụt thị trường tiêu thụ tại các thành phố lớn",
+        "Gây sức ép lên việc làm ở đồng bằng và thiếu lao động kĩ thuật ở miền núi",
+        "Làm giảm tổng sản lượng lương thực vùng đồng bằng châu thổ",
+        "Ngăn cản hoàn toàn quá trình mở rộng mạng lưới giao thông"
+      ],
+      "answer": 1,
+      "atlat_hint": "Chuyên đề Dân cư Việt Nam",
+      "explanation": "Dân cư tập trung quá đông ở đồng bằng gây sức ép việc làm, hạ tầng; trong khi miền núi giàu tài nguyên lại thiếu nhân lực, nhất là lao động có chuyên môn kĩ thuật."
+    },
+    {
+      "id": "P1_DS_04",
+      "part": 1,
+      "topic": "Dân cư & Đô thị",
+      "level": "Thông hiểu",
+      "prompt": "Tỉ lệ dân thành thị ở nước ta ngày càng tăng chủ yếu do nguyên nhân nào sau đây?",
+      "options": [
+        "Quá trình công nghiệp hóa, hiện đại hóa và mở rộng không gian đô thị",
+        "Tỉ suất gia tăng dân số tự nhiên ở thành phố cao hơn nông thôn",
+        "Diện tích đất nông nghiệp ở nông thôn bị thu hẹp do thiên tai",
+        "Chính sách hạn chế phát triển ngành dịch vụ ở khu vực nông thôn"
+      ],
+      "answer": 0,
+      "atlat_hint": "Chuyên đề Đô thị hóa GDPT 2018",
+      "explanation": "Công nghiệp hóa và phát triển dịch vụ thu hút lao động về đô thị, đồng thời nhiều điểm dân cư được nâng cấp, mở rộng hành chính làm tỉ lệ dân thành thị tăng."
+    },
+    {
+      "id": "P1_DS_05",
+      "part": 1,
+      "topic": "Dân cư & Đô thị",
+      "level": "Nhận biết",
+      "prompt": "Theo số liệu 34 đơn vị cấp tỉnh, địa phương nào có mật độ dân số cao nhất cả nước?",
+      "options": [
+        "Thành phố Hồ Chí Minh",
+        "Thành phố Hà Nội",
+        "Thành phố Hải Phòng",
+        "Thành phố Đà Nẵng"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.4-5 & tr.17 (Hà Nội > 2.500 người/km²)",
+      "explanation": "Sau sắp xếp hành chính 2025, TP. Hồ Chí Minh mở rộng sáp nhập Bình Dương, Bà Rịa - Vũng Tàu nên mật độ trung bình giảm xuống so với Hà Nội; Hà Nội là địa phương có mật độ dân số cao nhất cả nước."
+    },
+    {
+      "id": "P1_DS_06",
+      "part": 1,
+      "topic": "Dân cư & Đô thị",
+      "level": "Vận dụng",
+      "prompt": "Để giải quyết việc làm bền vững ở khu vực nông thôn nước ta hiện nay, giải pháp có ý nghĩa hàng đầu là",
+      "options": [
+        "tập trung phát triển chuyên canh một loại cây lương thực",
+        "đa dạng hóa hoạt động sản xuất nông - lâm - ngư, phát triển làng nghề và dịch vụ",
+        "khuyến khích toàn bộ lao động trẻ di cư tự do vào đô thị lớn",
+        "thu hẹp diện tích nuôi trồng thủy sản để chuyển sang đất ở"
+      ],
+      "answer": 1,
+      "atlat_hint": "Chuyên đề Lao động & Việc làm",
+      "explanation": "Đa dạng hóa kinh tế nông thôn, gắn nông nghiệp với công nghiệp chế biến, tiểu thủ công nghiệp và dịch vụ giúp tạo việc làm tại chỗ và giảm thất nghiệp mùa vụ."
+    },
+    {
+      "id": "P1_KT_01",
+      "part": 1,
+      "topic": "Kinh tế ngành",
+      "level": "Nhận biết",
+      "prompt": "Trong cơ cấu GDP phân theo khu vực kinh tế của nước ta giai đoạn hiện nay, xu hướng chuyển dịch tích cực theo hướng công nghiệp hóa là",
+      "options": [
+        "tăng tỉ trọng khu vực nông, lâm, thủy sản",
+        "tăng tỉ trọng công nghiệp - xây dựng và dịch vụ, giảm tỉ trọng nông, lâm, thủy sản",
+        "giảm tỉ trọng khu vực dịch vụ để tập trung vào khai khoáng",
+        "giữ nguyên tỉ trọng giữa ba khu vực kinh tế trong nhiều năm"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.18 (Cơ cấu GDP cả nước)",
+      "explanation": "Chuyển dịch cơ cấu kinh tế theo ngành của Việt Nam đi đúng hướng công nghiệp hóa, hiện đại hóa: giảm tỉ trọng khu vực I, tăng tỉ trọng khu vực II và III."
+    },
+    {
+      "id": "P1_KT_02",
+      "part": 1,
+      "topic": "Kinh tế ngành",
+      "level": "Thông hiểu",
+      "prompt": "Ngành thủy sản nước ta phát triển mạnh theo hướng nuôi trồng thâm canh, công nghiệp và xuất khẩu chủ yếu nhờ",
+      "options": [
+        "diện tích ao hồ tự nhiên không đổi qua các năm",
+        "áp dụng công nghệ nuôi tiên tiến, công nghiệp chế biến phát triển và mở rộng thị trường",
+        "nguồn lợi hải sản gần bờ gia tăng rất nhanh",
+        "giá nhiên liệu đánh bắt xa bờ luôn giữ ở mức rất thấp"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.21 (Lâm nghiệp và thủy sản)",
+      "explanation": "Nuôi trồng thủy sản tăng trưởng nhanh nhờ đầu tư giống, kỹ thuật nuôi công nghệ cao, chuỗi công nghiệp chế biến và đáp ứng tiêu chuẩn thị trường xuất khẩu."
+    },
+    {
+      "id": "P1_KT_03",
+      "part": 1,
+      "topic": "Kinh tế ngành",
+      "level": "Nhận biết",
+      "prompt": "Nhà máy thủy điện có công suất thiết kế lớn nhất Việt Nam hiện nay (2.400 MW) là",
+      "options": [
+        "Thủy điện Hòa Bình",
+        "Thủy điện Sơn La",
+        "Thủy điện Lai Châu",
+        "Thủy điện Yaly"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.22 & tr.23 (Công nghiệp năng lượng)",
+      "explanation": "Thủy điện Sơn La trên sông Đà có công suất 2.400 MW, lớn nhất Việt Nam và Đông Nam Á (Hòa Bình 1.920 MW, Lai Châu 1.200 MW)."
+    },
+    {
+      "id": "P1_KT_04",
+      "part": 1,
+      "topic": "Kinh tế ngành",
+      "level": "Thông hiểu",
+      "prompt": "Công nghiệp sản xuất sản phẩm điện tử, máy vi tính ở nước ta phát triển bứt phá trong những năm gần đây chủ yếu dựa vào",
+      "options": [
+        "nguồn quặng kim loại quý trữ lượng lớn trong nước",
+        "thu hút mạnh vốn FDI, chính sách ưu đãi và nguồn lao động dồi dào",
+        "năng lực tự sản xuất toàn bộ vi mạch bán dẫn từ lâu đời",
+        "chi phí vận chuyển đường hàng không rẻ nhất thế giới"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.22-23 (Một số ngành công nghiệp)",
+      "explanation": "Vốn đầu tư trực tiếp nước ngoài (FDI) từ các tập đoàn công nghệ lớn cùng nguồn nhân lực trẻ, giá hợp lý và hạ tầng khu công nghiệp là động lực chính."
+    },
+    {
+      "id": "P1_KT_05",
+      "part": 1,
+      "topic": "Kinh tế ngành",
+      "level": "Nhận biết",
+      "prompt": "Loại hình giao thông vận tải nào giữ vai trò chủ đạo về khối lượng vận chuyển hàng hóa nội địa và có khả năng cơ động cao nhất ở nước ta?",
+      "options": [
+        "Đường sắt",
+        "Đường ô tô (đường bộ)",
+        "Đường hàng không",
+        "Đường ống"
+      ],
+      "answer": 1,
+      "atlat_hint": "Chuyên đề Giao thông vận tải (Atlat tr.24)",
+      "explanation": "Đường bộ (ô tô) có mạng lưới phủ khắp các tỉnh thành, kết nối linh hoạt \"tận cửa\" nên chiếm tỉ trọng cao nhất về khối lượng hàng hóa và hành khách vận chuyển."
+    },
+    {
+      "id": "P1_KT_06",
+      "part": 1,
+      "topic": "Kinh tế ngành",
+      "level": "Vận dụng",
+      "prompt": "Việc nâng cấp hệ thống cảng biển nước sâu (Lạch Huyện, Cái Mép - Thị Vải) có ý nghĩa trực tiếp nào đối với hoạt động ngoại thương của Việt Nam?",
+      "options": [
+        "Giảm cước phí và thời gian xuất nhập khẩu hàng hóa trực tiếp đi các thị trường xa",
+        "Thay thế hoàn toàn vai trò vận chuyển của đường bộ Bắc - Nam",
+        "Chỉ phục vụ nhu cầu đánh bắt hải sản ven bờ của ngư dân",
+        "Làm giảm tổng kim ngạch nhập khẩu máy móc thiết bị của cả nước"
+      ],
+      "answer": 0,
+      "atlat_hint": "Atlat tr.24 (Cảng biển quốc tế) & Ngoại thương",
+      "explanation": "Cảng nước sâu đón được tàu container trọng tải lớn chạy thẳng sang châu Âu, Bắc Mỹ mà không phải trung chuyển, giúp giảm chi phí logistics và tăng sức cạnh tranh hàng xuất khẩu."
+    },
+    {
+      "id": "P1_KT_07",
+      "part": 1,
+      "topic": "Kinh tế ngành",
+      "level": "Thông hiểu",
+      "prompt": "Cây công nghiệp lâu năm chủ lực của vùng Trung du và miền núi phía Bắc nước ta là",
+      "options": [
+        "Cà phê, hồ tiêu",
+        "Chè, hồi, quế",
+        "Cao su, dừa",
+        "Điều, thanh long"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.19 (Nông nghiệp chung)",
+      "explanation": "Nhờ khí hậu cận nhiệt, ôn đới núi cao và đất feralit trên đá phiến/vôi, vùng Trung du và miền núi phía Bắc đứng đầu cả nước về diện tích và sản lượng chè."
+    },
+    {
+      "id": "P1_KT_08",
+      "part": 1,
+      "topic": "Kinh tế ngành",
+      "level": "Nhận biết",
+      "prompt": "Bể trầm tích nào sau đây ở thềm lục địa phía Nam có trữ lượng và sản lượng khai thác dầu khí lớn nhất nước ta?",
+      "options": [
+        "Bể Sông Hồng",
+        "Bể Cửu Long và Nam Côn Sơn",
+        "Bể Phú Khánh",
+        "Bể Tư Chính - Vũng Mây"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.13 & tr.22 (Khoáng sản dầu khí)",
+      "explanation": "Các mỏ dầu khí trọng điểm như Bạch Hổ, Rạng Đông, Lan Tây, Lan Đỏ đều nằm ở bể Cửu Long và bể Nam Côn Sơn thuộc vùng biển Đông Nam Bộ."
+    },
+    {
+      "id": "P1_VK_01",
+      "part": 1,
+      "topic": "Vùng kinh tế & 34 tỉnh",
+      "level": "Nhận biết",
+      "prompt": "Theo cách phân chia 6 vùng kinh tế - xã hội hiện hành (Atlat tr.5 & tr.18), tỉnh Thanh Hóa và Nghệ An thuộc vùng nào?",
+      "options": [
+        "Đồng bằng sông Hồng",
+        "Bắc Trung Bộ",
+        "Duyên hải Nam Trung Bộ và Tây Nguyên",
+        "Trung du và miền núi phía Bắc"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.5 & tr.18 (6 vùng kinh tế)",
+      "explanation": "Vùng Bắc Trung Bộ gồm Thanh Hóa, Nghệ An, Hà Tĩnh, Quảng Trị và thành phố Huế."
+    },
+    {
+      "id": "P1_VK_02",
+      "part": 1,
+      "topic": "Vùng kinh tế & 34 tỉnh",
+      "level": "Nhận biết",
+      "prompt": "Sau đợt sắp xếp đơn vị hành chính cấp tỉnh năm 2025 (còn 34 đơn vị), tỉnh nào có diện tích tự nhiên lớn nhất Việt Nam?",
+      "options": [
+        "Tỉnh Nghệ An",
+        "Tỉnh Gia Lai",
+        "Tỉnh Lâm Đồng",
+        "Tỉnh Đắk Lắk"
+      ],
+      "answer": 2,
+      "atlat_hint": "Atlat tr.4-5 (Bảng diện tích 34 tỉnh/TP)",
+      "explanation": "Tỉnh Lâm Đồng mới (hợp nhất từ Lâm Đồng, Đắk Nông và Bình Thuận) có diện tích hơn 24.200 km², trở thành tỉnh rộng nhất Việt Nam."
+    },
+    {
+      "id": "P1_VK_03",
+      "part": 1,
+      "topic": "Vùng kinh tế & 34 tỉnh",
+      "level": "Thông hiểu",
+      "prompt": "Thế mạnh nổi bật nhất giúp vùng Trung du và miền núi phía Bắc phát triển công nghiệp thủy điện với nhiều nhà máy quy mô lớn là",
+      "options": [
+        "mạng lưới kênh rạch chằng chịt ở hạ lưu",
+        "hệ thống sông Hồng - sông Đà có lưu lượng lớn và độ dốc địa hình cao",
+        "lượng mưa mùa khô vượt trội so với mùa mưa",
+        "gần các bể dầu khí lớn ngoài khơi vịnh Bắc Bộ"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.7, tr.10 & tr.22",
+      "explanation": "Địa hình dốc kết hợp lưu lượng nước lớn của hệ thống sông Hồng (nhất là phụ lưu sông Đà) tạo trữ năng thủy điện lớn nhất cả nước."
+    },
+    {
+      "id": "P1_VK_04",
+      "part": 1,
+      "topic": "Vùng kinh tế & 34 tỉnh",
+      "level": "Thông hiểu",
+      "prompt": "Đặc trưng nổi bật của vùng Đông Nam Bộ so với các vùng khác trong cả nước là",
+      "options": [
+        "diện tích rừng tự nhiên và trữ lượng thủy sản nước ngọt lớn nhất",
+        "vùng phát triển công nghiệp, dịch vụ năng động và thu hút FDI hàng đầu cả nước",
+        "tỉ trọng ngành nông, lâm, thủy sản trong GRDP cao nhất cả nước",
+        "nơi có mật độ sông ngòi và kênh rạch chằng chịt nhất cả nước"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.18 & tr.22 (Vùng Đông Nam Bộ)",
+      "explanation": "Đông Nam Bộ (hạt nhân là TP. Hồ Chí Minh, Đồng Nai, Tây Ninh) dẫn đầu cả nước về quy mô GRDP, giá trị sản xuất công nghiệp, dịch vụ và thu hút vốn FDI."
+    },
+    {
+      "id": "P1_VK_05",
+      "part": 1,
+      "topic": "Vùng kinh tế & 34 tỉnh",
+      "level": "Thông hiểu",
+      "prompt": "Thách thức tự nhiên lớn nhất hiện nay đối với sản xuất nông nghiệp và sinh hoạt của người dân vùng Đồng bằng sông Cửu Long vào mùa khô là",
+      "options": [
+        "sương muối và rét đậm rét hại kéo dài",
+        "hạn hán và xâm nhập mặn sâu vào nội đồng",
+        "lũ quét và sạt lở đất vùng núi cao",
+        "bão tuyết và gió phơn Tây Nam khô nóng"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.9 (Biến đổi khí hậu) & Vùng ĐBSCL",
+      "explanation": "Do địa hình thấp, nước sông Mê Kông suy giảm về mùa khô và mực nước biển dâng, Đồng bằng sông Cửu Long chịu tác động nặng nề của hạn hán và xâm nhập mặn."
+    },
+    {
+      "id": "P1_VK_06",
+      "part": 1,
+      "topic": "Vùng kinh tế & 34 tỉnh",
+      "level": "Vận dụng",
+      "prompt": "Việc sáp nhập, tổ chức lại không gian một số tỉnh Tây Nguyên với dải đồng bằng ven biển Nam Trung Bộ (như Đắk Lắk - Phú Yên, Gia Lai - Bình Định, Lâm Đồng - Bình Thuận) mang lại lợi thế chiến lược chủ yếu nào?",
+      "options": [
+        "Loại bỏ hoàn toàn sự khác biệt khí hậu giữa các mùa",
+        "Kết nối vùng nguyên liệu nông - lâm - khoáng sản Tây Nguyên trực tiếp với cảng biển và kinh tế biển",
+        "Chuyển toàn bộ diện tích trồng cây công nghiệp sang trồng lúa nước",
+        "Giảm sự phụ thuộc vào hạ tầng giao thông đường bộ"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.5 & tr.18 (Duyên hải Nam Trung Bộ và Tây Nguyên)",
+      "explanation": "Không gian hành chính gắn kết \"rừng - cao nguyên\" với \"biển - cảng nước sâu\" giúp khép kín chuỗi chế biến, xuất khẩu nông lâm sản và phát triển du lịch liên vùng."
+    },
+    {
+      "id": "P1_VK_07",
+      "part": 1,
+      "topic": "Vùng kinh tế & 34 tỉnh",
+      "level": "Nhận biết",
+      "prompt": "Sau đợt sắp xếp đơn vị hành chính năm 2025, tỉnh Quảng Ngãi (mới) nổi bật với khu kinh tế công nghiệp nặng và lọc hóa dầu nào?",
+      "options": [
+        "Khu kinh tế Vũng Áng",
+        "Khu kinh tế Dung Quất",
+        "Khu kinh tế Nghi Sơn",
+        "Khu kinh tế Đình Vũ - Cát Hải"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.22 & tr.23 (Nhà máy lọc dầu Dung Quất)",
+      "explanation": "Nhà máy lọc dầu Dung Quất và Khu kinh tế Dung Quất nằm tại tỉnh Quảng Ngãi."
+    },
+    {
+      "id": "P1_BD_01",
+      "part": 1,
+      "topic": "Kỹ năng Biểu đồ & Bảng số liệu",
+      "level": "Thông hiểu",
+      "prompt": "Cho bảng số liệu về cơ cấu GDP của nước ta theo khu vực kinh tế (đơn vị: %) giai đoạn 2015 - 2024 gồm 4 mốc năm (2015, 2018, 2021, 2024). Để thể hiện sự chuyển dịch cơ cấu GDP giai đoạn trên, dạng biểu đồ nào thích hợp nhất?",
+      "options": [
+        "Biểu đồ Tròn",
+        "Biểu đồ Miền",
+        "Biểu đồ Đường",
+        "Biểu đồ Kết hợp (Cột và Đường)"
+      ],
+      "answer": 1,
+      "atlat_hint": "Quy tắc nhận dạng biểu đồ GDPT 2018: Cơ cấu >= 3 năm -> Miền",
+      "explanation": "Yêu cầu thể hiện sự chuyển dịch/thay đổi cơ cấu (%) qua chuỗi thời gian từ 3 năm trở lên (4 năm) chuẩn nhất là Biểu đồ Miền."
+    },
+    {
+      "id": "P1_BD_02",
+      "part": 1,
+      "topic": "Kỹ năng Biểu đồ & Bảng số liệu",
+      "level": "Thông hiểu",
+      "prompt": "Cho bảng số liệu về tốc độ tăng trưởng sản lượng thủy sản, diện tích gieo trồng và giá trị xuất khẩu (đơn vị: %, lấy năm đầu = 100%) giai đoạn 2018 - 2024. Biểu đồ nào thể hiện tốt nhất nội dung này?",
+      "options": [
+        "Biểu đồ Miền",
+        "Biểu đồ Tròn",
+        "Biểu đồ Đường",
+        "Biểu đồ Cột chồng"
+      ],
+      "answer": 2,
+      "atlat_hint": "Quy tắc nhận dạng biểu đồ: Tốc độ tăng trưởng (gốc 100%) -> Đường",
+      "explanation": "Tuy bảng số liệu ghi đơn vị % nhưng bản chất là tốc độ tăng trưởng (năm gốc = 100%, không cộng dồn 100% cơ cấu), nên phải dùng Biểu đồ Đường."
+    },
+    {
+      "id": "P1_BD_03",
+      "part": 1,
+      "topic": "Kỹ năng Biểu đồ & Bảng số liệu",
+      "level": "Thông hiểu",
+      "prompt": "Để thể hiện đồng thời diện tích lúa (nghìn ha) và năng suất lúa (tạ/ha) của nước ta qua giai đoạn 2019 - 2024, dạng biểu đồ nào thích hợp nhất?",
+      "options": [
+        "Biểu đồ Kết hợp (Cột và Đường)",
+        "Biểu đồ Miền",
+        "Biểu đồ Tròn",
+        "Biểu đồ Cột chồng"
+      ],
+      "answer": 0,
+      "atlat_hint": "Quy tắc nhận dạng biểu đồ: 2 đơn vị đo khác nhau qua nhiều năm -> Kết hợp",
+      "explanation": "Diện tích (nghìn ha) và Năng suất (tạ/ha) là hai đại lượng có đơn vị đo khác nhau nên cần biểu đồ Kết hợp (2 trục tung)."
+    },
+    {
+      "id": "P1_BD_04",
+      "part": 1,
+      "topic": "Kỹ năng Biểu đồ & Bảng số liệu",
+      "level": "Thông hiểu",
+      "prompt": "Cho bảng số liệu cơ cấu giá trị sản xuất công nghiệp phân theo thành phần kinh tế năm 2015 và năm 2024 (đơn vị: %). Để thể hiện cơ cấu giữa 2 năm đó, dạng biểu đồ thích hợp nhất là",
+      "options": [
+        "Biểu đồ Miền",
+        "Biểu đồ Đường",
+        "Biểu đồ Tròn (2 hình tròn)",
+        "Biểu đồ Cột đơn"
+      ],
+      "answer": 2,
+      "atlat_hint": "Quy tắc nhận dạng biểu đồ: Cơ cấu tại 1-2 mốc năm -> Tròn",
+      "explanation": "Với cơ cấu (%) tại 1 hoặc 2 mốc năm, Biểu đồ Tròn là lựa chọn tối ưu; không dùng biểu đồ Miền khi chỉ có 2 năm."
+    },
+    {
+      "id": "P1_BD_05",
+      "part": 1,
+      "topic": "Kỹ năng Biểu đồ & Bảng số liệu",
+      "level": "Vận dụng",
+      "prompt": "Cho bảng số liệu tổng mức bán lẻ hàng hóa theo khu vực thành thị và nông thôn (đơn vị: nghìn tỉ đồng) qua 5 năm từ 2020 đến 2024, kèm dòng Tổng số. Đề bài yêu cầu \"thể hiện quy mô và cơ cấu tổng mức bán lẻ phân theo khu vực giai đoạn 2020 - 2024\". Biểu đồ nào thích hợp nhất?",
+      "options": [
+        "Biểu đồ Đường",
+        "Biểu đồ Cột chồng (hoặc Cột ghép kết hợp cơ cấu)",
+        "Biểu đồ Tròn 5 hình",
+        "Biểu đồ Cột đơn chỉ vẽ dòng Tổng số"
+      ],
+      "answer": 1,
+      "atlat_hint": "Quy tắc: Quy mô + cơ cấu với số liệu tuyệt đối >= 3 năm -> Cột chồng",
+      "explanation": "Đề bài yêu cầu thể hiện cả \"quy mô\" (giá trị tuyệt đối) và \"cơ cấu\" thành phần qua 5 năm cùng đơn vị nghìn tỉ đồng, nên Biểu đồ Cột chồng thể hiện rõ nhất tổng chiều cao và từng phần."
+    },
+    {
+      "id": "P1_DB_01",
+      "part": 1,
+      "topic": "Biển đảo & An ninh quốc phòng",
+      "level": "Nhận biết",
+      "prompt": "Quần đảo Hoàng Sa và quần đảo Trường Sa hiện nay trực thuộc sự quản lý hành chính của hai đơn vị cấp tỉnh nào sau đây?",
+      "options": [
+        "Tỉnh Quảng Ngãi và tỉnh Lâm Đồng",
+        "Thành phố Đà Nẵng (Hoàng Sa) và tỉnh Khánh Hòa (Trường Sa)",
+        "Thành phố Huế (Hoàng Sa) và tỉnh Gia Lai (Trường Sa)",
+        "Thành phố Hải Phòng và thành phố Cần Thơ"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.4-5 & tr.7 (Đặc khu Hoàng Sa - Đà Nẵng, Trường Sa - Khánh Hòa)",
+      "explanation": "Đặc khu Hoàng Sa trực thuộc TP. Đà Nẵng và đặc khu Trường Sa trực thuộc tỉnh Khánh Hòa."
+    },
+    {
+      "id": "P1_DB_02",
+      "part": 1,
+      "topic": "Biển đảo & An ninh quốc phòng",
+      "level": "Nhận biết",
+      "prompt": "Theo Luật Biển Việt Nam và Công ước UNCLOS 1982, vùng đặc quyền kinh tế của nước ta rộng bao nhiêu hải lí tính từ đường cơ sở?",
+      "options": [
+        "12 hải lí",
+        "24 hải lí",
+        "200 hải lí",
+        "350 hải lí"
+      ],
+      "answer": 2,
+      "atlat_hint": "Atlat tr.5 & tr.7 (Đường cơ sở và các vùng biển)",
+      "explanation": "Lãnh hải rộng 12 hải lí, vùng tiếp giáp lãnh hải rộng thêm 12 hải lí (tới 24 hải lí), và vùng đặc quyền kinh tế rộng 200 hải lí tính từ đường cơ sở."
+    },
+    {
+      "id": "P1_DB_03",
+      "part": 1,
+      "topic": "Biển đảo & An ninh quốc phòng",
+      "level": "Thông hiểu",
+      "prompt": "Đường cơ sở dùng để tính chiều rộng lãnh hải ven bờ lục địa Việt Nam là đường nối liền",
+      "options": [
+        "các mũi đất sâu nhất nằm sát đường bờ biển trung bình",
+        "11 điểm chuẩn (A1 - A11) trên các đảo ven bờ và mũi đất nhô ra xa nhất",
+        "ranh giới độ sâu 200 m của thềm lục địa Việt Nam",
+        "các cảng biển quốc tế từ Quảng Ninh đến Kiên Giang"
+      ],
+      "answer": 1,
+      "atlat_hint": "Atlat tr.7 (Các điểm đường cơ sở A1 - A11 và A12 - A24 ở vịnh Bắc Bộ)",
+      "explanation": "Theo Tuyên bố năm 1982, đường cơ sở ven bờ lục địa từ Hòn Nhạn (A1) đến đảo Cồn Cỏ (A11) nối các điểm nhô ra xa nhất của các đảo ven bờ và mũi đất."
+    },
+    {
+      "id": "P1_DB_04",
+      "part": 1,
+      "topic": "Biển đảo & An ninh quốc phòng",
+      "level": "Vận dụng",
+      "prompt": "Việc phát triển kinh tế biển gắn với bảo vệ chủ quyền, an ninh quốc phòng ở nước ta có ý nghĩa chiến lược nào sau đây?",
+      "options": [
+        "Khẳng định chủ quyền quốc gia trên biển, đảo và khai thác bền vững tài nguyên biển",
+        "Thay thế hoàn toàn vai trò của nông nghiệp ở các vùng đồng bằng châu thổ",
+        "Chỉ nhằm phát triển riêng ngành khai thác cát và muối ven bờ",
+        "Hạn chế giao thương hàng hải quốc tế qua vùng biển Việt Nam"
+      ],
+      "answer": 0,
+      "atlat_hint": "Chuyên đề Biển đảo & An ninh quốc phòng GDPT 2018",
+      "explanation": "Phát triển đồng bộ kinh tế biển (hàng hải, thủy sản xa bờ, năng lượng, du lịch biển) góp phần củng cố thế trận quốc phòng toàn dân trên biển và giữ vững chủ quyền biển, đảo."
+    },
+    {
+      "id": "P2_01",
+      "part": 2,
+      "topic": "Tự nhiên Việt Nam",
+      "level": "Thông hiểu - Vận dụng",
+      "prompt": "Cho bảng số liệu nhiệt độ trung bình tháng 1, tháng 7 và biên độ nhiệt năm của một số trạm khí tượng ở nước ta:",
+      "table": {
+        "title": "Nhiệt độ trung bình tại 3 trạm khí tượng tiêu biểu (°C)",
+        "headers": ["Trạm khí tượng", "Tháng 1", "Tháng 7", "Trung bình năm", "Biên độ nhiệt năm"],
+        "rows": [
+          ["Lạng Sơn (21°50'B)", "13,3", "27,0", "21,2", "13,7"],
+          ["Hà Nội (21°01'B)", "16,4", "28,9", "23,5", "12,5"],
+          ["TP. Hồ Chí Minh (10°49'B)", "25,8", "27,1", "27,1", "3,1"]
+        ]
+      },
+      "statements": [
+        { "id": "a", "text": "Nhiệt độ trung bình tháng 1 và trung bình năm có xu hướng tăng dần từ Bắc vào Nam.", "answer": true },
+        { "id": "b", "text": "Biên độ nhiệt năm của Hà Nội nhỏ hơn TP. Hồ Chí Minh.", "answer": false },
+        { "id": "c", "text": "Lạng Sơn có nhiệt độ tháng 1 thấp nhất do nằm ở vĩ độ cao và đón trực tiếp gió mùa Đông Bắc.", "answer": true },
+        { "id": "d", "text": "Thiên nhiên miền Nam chịu ảnh hưởng mạnh mẽ hơn miền Bắc bởi khối khí lạnh cực đới vào mùa đông.", "answer": false }
+      ],
+      "atlat_hint": "Atlat tr.8 (Biểu đồ nhiệt ẩm các trạm khí tượng)",
+      "explanation": "a) Đúng (từ Lạng Sơn vào TP.HCM nhiệt độ T1 và TB năm đều tăng). b) Sai (Hà Nội 12,5°C > TP.HCM 3,1°C). c) Đúng (vĩ độ cao + địa hình đón gió Đông Bắc qua thung lũng). d) Sai (miền Bắc chịu ảnh hưởng mạnh của gió mùa Đông Bắc; miền Nam nóng quanh năm)."
+    },
+    {
+      "id": "P2_02",
+      "part": 2,
+      "topic": "Kinh tế ngành",
+      "level": "Thông hiểu - Vận dụng",
+      "prompt": "Cho bảng số liệu cơ cấu GDP phân theo khu vực kinh tế của nước ta (giá hiện hành, đơn vị: %):",
+      "table": {
+        "title": "Cơ cấu GDP theo khu vực kinh tế Việt Nam giai đoạn 2015 - 2024 (%)",
+        "headers": ["Khu vực kinh tế", "2015", "2020", "2024"],
+        "rows": [
+          ["Nông, lâm nghiệp và thủy sản", "14,5", "12,7", "11,9"],
+          ["Công nghiệp và xây dựng", "34,3", "36,7", "37,6"],
+          ["Dịch vụ (gồm thuế SP trừ trợ cấp)", "51,2", "50,6", "50,5"]
+        ]
+      },
+      "statements": [
+        { "id": "a", "text": "Khu vực Dịch vụ luôn chiếm tỉ trọng cao nhất trong cơ cấu GDP của nước ta.", "answer": true },
+        { "id": "b", "text": "Tỉ trọng khu vực Công nghiệp và xây dựng tăng liên tục từ năm 2015 đến năm 2024.", "answer": true },
+        { "id": "c", "text": "Giai đoạn 2015 - 2024, tỉ trọng khu vực Nông, lâm nghiệp và thủy sản có xu hướng tăng nhẹ.", "answer": false },
+        { "id": "d", "text": "Để thể hiện sự chuyển dịch cơ cấu GDP giai đoạn 2015 - 2024 ở bảng trên, Biểu đồ Miền là lựa chọn tối ưu.", "answer": true }
+      ],
+      "atlat_hint": "Atlat tr.18 & Quy tắc biểu đồ cơ cấu >= 3 năm",
+      "explanation": "a) Đúng (>50%). b) Đúng (34,3% → 36,7% → 37,6%). c) Sai (giảm từ 14,5% xuống 11,9%). d) Đúng (cơ cấu 3 thành phần tổng 100% qua 3 mốc năm dùng Biểu đồ Miền)."
+    },
+    {
+      "id": "P2_03",
+      "part": 2,
+      "topic": "Dân cư & Đô thị",
+      "level": "Thông hiểu",
+      "prompt": "Đọc thông tin sau về đặc điểm dân số và đô thị hóa nước ta trong giai đoạn mới:",
+      "table": {
+        "title": "Một số chỉ tiêu dân số nước ta năm 2019 và 2024 (số liệu tham khảo)",
+        "headers": ["Chỉ tiêu", "2019", "2024"],
+        "rows": [
+          ["Tổng dân số (triệu người)", "96,5", "100,3"],
+          ["Tỉ lệ dân thành thị (%)", "35,0", "38,5"],
+          ["Tỉ suất gia tăng tự nhiên (%)", "1,03", "0,84"]
+        ]
+      },
+      "statements": [
+        { "id": "a", "text": "Quy mô dân số nước ta vẫn tăng qua các năm nhưng tốc độ gia tăng tự nhiên có xu hướng chậm lại.", "answer": true },
+        { "id": "b", "text": "Số dân sống ở khu vực nông thôn năm 2024 vẫn chiếm đa số (trên 60% tổng dân số).", "answer": true },
+        { "id": "c", "text": "Tỉ lệ dân thành thị tăng từ 35,0% lên 38,5% chứng tỏ quá trình đô thị hóa đã hoàn toàn chững lại.", "answer": false },
+        { "id": "d", "text": "Chuyển dịch lao động từ nông nghiệp sang công nghiệp và dịch vụ góp phần thúc đẩy tỉ lệ dân thành thị tăng.", "answer": true }
+      ],
+      "atlat_hint": "Chuyên đề Dân cư & Đô thị hóa",
+      "explanation": "a) Đúng (dân số tăng lên hơn 100 triệu, tỉ suất gia tăng giảm từ 1,03% xuống 0,84%). b) Đúng (nông thôn 2024 là 100 - 38,5 = 61,5%). c) Sai (tỉ lệ dân thành thị tăng liên tục chứng tỏ đô thị hóa tiếp tục tiến triển). d) Đúng."
+    },
+    {
+      "id": "P2_04",
+      "part": 2,
+      "topic": "Vùng kinh tế & 34 tỉnh",
+      "level": "Thông hiểu - Vận dụng",
+      "prompt": "Cho nhận định về sắp xếp đơn vị hành chính cấp tỉnh năm 2025 (34 tỉnh, thành phố) và tổ chức 6 vùng kinh tế nước ta:",
+      "statements": [
+        { "id": "a", "text": "Sau sắp xếp năm 2025, nước ta có 6 thành phố trực thuộc Trung ương là Hà Nội, Hải Phòng, Huế, Đà Nẵng, TP. Hồ Chí Minh và Cần Thơ.", "answer": true },
+        { "id": "b", "text": "Tỉnh Lâm Đồng mới trở thành tỉnh có diện tích lớn nhất cả nước sau khi sáp nhập thêm Đắk Nông và Bình Thuận.", "answer": true },
+        { "id": "c", "text": "Tỉnh An Giang mới (hợp nhất với Kiên Giang) chỉ nằm sâu trong đất liền, không tiếp giáp với vịnh Thái Lan.", "answer": false },
+        { "id": "d", "text": "Việc hình thành các tỉnh kết hợp cao nguyên - duyên hải giúp tăng cường liên kết hạ tầng và mở cửa hướng biển cho Tây Nguyên.", "answer": true }
+      ],
+      "atlat_hint": "Atlat tr.4-5 (Bản đồ 34 đơn vị hành chính 2026)",
+      "explanation": "a) Đúng (6 TP trực thuộc TW). b) Đúng (>24.200 km²). c) Sai (An Giang mới tiếp nhận Kiên Giang nên có đường bờ biển dài và đảo Phú Quốc ở vịnh Thái Lan). d) Đúng."
+    },
+    {
+      "id": "P2_05",
+      "part": 2,
+      "topic": "Kinh tế ngành",
+      "level": "Thông hiểu",
+      "prompt": "Cho bảng số liệu trị giá xuất khẩu, nhập khẩu hàng hóa của nước ta giai đoạn 2019 - 2024 (tỉ USD):",
+      "table": {
+        "title": "Hoạt động xuất nhập khẩu hàng hóa Việt Nam (tỉ USD)",
+        "headers": ["Chỉ tiêu", "2019", "2022", "2024"],
+        "rows": [
+          ["Xuất khẩu", "264,3", "371,3", "405,5"],
+          ["Nhập khẩu", "253,7", "358,9", "380,8"]
+        ]
+      },
+      "statements": [
+        { "id": "a", "text": "Trong giai đoạn 2019 - 2024, nước ta liên tục đạt trạng thái xuất siêu.", "answer": true },
+        { "id": "b", "text": "Cán cân xuất nhập khẩu năm 2024 đạt thặng dư khoảng 24,7 tỉ USD.", "answer": true },
+        { "id": "c", "text": "Giá trị nhập khẩu tăng nhanh hơn giá trị xuất khẩu xét về lượng tuyệt đối trong giai đoạn 2019 - 2024.", "answer": false },
+        { "id": "d", "text": "Nhóm hàng công nghiệp chế biến, điện tử và nông lâm thủy sản đóng góp chủ lực vào kim ngạch xuất khẩu.", "answer": true }
+      ],
+      "atlat_hint": "Chuyên đề Thương mại - Ngoại thương Việt Nam",
+      "explanation": "a) Đúng (XK > NK ở cả 3 năm). b) Đúng (405,5 - 380,8 = 24,7 tỉ USD). c) Sai (XK tăng 405,5 - 264,3 = 141,2 tỉ USD; NK tăng 380,8 - 253,7 = 127,1 tỉ USD). d) Đúng."
+    },
+    {
+      "id": "P2_06",
+      "part": 2,
+      "topic": "Kinh tế ngành",
+      "level": "Thông hiểu",
+      "prompt": "Xét cơ cấu sản lượng điện phân theo nguồn ở nước ta và đặc điểm ngành công nghiệp năng lượng:",
+      "statements": [
+        { "id": "a", "text": "Thủy điện tập trung chủ yếu ở vùng núi phía Bắc và Tây Nguyên nơi có địa hình chia cắt, độ dốc lớn.", "answer": true },
+        { "id": "b", "text": "Nhiệt điện than chiếm ưu thế ở khu vực phía Bắc do gần vùng mỏ than Quảng Ninh - Đông Bắc.", "answer": true },
+        { "id": "c", "text": "Các tỉnh Duyên hải Nam Trung Bộ (như Ninh Thuận cũ thuộc Khánh Hòa, Bình Thuận cũ thuộc Lâm Đồng) hoàn toàn không có điều kiện phát triển điện mặt trời và điện gió.", "answer": false },
+        { "id": "d", "text": "Phát triển năng lượng tái tạo (gió, mặt trời) kết hợp lưới truyền tải thông minh là xu hướng giảm phát thải carbon của ngành điện Việt Nam.", "answer": true }
+      ],
+      "atlat_hint": "Atlat tr.22 & tr.23 (Công nghiệp năng lượng)",
+      "explanation": "a) Đúng. b) Đúng. c) Sai (Duyên hải Nam Trung Bộ có số giờ nắng và tốc độ gió cao nhất cả nước, là trọng điểm điện gió & mặt trời). d) Đúng."
+    },
+    {
+      "id": "P2_07",
+      "part": 2,
+      "topic": "Vùng kinh tế & 34 tỉnh",
+      "level": "Vận dụng",
+      "prompt": "Xét thế mạnh và vấn đề phát triển nông - lâm - thủy sản của Đồng bằng sông Cửu Long:",
+      "statements": [
+        { "id": "a", "text": "Đồng bằng sông Cửu Long là vùng sản xuất lúa gạo và thủy sản nuôi trồng lớn nhất cả nước.", "answer": true },
+        { "id": "b", "text": "Việc chuyển đổi một phần đất lúa kém hiệu quả sang mô hình lúa - tôm hoặc cây ăn quả giúp thích ứng với xâm nhập mặn.", "answer": true },
+        { "id": "c", "text": "Toàn bộ đất đai ở Đồng bằng sông Cửu Long đều là đất phù sa ngọt không nhiễm phèn, nhiễm mặn.", "answer": false },
+        { "id": "d", "text": "Cần Thơ giữ vai trò đô thị trung tâm động lực vùng về thương mại, dịch vụ, khoa học và logistics.", "answer": true }
+      ],
+      "atlat_hint": "Atlat tr.19, tr.21 & Đồng bằng sông Cửu Long",
+      "explanation": "a) Đúng (>50% sản lượng lúa cả nước). b) Đúng. c) Sai (vùng có diện tích đất phèn và đất mặn rất lớn). d) Đúng."
+    },
+    {
+      "id": "P2_08",
+      "part": 2,
+      "topic": "Biển đảo & An ninh quốc phòng",
+      "level": "Thông hiểu",
+      "prompt": "Xét vai trò của Biển Đông đối với thiên nhiên và kinh tế - quốc phòng Việt Nam:",
+      "statements": [
+        { "id": "a", "text": "Biển Đông rộng, ẩm làm dịu tính khắc nghiệt của thời tiết mùa đông lạnh và mùa hạ khô nóng trên đất liền nước ta.", "answer": true },
+        { "id": "b", "text": "Vùng biển nước ta có nguồn sinh vật phong phú và tiềm năng dầu khí, ti-tan, cát thủy tinh, muối biển.", "answer": true },
+        { "id": "c", "text": "Thiên tai bão biển thường đổ bộ vào nước ta tập trung sớm nhất ở Nam Bộ vào tháng 5 rồi di chuyển dần lên Bắc Bộ vào tháng 11.", "answer": false },
+        { "id": "d", "text": "Hệ thống đảo tiền tiêu cùng hai quần đảo Hoàng Sa, Trường Sa có vị trí trọng yếu về an ninh quốc phòng và mở rộng vùng biển.", "answer": true }
+      ],
+      "atlat_hint": "Atlat tr.7 & tr.8 (Hướng bão & Hệ thống đảo)",
+      "explanation": "a) Đúng. b) Đúng. c) Sai (mùa bão nước ta diễn ra từ tháng 6-11, chậm dần từ Bắc vào Nam: Bắc Bộ tập trung T7-8, Trung Bộ T9-10, Nam Bộ ít bão nhất và muộn hơn). d) Đúng."
+    },
+    {
+      "id": "P3_01",
+      "part": 3,
+      "topic": "Dân cư & Đô thị",
+      "level": "Thông hiểu",
+      "prompt": "Năm 2024, dân số Việt Nam đạt 100,3 triệu người trên tổng diện tích đất tự nhiên 331.344 km². Hãy tính mật độ dân số trung bình của nước ta năm 2024 (làm tròn kết quả đến hàng đơn vị của người/km²).",
+      "answer": 303,
+      "tolerance": 0.5,
+      "unit": "người/km²",
+      "round_hint": "Làm tròn đến hàng đơn vị",
+      "atlat_hint": "Công thức Mật độ dân số = Dân số / Diện tích",
+      "explanation": "Mật độ dân số = 100.300.000 / 331.344 ≈ 302,71 → làm tròn đến hàng đơn vị là 303 người/km²."
+    },
+    {
+      "id": "P3_02",
+      "part": 3,
+      "topic": "Kinh tế ngành",
+      "level": "Vận dụng",
+      "prompt": "Sản lượng điện phát ra của Việt Nam năm 2019 là 240,1 tỉ kWh và năm 2024 đạt 308,9 tỉ kWh. Hỏi sản lượng điện năm 2024 đã tăng thêm bao nhiêu % so với năm 2019? (Làm tròn kết quả đến một chữ số thập phân).",
+      "answer": 28.7,
+      "tolerance": 0.1,
+      "unit": "%",
+      "round_hint": "Làm tròn 1 chữ số thập phân",
+      "atlat_hint": "Công thức % tăng thêm = [(Năm sau - Năm gốc) / Năm gốc] × 100",
+      "explanation": "Mức tăng thêm = (308,9 - 240,1) / 240,1 × 100% = 68,8 / 240,1 × 100% ≈ 28,65% → làm tròn 28,7%."
+    },
+    {
+      "id": "P3_03",
+      "part": 3,
+      "topic": "Kinh tế ngành",
+      "level": "Thông hiểu",
+      "prompt": "Năm 2024, tổng GDP của một quốc gia là 11.511,9 nghìn tỉ đồng, trong đó khu vực Dịch vụ đóng góp 4.904,1 nghìn tỉ đồng. Tính tỉ trọng (%) của khu vực Dịch vụ trong GDP năm 2024 (làm tròn đến một chữ số thập phân).",
+      "answer": 42.6,
+      "tolerance": 0.1,
+      "unit": "%",
+      "round_hint": "Làm tròn 1 chữ số thập phân",
+      "atlat_hint": "Công thức Tỉ trọng = (Thành phần / Tổng) × 100%",
+      "explanation": "Tỉ trọng Dịch vụ = (4.904,1 / 11.511,9) × 100% ≈ 42,60% → 42,6%."
+    },
+    {
+      "id": "P3_04",
+      "part": 3,
+      "topic": "Kinh tế ngành",
+      "level": "Nhận biết",
+      "prompt": "Năm 2024, trị giá xuất khẩu hàng hóa của nước ta đạt 405,5 tỉ USD và trị giá nhập khẩu đạt 380,8 tỉ USD. Hãy tính cán cân xuất nhập khẩu của nước ta năm 2024 (đơn vị: tỉ USD, làm tròn một chữ số thập phân).",
+      "answer": 24.7,
+      "tolerance": 0.1,
+      "unit": "tỉ USD",
+      "round_hint": "Làm tròn 1 chữ số thập phân",
+      "atlat_hint": "Công thức Cán cân XNK = Xuất khẩu - Nhập khẩu",
+      "explanation": "Cán cân xuất nhập khẩu = 405,5 - 380,8 = 24,7 tỉ USD (xuất siêu)."
+    },
+    {
+      "id": "P3_05",
+      "part": 3,
+      "topic": "Kinh tế ngành",
+      "level": "Thông hiểu",
+      "prompt": "Năm 2024, tổng diện tích gieo trồng lúa cả nước là 7,12 triệu ha và sản lượng lúa thu hoạch đạt 43,5 triệu tấn. Hãy tính năng suất lúa bình quân cả nước (làm tròn đến một chữ số thập phân của tạ/ha).",
+      "answer": 61.1,
+      "tolerance": 0.1,
+      "unit": "tạ/ha",
+      "round_hint": "Đổi triệu tấn = 10 triệu tạ, làm tròn 1 chữ số thập phân",
+      "atlat_hint": "Công thức Năng suất (tạ/ha) = Sản lượng (tạ) / Diện tích (ha)",
+      "explanation": "Đổi 43,5 triệu tấn = 435 triệu tạ. Năng suất = 435 / 7,12 ≈ 61,095 tạ/ha → làm tròn 61,1 tạ/ha."
+    },
+    {
+      "id": "P3_06",
+      "part": 3,
+      "topic": "Kinh tế ngành",
+      "level": "Thông hiểu",
+      "prompt": "Với sản lượng lúa đạt 43,5 triệu tấn và dân số là 100,3 triệu người, hãy tính sản lượng lúa bình quân đầu người (làm tròn đến hàng đơn vị của kg/người).",
+      "answer": 434,
+      "tolerance": 0.5,
+      "unit": "kg/người",
+      "round_hint": "Đổi 1 tấn = 1.000 kg, làm tròn đến hàng đơn vị",
+      "atlat_hint": "Công thức Bình quân = Tổng sản lượng (kg) / Dân số (người)",
+      "explanation": "Đổi 43,5 triệu tấn = 43.500 triệu kg. Bình quân = 43.500 / 100,3 ≈ 433,70 kg/người → 434 kg/người."
+    },
+    {
+      "id": "P3_07",
+      "part": 3,
+      "topic": "Tự nhiên Việt Nam",
+      "level": "Nhận biết",
+      "prompt": "Tại trạm khí tượng Hà Nội, nhiệt độ trung bình tháng nóng nhất (tháng 7) là 29,5 °C và tháng lạnh nhất (tháng 1) là 16,5 °C. Hãy tính biên độ nhiệt năm tại trạm Hà Nội (°C).",
+      "answer": 13,
+      "tolerance": 0.1,
+      "unit": "°C",
+      "round_hint": "Số nguyên hoặc 1 chữ số thập phân",
+      "atlat_hint": "Atlat tr.8: Biên độ nhiệt = T_cao nhất - T_thấp nhất",
+      "explanation": "Biên độ nhiệt năm = 29,5 - 16,5 = 13,0 °C."
+    },
+    {
+      "id": "P3_08",
+      "part": 3,
+      "topic": "Tự nhiên Việt Nam",
+      "level": "Thông hiểu",
+      "prompt": "Cho lượng mưa 12 tháng (đơn vị: mm) tại trạm Huế lần lượt từ tháng 1 đến tháng 12 là: 161; 63; 47; 52; 110; 117; 95; 104; 473; 796; 581; 297. Hãy tính tổng lượng mưa cả năm của trạm Huế (mm).",
+      "answer": 2896,
+      "tolerance": 1,
+      "unit": "mm",
+      "round_hint": "Số nguyên (mm)",
+      "atlat_hint": "Atlat tr.8: Tổng lượng mưa năm = Tổng lượng mưa 12 tháng",
+      "explanation": "Tổng lượng mưa = 161 + 63 + 47 + 52 + 110 + 117 + 95 + 104 + 473 + 796 + 581 + 297 = 2.896 mm."
+    },
+    {
+      "id": "P3_09",
+      "part": 3,
+      "topic": "Tự nhiên Việt Nam",
+      "level": "Thông hiểu",
+      "prompt": "Tổng diện tích đất tự nhiên cả nước là 331.344 km², trong đó diện tích đất có rừng đạt 148.600 km². Hãy tính độ che phủ rừng (%) của nước ta (làm tròn đến một chữ số thập phân).",
+      "answer": 44.8,
+      "tolerance": 0.1,
+      "unit": "%",
+      "round_hint": "Làm tròn 1 chữ số thập phân",
+      "atlat_hint": "Độ che phủ rừng = (Diện tích rừng / Diện tích tự nhiên) × 100%",
+      "explanation": "Độ che phủ rừng = (148.600 / 331.344) × 100% ≈ 44,85% → làm tròn 44,8%."
+    },
+    {
+      "id": "P3_10",
+      "part": 3,
+      "topic": "Dân cư & Đô thị",
+      "level": "Thông hiểu",
+      "prompt": "Năm 2024, tỉ suất sinh thô của một địa phương là 14,0‰ và tỉ suất tử thô là 5,6‰. Hãy tính tỉ suất gia tăng dân số tự nhiên (đơn vị: %, lấy đến hai chữ số thập phân).",
+      "answer": 0.84,
+      "tolerance": 0.01,
+      "unit": "%",
+      "round_hint": "Đổi ‰ sang % (chia cho 10)",
+      "atlat_hint": "Công thức Tg(%) = (S - T) / 10",
+      "explanation": "Tỉ suất gia tăng tự nhiên = (14,0 - 5,6) / 10 = 0,84%."
+    },
+    {
+      "id": "P3_11",
+      "part": 3,
+      "topic": "Kỹ năng Biểu đồ & Bảng số liệu",
+      "level": "Thông hiểu",
+      "prompt": "Trên một trang bản đồ Atlat tỉ lệ 1 : 6.000.000, khoảng cách đo trực tiếp trên giấy giữa hai trung tâm công nghiệp là 5,5 cm. Khoảng cách thực tế theo đường chim bay giữa hai nơi này là bao nhiêu km?",
+      "answer": 330,
+      "tolerance": 0.5,
+      "unit": "km",
+      "round_hint": "Số nguyên (km)",
+      "atlat_hint": "1 cm trên bản đồ 1 : 6.000.000 ứng với 60 km thực tế",
+      "explanation": "Khoảng cách thực tế = 5,5 × 6.000.000 cm = 33.000.000 cm = 330 km."
+    },
+    {
+      "id": "P3_12",
+      "part": 3,
+      "topic": "Tự nhiên Việt Nam",
+      "level": "Nhận biết",
+      "prompt": "Việt Nam thuộc múi giờ số +7, còn Tokyo (Nhật Bản) thuộc múi giờ số +9. Khi tại Tokyo là 15 giờ cùng ngày thì tại Hà Nội là mấy giờ?",
+      "answer": 13,
+      "tolerance": 0.05,
+      "unit": "giờ",
+      "round_hint": "Nhập số giờ (0-23)",
+      "atlat_hint": "Hà Nội (+7) chậm hơn Tokyo (+9) 2 giờ",
+      "explanation": "Chênh lệch múi giờ là 9 - 7 = 2 giờ (Hà Nội đi sau Tokyo), nên giờ Hà Nội = 15 - 2 = 13 giờ cùng ngày."
+    }
+  ]
+}
