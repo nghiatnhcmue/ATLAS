@@ -63,11 +63,14 @@ const AtlasEngine = (function () {
   let isMeasureActive = false;
   let measurePoints = [];
 
-  // Trạng thái Đấu Trường Atlat THPT 3 Chế Độ
+  // Trạng thái Đấu Trường Atlat THPT 4 Chế Độ
   let miniGameActive = false;
-  let gameMode = "speed"; // "speed" | "silhouette" | "symbols"
+  let gameMode = "speed"; // "speed" | "silhouette" | "symbols" | "noatlat"
   let miniGameTarget = null;
   let silhouetteTarget = null;
+  let noAtlatMode = false;
+  let noAtlatPrevBeforeGame = false;
+  let noAtlatTarget = null;
   let symbolTarget = null;
   let miniGameTimer = null;
   let miniGamePendingTimers = [];
@@ -1208,7 +1211,9 @@ const AtlasEngine = (function () {
               color: "#0f172a", 
               fillOpacity: 0.9
             });
-            try { layer.openTooltip(); } catch (err) {}
+            if (!noAtlatMode) {
+              try { layer.openTooltip(); } catch (err) {}
+            }
           },
           mouseout: (e) => {
             try { layer.closeTooltip(); } catch (err) {}
@@ -1223,6 +1228,7 @@ const AtlasEngine = (function () {
             if (miniGameActive) {
               handleMiniGameClick(p);
             } else {
+              window.GeoProgress?.recordProvinceView?.(p.name);
               showDetailsPanel(p, "province");
             }
           }
@@ -1354,7 +1360,7 @@ const AtlasEngine = (function () {
   function updateProvinceLabelsVisibility() {
     if (!map || !layerProvinceLabels) return;
     const currentZoom = map.getZoom();
-    if (activeLayers.provinces && currentZoom >= 5) {
+    if (!noAtlatMode && activeLayers.provinces && currentZoom >= 5) {
       if (!map.hasLayer(layerProvinceLabels)) map.addLayer(layerProvinceLabels);
     } else {
       if (map.hasLayer(layerProvinceLabels)) map.removeLayer(layerProvinceLabels);
@@ -2571,21 +2577,109 @@ const AtlasEngine = (function () {
     miniGamePendingTimers.push(id);
   }
 
+  const NO_ATLAT_QUESTIONS = [
+    { clue: "Tỉnh có diện tích tự nhiên lớn nhất Việt Nam (hơn 24.200 km², sau sắp xếp 2025)", province: "Lâm Đồng", region: "Duyên hải Nam Trung Bộ và Tây Nguyên" },
+    { clue: "Đơn vị có mật độ dân số cao nhất cả nước (> 2.500 người/km²)", province: "Thành phố Hà Nội", region: "Đồng bằng sông Hồng" },
+    { clue: "Tỉnh có điểm cực Bắc đất liền (Lũng Cú) theo bản đồ 34 đơn vị 2025", province: "Tuyên Quang", region: "Trung du và miền núi phía Bắc" },
+    { clue: "Thành phố trực thuộc Trung ương quản lí đặc khu Hoàng Sa", province: "Thành phố Đà Nẵng", region: "Duyên hải Nam Trung Bộ và Tây Nguyên" },
+    { clue: "Tỉnh quản lí đặc khu Trường Sa và vịnh Cam Ranh", province: "Khánh Hoà", region: "Duyên hải Nam Trung Bộ và Tây Nguyên" },
+    { clue: "Tỉnh có nhà máy thủy điện lớn nhất Đông Nam Á (2.400 MW trên sông Đà)", province: "Sơn La", region: "Trung du và miền núi phía Bắc" },
+    { clue: "Địa phương dẫn đầu cả nước về khai thác than đá và du lịch vịnh Hạ Long", province: "Thành phố Quảng Ninh", region: "Đồng bằng sông Hồng" },
+    { clue: "Đô thị có quy mô GRDP và mức thu hút vốn FDI lớn nhất cả nước", province: "Thành phố Hồ Chí Minh", region: "Đông Nam Bộ" },
+    { clue: "Thành phố trực thuộc Trung ương giữ vai trò trung tâm động lực vùng ĐBSCL", province: "Thành phố Cần Thơ", region: "Đồng bằng sông Cửu Long" },
+    { clue: "Cảng biển quốc tế cửa ngõ lớn nhất miền Bắc (cụm Lạch Huyện)", province: "Thành phố Hải Phòng", region: "Đồng bằng sông Hồng" },
+    { clue: "Trọng điểm sản xuất cà phê lớn nhất Tây Nguyên, tiếp giáp biển sau sáp nhập 2025", province: "Đắk Lắk", region: "Duyên hải Nam Trung Bộ và Tây Nguyên" },
+    { clue: "Tỉnh có diện tích lớn bậc nhất vùng Bắc Trung Bộ (gắn với cảng Cửa Lò)", province: "Nghệ An", region: "Bắc Trung Bộ" },
+    { clue: "Tỉnh có đỉnh Phanxipăng cao nhất Việt Nam (3.143 m) và cửa khẩu quốc tế lớn", province: "Lào Cai", region: "Trung du và miền núi phía Bắc" },
+    { clue: "Trung tâm công nghiệp trọng điểm thuộc Đông Nam Bộ (gắn với sân bay Long Thành)", province: "Thành phố Đồng Nai", region: "Đông Nam Bộ" },
+    { clue: "Tỉnh đầu nguồn sông Tiền, sông Hậu và giáp vịnh Thái Lan (sau sáp nhập Kiên Giang)", province: "An Giang", region: "Đồng bằng sông Cửu Long" },
+    { clue: "Tỉnh có điểm cực Nam trên đất liền của Tổ quốc", province: "Cà Mau", region: "Đồng bằng sông Cửu Long" },
+    { clue: "Tỉnh cửa ngõ Bắc Trung Bộ gắn với Khu kinh tế và lọc hóa dầu Nghi Sơn", province: "Thanh Hoá", region: "Bắc Trung Bộ" },
+    { clue: "Tỉnh miền Trung gắn với Nhà máy lọc dầu và Khu kinh tế Dung Quất", province: "Quảng Ngãi", region: "Duyên hải Nam Trung Bộ và Tây Nguyên" }
+  ];
+
+  function toggleNoAtlatMode(forceState) {
+    const next = typeof forceState === "boolean" ? forceState : !noAtlatMode;
+    noAtlatMode = next;
+    if (noAtlatMode && atlasViewMode !== "gis") {
+      setAtlasViewMode("gis");
+    }
+    updateProvinceLabelsVisibility();
+
+    const btn = document.getElementById("btn-toggle-no-atlat");
+    const banner = document.getElementById("no-atlat-banner");
+    if (btn) {
+      btn.className = noAtlatMode
+        ? "px-2 sm:px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold text-xs shadow-sm transition flex items-center space-x-1"
+        : "px-2 sm:px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-semibold text-xs transition flex items-center space-x-1";
+      btn.setAttribute("aria-pressed", noAtlatMode ? "true" : "false");
+    }
+    if (banner) {
+      banner.classList.toggle("hidden", !noAtlatMode);
+    }
+  }
+
+  function pickNextNoAtlatQuestion() {
+    if (provinceMode !== "34") {
+      setProvinceMode("34");
+    }
+    const q = NO_ATLAT_QUESTIONS[Math.floor(Math.random() * NO_ATLAT_QUESTIONS.length)];
+    noAtlatTarget = q;
+    miniGameTimeLeft = 20;
+
+    const container = document.getElementById("game-interactive-area");
+    if (container) {
+      container.innerHTML = `
+        <div class="bg-rose-50 dark:bg-rose-950/40 p-3 rounded-xl border border-rose-200 dark:border-rose-900/60 space-y-2 text-center">
+          <div class="flex items-center justify-between text-[11px] font-bold text-rose-700 dark:text-rose-300">
+            <span>🧠 Gợi nhớ không Atlat (34 tỉnh)</span>
+            <button type="button" id="noatlat-hint-btn" class="underline hover:text-rose-900 dark:hover:text-rose-100">💡 Gợi ý vùng</button>
+          </div>
+          <div class="text-xs font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(q.clue)}</div>
+          <div id="noatlat-region-hint" class="hidden text-[11px] font-semibold text-amber-700 dark:text-amber-300">Vùng: ${escapeHtml(q.region)}</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">Hãy bấm trực tiếp tỉnh/thành trên bản đồ (đã tắt nhãn &amp; tooltip).</div>
+        </div>
+      `;
+      document.getElementById("noatlat-hint-btn")?.addEventListener("click", () => {
+        document.getElementById("noatlat-region-hint")?.classList.remove("hidden");
+      });
+    }
+    updateGameDisplay();
+    if (miniGameTimer) clearInterval(miniGameTimer);
+    miniGameTimer = setInterval(() => {
+      miniGameTimeLeft--;
+      const timeEl = document.getElementById("game-time-left");
+      if (timeEl) timeEl.innerText = `${miniGameTimeLeft}s`;
+      if (miniGameTimeLeft <= 0) {
+        clearInterval(miniGameTimer);
+        if (typeof window.showAppToast === "function") {
+          window.showAppToast(`⏱️ Hết giờ! Đáp án đúng là: ${noAtlatTarget?.province}`);
+        }
+        window.GeoProgress?.recordMiniGame?.("noatlat", false, miniGameScore);
+        scheduleMiniGame(pickNextNoAtlatQuestion, 1400);
+      }
+    }, 1000);
+  }
+
   function setGameMode(mode) {
+    const prevMode = gameMode;
     gameMode = mode;
-    const tabs = ["speed", "silhouette", "symbols"];
+    const tabs = ["speed", "silhouette", "symbols", "noatlat"];
     tabs.forEach(t => {
       const btn = document.getElementById(`game-tab-${t}`);
       if (btn) {
         if (t === mode) {
-          btn.className = "flex-1 py-1 rounded-md bg-amber-500 text-white font-bold transition text-center shadow-sm";
+          btn.className = "py-1 px-1.5 rounded-md bg-amber-500 text-white font-bold transition text-center shadow-sm truncate";
         } else {
-          btn.className = "flex-1 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-center font-medium";
+          btn.className = "py-1 px-1.5 rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-center font-medium truncate";
         }
       }
     });
 
     clearMiniGameTimers();
+    if (prevMode === "noatlat" && mode !== "noatlat") {
+      toggleNoAtlatMode(noAtlatPrevBeforeGame);
+    }
 
     if (mode === "speed") {
       pickNextGameTarget();
@@ -2593,6 +2687,10 @@ const AtlasEngine = (function () {
       pickNextSilhouetteQuestion();
     } else if (mode === "symbols") {
       pickNextSymbolQuestion();
+    } else if (mode === "noatlat") {
+      if (prevMode !== "noatlat") noAtlatPrevBeforeGame = noAtlatMode;
+      toggleNoAtlatMode(true);
+      pickNextNoAtlatQuestion();
     }
   }
 
@@ -2729,6 +2827,7 @@ const AtlasEngine = (function () {
       }
       scheduleMiniGame(pickNextSilhouetteQuestion, 2000);
     }
+    window.GeoProgress?.recordMiniGame?.("silhouette", isCorrect, miniGameScore);
     updateGameDisplay();
   }
 
@@ -2798,6 +2897,7 @@ const AtlasEngine = (function () {
       }
       scheduleMiniGame(pickNextSymbolQuestion, 2400);
     }
+    window.GeoProgress?.recordMiniGame?.("symbols", isCorrect, miniGameScore);
     updateGameDisplay();
   }
 
@@ -2859,18 +2959,40 @@ const AtlasEngine = (function () {
   }
 
   function handleMiniGameClick(clickedProps) {
-    if (!miniGameActive || !miniGameTarget || gameMode !== "speed") return;
+    if (!miniGameActive) return;
+    if (gameMode === "noatlat" && noAtlatTarget) {
+      const ok = normalizeVN(clickedProps.name) === normalizeVN(noAtlatTarget.province);
+      if (ok) {
+        clearInterval(miniGameTimer);
+        const pts = 20 + miniGameStreak * 3;
+        miniGameScore += pts;
+        miniGameStreak += 1;
+        window.GeoProgress?.recordMiniGame?.("noatlat", true, miniGameScore);
+        updateGameDisplay();
+        window.showAppToast?.(`🎯 Chính xác! ${clickedProps.name} (+${pts} điểm)`);
+        scheduleMiniGame(pickNextNoAtlatQuestion, 900);
+      } else {
+        miniGameStreak = 0;
+        window.GeoProgress?.recordMiniGame?.("noatlat", false, miniGameScore);
+        updateGameDisplay();
+        window.showAppToast?.(`❌ Đó là ${clickedProps.name}. Hãy thử tìm lại theo gợi ý!`);
+      }
+      return;
+    }
+    if (!miniGameTarget || gameMode !== "speed") return;
 
     if (clickedProps.name === miniGameTarget.name) {
       clearInterval(miniGameTimer);
       miniGameScore += 10 + miniGameStreak * 2;
       miniGameStreak += 1;
+      window.GeoProgress?.recordMiniGame?.("speed", true, miniGameScore);
       if (typeof window.showAppToast === 'function') {
         window.showAppToast(`🎯 Chính xác! +${10 + (miniGameStreak - 1) * 2} điểm!`);
       }
       scheduleMiniGame(pickNextGameTarget, 600);
     } else {
       miniGameStreak = 0;
+      window.GeoProgress?.recordMiniGame?.("speed", false, miniGameScore);
       updateGameDisplay();
       if (typeof window.showAppToast === 'function') {
         window.showAppToast(`❌ Bạn vừa bấm '${clickedProps.name}'. Hãy tìm '${miniGameTarget.name}'!`);
@@ -2888,6 +3010,9 @@ const AtlasEngine = (function () {
   function closeMiniGame() {
     miniGameActive = false;
     clearMiniGameTimers();
+    if (gameMode === "noatlat") {
+      toggleNoAtlatMode(noAtlatPrevBeforeGame);
+    }
     const gameModal = document.getElementById("game-modal");
     if (gameModal) gameModal.classList.add("hidden");
   }
@@ -3846,6 +3971,10 @@ const AtlasEngine = (function () {
 
   // Sổ Tay Ký Hiệu & Cẩm Nang Atlat Chuẩn THPT
   function openSymbolHandbook(defaultTab = "minerals") {
+    if (window.GeoExam?.isStrictExamRunning?.()) {
+      window.showAppToast?.("🔒 Đang trong chế độ Phòng Thi Không Atlat — nộp bài để mở Sổ Tay.");
+      return;
+    }
     const modal = document.getElementById("symbol-handbook-modal");
     if (!modal) return;
     modal.classList.remove("hidden");
@@ -3885,21 +4014,21 @@ const AtlasEngine = (function () {
   // ===========================================================================
   let atlasViewMode = "gis"; // "gis" | "book" | "split"
   const DEFAULT_ATLAT_PAGES_MANIFEST = [
-    { page: 1, title: "Trang 1: Bìa Atlat Địa lí Việt Nam 2026", file: "./public/data/atlat_pages/page_01.jpg?v=2026.3.17" },
-    { page: 3, title: "Trang 3: Kí hiệu chung", file: "./public/data/atlat_pages/page_03.jpg?v=2026.3.17" },
-    { page: 4, title: "Trang 4: Hành chính (Phía Bắc & Bắc Trung Bộ)", file: "./public/data/atlat_pages/page_04.jpg?v=2026.3.17" },
-    { page: 5, title: "Trang 5: Hành chính (Phía Nam) & Bảng diện tích, dân số 34 đơn vị", file: "./public/data/atlat_pages/page_05.jpg?v=2026.3.17" },
-    { page: 6, title: "Trang 6: Việt Nam nhìn từ vũ trụ", file: "./public/data/atlat_pages/page_06.jpg?v=2026.3.17" },
-    { page: 7, title: "Trang 7: Hình thể, biển và hải đảo", file: "./public/data/atlat_pages/page_07.jpg?v=2026.3.17" },
-    { page: 8, title: "Trang 8: Khí hậu", file: "./public/data/atlat_pages/page_08.jpg?v=2026.3.17" },
-    { page: 9, title: "Trang 9: Biến đổi khí hậu", file: "./public/data/atlat_pages/page_09.jpg?v=2026.3.17" },
-    { page: 10, title: "Trang 10: Hệ thống sông, hồ", file: "./public/data/atlat_pages/page_10.jpg?v=2026.3.17" },
-    { page: 13, title: "Trang 13: Khoáng sản", file: "./public/data/atlat_pages/page_13.jpg?v=2026.3.17" },
-    { page: 18, title: "Trang 18: Kinh tế chung (GRDP, cơ cấu kinh tế)", file: "./public/data/atlat_pages/page_18.jpg?v=2026.3.17" },
-    { page: 19, title: "Trang 19: Nông nghiệp chung", file: "./public/data/atlat_pages/page_19.jpg?v=2026.3.17" },
-    { page: 21, title: "Trang 21: Lâm nghiệp và thuỷ sản", file: "./public/data/atlat_pages/page_21.jpg?v=2026.3.17" },
-    { page: 22, title: "Trang 22: Công nghiệp chung", file: "./public/data/atlat_pages/page_22.jpg?v=2026.3.17" },
-    { page: 23, title: "Trang 23: Một số ngành công nghiệp", file: "./public/data/atlat_pages/page_23.jpg?v=2026.3.17" }
+    { page: 1, title: "Trang 1: Bìa Atlat Địa lí Việt Nam 2026", file: "./public/data/atlat_pages/page_01.jpg?v=2026.4.0" },
+    { page: 3, title: "Trang 3: Kí hiệu chung", file: "./public/data/atlat_pages/page_03.jpg?v=2026.4.0" },
+    { page: 4, title: "Trang 4: Hành chính (Phía Bắc & Bắc Trung Bộ)", file: "./public/data/atlat_pages/page_04.jpg?v=2026.4.0" },
+    { page: 5, title: "Trang 5: Hành chính (Phía Nam) & Bảng diện tích, dân số 34 đơn vị", file: "./public/data/atlat_pages/page_05.jpg?v=2026.4.0" },
+    { page: 6, title: "Trang 6: Việt Nam nhìn từ vũ trụ", file: "./public/data/atlat_pages/page_06.jpg?v=2026.4.0" },
+    { page: 7, title: "Trang 7: Hình thể, biển và hải đảo", file: "./public/data/atlat_pages/page_07.jpg?v=2026.4.0" },
+    { page: 8, title: "Trang 8: Khí hậu", file: "./public/data/atlat_pages/page_08.jpg?v=2026.4.0" },
+    { page: 9, title: "Trang 9: Biến đổi khí hậu", file: "./public/data/atlat_pages/page_09.jpg?v=2026.4.0" },
+    { page: 10, title: "Trang 10: Hệ thống sông, hồ", file: "./public/data/atlat_pages/page_10.jpg?v=2026.4.0" },
+    { page: 13, title: "Trang 13: Khoáng sản", file: "./public/data/atlat_pages/page_13.jpg?v=2026.4.0" },
+    { page: 18, title: "Trang 18: Kinh tế chung (GRDP, cơ cấu kinh tế)", file: "./public/data/atlat_pages/page_18.jpg?v=2026.4.0" },
+    { page: 19, title: "Trang 19: Nông nghiệp chung", file: "./public/data/atlat_pages/page_19.jpg?v=2026.4.0" },
+    { page: 21, title: "Trang 21: Lâm nghiệp và thuỷ sản", file: "./public/data/atlat_pages/page_21.jpg?v=2026.4.0" },
+    { page: 22, title: "Trang 22: Công nghiệp chung", file: "./public/data/atlat_pages/page_22.jpg?v=2026.4.0" },
+    { page: 23, title: "Trang 23: Một số ngành công nghiệp", file: "./public/data/atlat_pages/page_23.jpg?v=2026.4.0" }
   ];
   let atlatPagesManifest = [...DEFAULT_ATLAT_PAGES_MANIFEST];
   let currentAtlatPageNumber = 4;
@@ -4471,8 +4600,8 @@ const AtlasEngine = (function () {
 
     const getPageFile = (pNum) => {
       const entry = atlatPagesManifest.find(p => p.page === pNum);
-      if (entry?.file) return entry.file.includes("?") ? entry.file : `${entry.file}?v=2026.3.17`;
-      return `./public/data/atlat_pages/page_${String(pNum).padStart(2, '0')}.jpg?v=2026.3.17`;
+      if (entry?.file) return entry.file.includes("?") ? entry.file : `${entry.file}?v=2026.4.0`;
+      return `./public/data/atlat_pages/page_${String(pNum).padStart(2, '0')}.jpg?v=2026.4.0`;
     };
 
     const guide = ATLAT_PAGE_STUDY_GUIDE[num];
@@ -4728,6 +4857,10 @@ const AtlasEngine = (function () {
   }
 
   function setAtlasViewMode(mode) {
+    if (noAtlatMode && (mode === "book" || mode === "split")) {
+      window.showAppToast?.("🔒 Đang bật Chế độ Không Atlat — tắt chế độ này để xem Atlat bản in.");
+      return;
+    }
     atlasViewMode = mode;
     const gisMapCol = document.getElementById("gis-map-col");
     const gisControlsCol = document.getElementById("gis-controls-col");
@@ -4834,6 +4967,8 @@ const AtlasEngine = (function () {
     normalizeVN,
     setBaseMap,
     setAtlatTheme,
+    toggleNoAtlatMode,
+    isNoAtlatMode: () => noAtlatMode,
     setProvinceMode,
     getProvinceMode: () => provinceMode,
     setChoroplethMode,

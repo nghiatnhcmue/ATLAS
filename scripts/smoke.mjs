@@ -129,7 +129,7 @@ console.log(`\n🌐 Smoke test: ${BASE}\n`);
 
 // ─── Khung trang ────────────────────────────────────────────────────────────
 
-await check("tab: cả 3 phân hệ hiện đủ ở mọi cỡ màn hình", {}, async page => {
+await check("tab: cả 4 phân hệ hiện đủ ở mọi cỡ màn hình", {}, async page => {
   const bad = [];
   for (const w of [320, 360, 390, 768, 1023, 1024, 1280, 1366, 1440, 1536, 1600, 1760, 1920]) {
     await page.setViewport({ width: w, height: w < 768 ? 800 : 900 });
@@ -149,7 +149,7 @@ await check("tab: không tràn ngang trên điện thoại", {}, async page => {
   const bad = [];
   for (const w of [360, 390]) {
     await page.setViewport({ width: w, height: 800 });
-    for (const id of ["mode-atlas", "mode-charts", "mode-calc"]) {
+    for (const id of ["mode-atlas", "mode-charts", "mode-calc", "mode-exam"]) {
       await clickTab(page, id);
       await sleep(250);
       const sw = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -159,8 +159,8 @@ await check("tab: không tràn ngang trên điện thoại", {}, async page => {
   assert(!bad.length, bad.join("; "));
 });
 
-await check("tab: mở cả 3 phân hệ không có lỗi JavaScript", {}, async (page, log) => {
-  for (const id of ["mode-charts", "mode-calc", "mode-atlas"]) {
+await check("tab: mở cả 4 phân hệ không có lỗi JavaScript", {}, async (page, log) => {
+  for (const id of ["mode-charts", "mode-calc", "mode-exam", "mode-atlas"]) {
     await clickTab(page, id);
     await sleep(350);
     assert(await visible(page, id), `${id} không hiện`);
@@ -607,6 +607,108 @@ await check("trợ lí & bản đồ: Quick Tag #2, Sơn La boundary, toggleLaye
   await sleep(300);
   const cardText = await page.evaluate(() => document.getElementById("atlas-info-card")?.textContent || "");
   assert(cardText.includes("Nội Bài"), `tìm Nội Bài thất bại: ${cardText.slice(0, 80)}`);
+});
+
+await check("tiến độ: ghi nhận học tập, hiển thị modal và giữ sau khi tải lại", {}, async page => {
+  await clickTab(page, "mode-charts");
+  await sleep(200);
+  await page.evaluate(() => {
+    GeoProgress.recordChartAttempt("DOCX_CHART_01", true, "stacked_area", "Cơ cấu");
+    GeoProgress.recordCalcRun("density");
+    GeoProgress.recordProvinceView("Lâm Đồng");
+  });
+  await page.evaluate(() => GeoProgress.openModal());
+  await sleep(200);
+  const modalBody = await page.evaluate(() => document.getElementById("progress-modal-body")?.textContent || "");
+  assert(modalBody.includes("1/30") && modalBody.includes("1/10"), `modal tiến độ thiếu số liệu: ${modalBody.slice(0, 120)}`);
+  await page.evaluate(() => GeoProgress.closeModal());
+
+  // Kiểm tra giữ nguyên sau reload (tắt evaluateOnNewDocument bằng chính localStorage của context)
+  await page.reload({ waitUntil: "load" });
+  await page.waitForFunction(() => window.GeoProgress && window.AtlasEngine?.getMap?.(), { timeout: 25000 });
+  const after = await page.evaluate(() => GeoProgress.getSummary());
+  assert(after.chartSolved >= 1 && after.calcUsed >= 1 && after.provincesViewed >= 1, `mất tiến độ sau reload: ${JSON.stringify(after)}`);
+});
+
+await check("thi thử: mở đề 28 câu, khóa trợ lí khi bật Không Atlat, chấm điểm thang 10", {}, async page => {
+  await clickTab(page, "mode-exam");
+  await sleep(400);
+  await page.evaluate(() => GeoExam.startExam("standard"));
+  await sleep(500);
+
+  const running = await page.evaluate(() => ({
+    state: GeoExam.getState(),
+    strict: GeoExam.isStrictExamRunning(),
+    qCount: document.querySelectorAll("#mode-exam article").length
+  }));
+  assert(running.qCount === 28, `số câu đề chuẩn = ${running.qCount}`);
+  assert(running.strict === true, "chưa bật khóa Không Atlat");
+
+  // Khóa trợ lí & sổ tay trong khi thi
+  await page.evaluate(() => GeoSmartAssistant.openModal());
+  await sleep(150);
+  const toastText = await page.evaluate(() => document.getElementById("geoatlas-app-toast")?.textContent || "");
+  assert(toastText.includes("Không Atlat"), `không chặn Trợ lí khi đang thi: ${toastText}`);
+
+  // Thử tương tác trả lời 1 câu trắc nghiệm, 1 câu đúng/sai, 1 câu trả lời ngắn có dấu phẩy
+  await page.evaluate(() => {
+    document.querySelector(".exam-p1-opt")?.click();
+    document.querySelectorAll(".exam-p2-opt").forEach((b, i) => { if (i < 4) b.click(); });
+    const p3 = document.querySelector(".exam-p3-input");
+    if (p3) {
+      p3.value = "28,7";
+      p3.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    GeoExam.submitExam(true);
+  });
+  await sleep(300);
+
+  const resultInfo = await page.evaluate(() => ({
+    state: GeoExam.getState().examState,
+    text: document.getElementById("mode-exam")?.textContent || "",
+    savedExams: GeoProgress.getSummary().examCount
+  }));
+  assert(resultInfo.state === "result", `chưa chuyển sang trang kết quả: ${resultInfo.state}`);
+  assert(resultInfo.text.includes("/ 10,00 điểm"), "không hiển thị điểm thang 10");
+  assert(resultInfo.savedExams >= 1, "chưa lưu kết quả thi vào GeoProgress");
+});
+
+await check("không atlat: ẩn nhãn tỉnh & chặn Atlat giấy khi bật", {}, async page => {
+  await clickTab(page, "mode-atlas");
+  await sleep(300);
+  await page.evaluate(() => AtlasEngine.toggleNoAtlatMode(true));
+  await sleep(200);
+  await page.evaluate(() => AtlasEngine.setAtlasViewMode("book"));
+  await sleep(150);
+  const res = await page.evaluate(() => ({
+    isNoAtlat: AtlasEngine.isNoAtlatMode(),
+    viewMode: AtlasEngine.getAtlasViewMode(),
+    bannerVisible: !document.getElementById("no-atlat-banner")?.classList.contains("hidden"),
+    toast: document.getElementById("geoatlas-app-toast")?.textContent || ""
+  }));
+  assert(res.isNoAtlat === true && res.bannerVisible, "chưa kích hoạt biểu ngữ Không Atlat");
+  assert(res.viewMode === "gis", `để lọt sang chế độ ${res.viewMode}`);
+  assert(res.toast.includes("Không Atlat"), "không thông báo chặn Atlat giấy");
+  await page.evaluate(() => AtlasEngine.toggleNoAtlatMode(false));
+});
+
+await check("pwa: manifest.webmanifest và sw.js tải hợp lệ, không lỗi JS", {}, async (page, log) => {
+  const pwaCheck = await page.evaluate(async () => {
+    const mfRes = await fetch("./manifest.webmanifest");
+    const mf = await mfRes.json();
+    const swRes = await fetch("./sw.js");
+    const swText = await swRes.text();
+    const iconRes = await fetch("./public/icons/icon-192.png");
+    return {
+      mfOk: mfRes.ok && mf.short_name === "GeoAtlas" && Array.isArray(mf.icons) && mf.icons.length >= 2,
+      swOk: swRes.ok && swText.includes("CACHE_NAME") && swText.includes("exam_bank.json"),
+      iconOk: iconRes.ok
+    };
+  });
+  assert(pwaCheck.mfOk, "manifest.webmanifest không hợp lệ");
+  assert(pwaCheck.swOk, "sw.js không hợp lệ");
+  assert(pwaCheck.iconOk, "thiếu PNG icon PWA");
+  assert(!log.errors.length, `có pageerror: ${log.errors.join(" | ")}`);
 });
 
 await browser.close();

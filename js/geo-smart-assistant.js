@@ -885,6 +885,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
       if (button.dataset.correct === "true") paint(button, "bg-emerald-600", "text-white", "font-bold");
     });
     const isCorrect = btn.dataset.correct === "true";
+    window.GeoProgress?.recordAssistantQuiz?.(isCorrect);
     if (!isCorrect) paint(btn, "bg-rose-100", "dark:bg-rose-950/60", "text-rose-800", "dark:text-rose-200", "line-through", "border-rose-300", "dark:border-rose-800");
     card.querySelector(".quiz-note")?.classList.remove("hidden");
     toast(isCorrect ? "🎉 Chính xác!" : "❌ Chưa đúng. Phương án đúng được tô xanh.");
@@ -1194,6 +1195,10 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
   // 10. RENDER KẾT QUẢ TỔNG HỢP & XỬ LÝ HỎI ĐÁP AI
   // =========================================================================
   function openModal(initialQuery = "") {
+    if (window.GeoExam?.isStrictExamRunning?.()) {
+      window.showAppToast?.("🔒 Đang trong chế độ Phòng Thi Không Atlat — nộp bài để mở Trợ lí AI.");
+      return;
+    }
     ensureModalDOM();
     const modal = document.getElementById("smart-assistant-modal");
     const input = document.getElementById("assistant-modal-input");

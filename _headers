@@ -28,12 +28,18 @@
 /vendor/*
   Cache-Control: public, max-age=604800
 
-# 4. HTML chính (Single-Page Application): Tuyệt đối không cache
+# 4. HTML chính & Service Worker: Tuyệt đối không cache
 /
   Cache-Control: no-cache, no-store, must-revalidate
 
 /index.html
   Cache-Control: no-cache, no-store, must-revalidate
+
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=3600, must-revalidate
 
 # 5. Global Security Headers (Khai báo duy nhất 1 lần cho mọi route, chống duplicate)
 /*
