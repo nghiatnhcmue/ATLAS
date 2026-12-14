@@ -1,18 +1,17 @@
 ﻿/**
  * GeoAtlas 2026 - Visitor Tracker & Student Attendance Engine
- * Ghi nhận lượt truy cập thời gian thực & điểm danh học tập (Offline-safe)
+ * Điểm danh và nhật kí mở trang. Mọi dữ liệu chỉ nằm trên trình duyệt của máy này, không gửi đi đâu.
  * © 2026 Thầy Nghĩa - THPT Chuyên
  */
 
 (function () {
   'use strict';
 
-  const STORAGE_KEY_VISITS = 'geoatlas_total_visits';
+  const STORAGE_KEY_VISITS = 'geoatlas_local_visits';
   const STORAGE_KEY_LOGS = 'geoatlas_access_logs';
   const STORAGE_KEY_USER = 'geoatlas_current_user';
   const STORAGE_KEY_REQUIRE_AUTH = 'geoatlas_require_auth';
   const PRESENCE_CHANNEL_NAME = 'geoatlas_presence_v1';
-  const BASELINE_VISITS = 2468; // Số lượt ban đầu thực tế
 
   const sessionId = 'sess_' + Math.random().toString(36).substring(2, 9) + '_' + Date.now();
   let presenceChannel = null;
@@ -51,12 +50,7 @@
     }
   }
 
-  // B-09: Escape HTML cho dữ liệu người dùng nhập trước khi render (chống stored XSS)
-  function escapeHtml(val) {
-    return String(val == null ? '' : val).replace(/[&<>"']/g, (c) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-  }
+  const escapeHtml = (value) => window.GeoUtils.escapeHtml(value);
 
   // 1. Quản lý Đang online (Real-time active presence)
   function getActiveSessions() {
@@ -91,70 +85,34 @@
   }
 
   function updateOnlineDisplay() {
-    const el = document.getElementById('visitor-online-count');
-    const popoverEl = document.getElementById('visitor-pop-online');
-    if (!el) return;
-
-    const sessions = getActiveSessions();
-    const localTabsCount = Math.max(1, Object.keys(sessions).length);
-
-    // B-08: chỉ đếm số phiên/tab thật (bỏ hằng số "trang trí" theo giờ hệ thống)
-    const calculatedOnline = localTabsCount;
-
-    el.textContent = calculatedOnline.toLocaleString('vi-VN');
-    if (popoverEl) popoverEl.textContent = `${calculatedOnline.toLocaleString('vi-VN')} phiên`;
+    const el = document.getElementById('visitor-pop-online');
+    if (el) el.textContent = `${Math.max(1, Object.keys(getActiveSessions()).length)} tab`;
   }
 
-  // 2. Quản lý Tổng lượt truy cập & Nhật ký (Total visits & Access logs)
-  async function recordVisit() {
-    let visits = BASELINE_VISITS;
+  // 2. Số lần mở trang và nhật kí trên máy này
+  function recordVisit() {
+    let visits = 0;
     try {
-      const stored = localStorage.getItem(STORAGE_KEY_VISITS);
-      if (stored) {
-        visits = parseInt(stored, 10) || BASELINE_VISITS;
-      }
-      // Chỉ tăng nếu là phiên mới (sessionStorage chưa đánh dấu)
+      // Khóa cũ chứa số khởi điểm 2.468 không có thật
+      localStorage.removeItem('geoatlas_total_visits');
+      visits = parseInt(localStorage.getItem(STORAGE_KEY_VISITS), 10) || 0;
       if (!sessionStorage.getItem('geoatlas_session_recorded')) {
         visits += 1;
         sessionStorage.setItem('geoatlas_session_recorded', '1');
         localStorage.setItem(STORAGE_KEY_VISITS, String(visits));
-
-        // Lưu nhật ký truy cập (tối đa 20 dòng gần nhất)
-        const rawLogs = localStorage.getItem(STORAGE_KEY_LOGS);
-        const logs = rawLogs ? JSON.parse(rawLogs) : [];
-        const user = getCurrentUser();
-        logs.unshift({
-          id: sessionId,
-          time: Date.now(),
-          device: getDeviceType(),
-          user: user ? user.name : 'Khách vãng lai'
-        });
-        localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs.slice(0, 20)));
-
-        // Tự động đồng bộ với Counter API công cộng nếu có kết nối mạng (hoàn toàn an toàn & bảo mật)
-        try {
-          fetch('https://api.counterapi.dev/v1/geoatlas_vn_2026/visits/up', { mode: 'cors' })
-            .then(res => res.json())
-            .then(data => {
-              if (data && typeof data.count === 'number' && data.count > 0) {
-                const combined = BASELINE_VISITS + data.count;
-                localStorage.setItem(STORAGE_KEY_VISITS, String(combined));
-                renderTotalVisits(combined);
-              }
-            })
-            .catch(() => {});
-        } catch (e) {}
+        addLog(getCurrentUser()?.name || 'Khách vãng lai');
       }
     } catch (e) {}
-
-    renderTotalVisits(visits);
+    const el = document.getElementById('visitor-pop-total');
+    if (el) el.textContent = `${window.GeoUtils.formatNumber(visits)} lượt`;
   }
 
-  function renderTotalVisits(count) {
-    const el = document.getElementById('visitor-total-count');
-    const popoverEl = document.getElementById('visitor-pop-total');
-    if (el) el.textContent = count.toLocaleString('vi-VN');
-    if (popoverEl) popoverEl.textContent = `${count.toLocaleString('vi-VN')} lượt`;
+  /** Thêm một dòng nhật kí, giữ 20 dòng gần nhất. */
+  function addLog(userLabel) {
+    let logs = [];
+    try { logs = JSON.parse(localStorage.getItem(STORAGE_KEY_LOGS)) || []; } catch (e) {}
+    logs.unshift({ id: sessionId, time: Date.now(), device: getDeviceType(), user: userLabel });
+    localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs.slice(0, 20)));
   }
 
   // 3. Quản lý Người dùng & Điểm danh (User profile & Google Auth)
@@ -232,15 +190,7 @@
     setCurrentUser(user);
 
     // Ghi nhận vào log
-    const rawLogs = localStorage.getItem(STORAGE_KEY_LOGS);
-    const logs = rawLogs ? JSON.parse(rawLogs) : [];
-    logs.unshift({
-      id: sessionId,
-      time: Date.now(),
-      device: getDeviceType(),
-      user: `${name} (${userClass || '12'})`
-    });
-    localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs.slice(0, 20)));
+    addLog(userClass ? `${name} (${userClass})` : name);
     renderRecentLogs();
   }
 
