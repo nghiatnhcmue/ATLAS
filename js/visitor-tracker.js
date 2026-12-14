@@ -214,9 +214,9 @@
         <li class="flex items-center justify-between py-1 border-b border-slate-100 dark:border-slate-800 last:border-0">
           <div class="truncate max-w-[140px]">
             <span class="font-medium text-slate-800 dark:text-slate-200">${escapeHtml(item.user || 'Khách vãng lai')}</span>
-            <span class="block text-[9px] text-slate-400">${escapeHtml(item.device)}</span>
+            <span class="block text-[11px] text-slate-400">${escapeHtml(item.device)}</span>
           </div>
-          <span class="text-[9px] text-slate-400 font-mono shrink-0">${formatDateTimeVN(item.time)}</span>
+          <span class="text-[11px] text-slate-400 font-mono shrink-0">${formatDateTimeVN(item.time)}</span>
         </li>
       `).join('');
     } catch (e) {}

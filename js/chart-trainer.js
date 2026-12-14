@@ -305,7 +305,7 @@ const ChartTrainer = (function () {
             <span>🔍</span>
             <span>Phân Tích Đề Bài 3 Bước (Chuẩn Sư Phạm Địa Lí):</span>
           </div>
-          <span class="text-[9px] px-2 py-0.5 rounded-full font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+          <span class="text-[11px] px-2 py-0.5 rounded-full font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
             Cẩm nang biểu đồ
           </span>
         </div>
@@ -313,39 +313,39 @@ const ChartTrainer = (function () {
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
           <!-- Bước 1: Mốc Năm -->
           <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-indigo-100 dark:border-slate-700 shadow-sm space-y-1">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               1. Số Mốc Năm
             </div>
             <div class="font-bold text-[11px] leading-snug text-slate-800 dark:text-slate-100">
               ${analysis.timeLabel}
             </div>
-            <div class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
               ${analysis.timeDetail}
             </div>
           </div>
 
           <!-- Bước 2: Đơn Vị Tính -->
           <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-indigo-100 dark:border-slate-700 shadow-sm space-y-1">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               2. Đơn Vị Tính
             </div>
             <div class="font-bold text-[11px] leading-snug text-slate-800 dark:text-slate-100">
               ${analysis.unitLabel}
             </div>
-            <div class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
               ${analysis.unitDetail}
             </div>
           </div>
 
           <!-- Bước 3: Tổng 100% -->
           <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-indigo-100 dark:border-slate-700 shadow-sm space-y-1">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               3. Tổng Thành Phần
             </div>
             <div class="font-bold text-[11px] leading-snug text-slate-800 dark:text-slate-100">
               ${analysis.sumLabel}
             </div>
-            <div class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
               ${analysis.sumDetail}
             </div>
           </div>
@@ -367,7 +367,7 @@ const ChartTrainer = (function () {
     const headersHtml = headers.map(h => `<th class="px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-center whitespace-nowrap">${h}</th>`).join("");
     const rowsHtml = rows.map(r => {
       const cells = (r.values || []).map(v => `<td class="px-3 py-2 text-xs font-mono tabular-nums text-slate-800 dark:text-slate-200 border-b border-slate-100 dark:border-slate-800 text-center whitespace-nowrap">${v === null ? '…' : formatNumber(v, 3)}</td>`).join("");
-      return `<tr><td class="px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 min-w-[130px] max-w-[200px] whitespace-normal">${r.name} ${r.unit ? `<span class="text-[10px] text-slate-400 font-normal">(${r.unit})</span>` : ''}</td>${cells}</tr>`;
+      return `<tr><td class="px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 min-w-[130px] max-w-[200px] whitespace-normal">${r.name} ${r.unit ? `<span class="text-[11px] text-slate-400 font-normal">(${r.unit})</span>` : ''}</td>${cells}</tr>`;
     }).join("");
 
     // Phân nhánh giao diện: Câu hỏi trắc nghiệm Đúng/Sai 4 mệnh đề vs Chọn biểu đồ đơn
@@ -381,8 +381,8 @@ const ChartTrainer = (function () {
     }
 
     const typeBadge = isTrueFalse 
-      ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">Format 2026: Đúng/Sai 4 Ý</span>`
-      : `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">6 Dạng Biểu Đồ Trọng Tâm</span>`;
+      ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-full whitespace-nowrap shrink-0 bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">Format 2026: Đúng/Sai 4 Ý</span>`
+      : `<span class="px-2 py-0.5 text-[11px] font-bold rounded-full whitespace-nowrap shrink-0 bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">6 dạng trọng tâm</span>`;
 
     container.innerHTML = `
       <div class="space-y-4">
@@ -482,20 +482,20 @@ const ChartTrainer = (function () {
           const isAmbiguous = checkAmbiguousCase(q, c.key).isAmbiguous;
           if (isOptimal) {
             buttonStyle = "border-emerald-600 bg-emerald-50/80 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 ring-2 ring-emerald-500/20 shadow-sm";
-            badgeHtml = `<span class="choice-tag text-[9px] px-1.5 py-0.5 rounded-full font-bold shrink-0 bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200">Chuẩn</span>`;
+            badgeHtml = `<span class="choice-tag text-[11px] px-1.5 py-0.5 rounded-full font-bold shrink-0 bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200">Chuẩn</span>`;
           } else if (isAmbiguous) {
             buttonStyle = "border-amber-600 bg-amber-50/80 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 ring-2 ring-amber-500/20 shadow-sm";
-            badgeHtml = `<span class="choice-tag text-[9px] px-1.5 py-0.5 rounded-full font-bold shrink-0 bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">Hợp lệ</span>`;
+            badgeHtml = `<span class="choice-tag text-[11px] px-1.5 py-0.5 rounded-full font-bold shrink-0 bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">Hợp lệ</span>`;
           } else {
             buttonStyle = "border-rose-600 bg-rose-50/80 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 ring-2 ring-rose-500/20 shadow-sm";
-            badgeHtml = `<span class="choice-tag text-[9px] px-1.5 py-0.5 rounded-full font-bold shrink-0 bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200">Chưa chuẩn</span>`;
+            badgeHtml = `<span class="choice-tag text-[11px] px-1.5 py-0.5 rounded-full font-bold shrink-0 bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200">Chưa chuẩn</span>`;
           }
         } else {
-          badgeHtml = `<span class="choice-tag text-[9px] px-1.5 py-0.5 rounded-full font-medium shrink-0 bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">Thử</span>`;
+          badgeHtml = `<span class="choice-tag text-[11px] px-1.5 py-0.5 rounded-full font-medium shrink-0 bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">Thử</span>`;
         }
       } else {
         // BUG-11: Chưa chọn -> Không lộ đáp án trước khi học sinh chọn
-        badgeHtml = `<span class="choice-tag text-[9px] px-1.5 py-0.5 rounded-full font-medium shrink-0 bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">Chọn</span>`;
+        badgeHtml = `<span class="choice-tag text-[11px] px-1.5 py-0.5 rounded-full font-medium shrink-0 bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">Chọn</span>`;
       }
 
       return `
@@ -505,13 +505,13 @@ const ChartTrainer = (function () {
           class="chart-choice-btn p-2.5 rounded-xl border text-xs font-semibold transition flex flex-col justify-between ${buttonStyle}"
         >
           <div class="flex items-center justify-between w-full">
-            <span class="flex items-center space-x-1.5 font-bold truncate">
+            <span class="flex items-center space-x-1.5 font-bold min-w-0">
               <span class="text-sm">${c.icon}</span>
-              <span class="truncate">${c.label}</span>
+              <span class="text-left leading-tight">${c.label}</span>
             </span>
             ${badgeHtml}
           </div>
-          <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 truncate text-left font-normal">
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate text-left font-normal">
             ${c.sublabel}
           </div>
         </button>
@@ -539,7 +539,7 @@ const ChartTrainer = (function () {
             <span class="text-xs font-bold text-slate-700 dark:text-slate-300">
               Chọn 1 trong 6 dạng biểu đồ (Bấm để vẽ thử & phản biện):
             </span>
-            <span class="text-[10px] text-blue-600 dark:text-blue-400 font-semibold">
+            <span class="text-[11px] text-blue-600 dark:text-blue-400 font-semibold">
               Thử & Sai Trực Quan
             </span>
           </div>
@@ -816,7 +816,7 @@ const ChartTrainer = (function () {
           <p class="text-xs leading-relaxed bg-white/80 dark:bg-slate-900/80 p-2.5 rounded-lg border border-emerald-200 dark:border-emerald-900 text-slate-800 dark:text-slate-200 font-medium">
             ${q.pedagogical_explanation || 'Lựa chọn hoàn toàn phù hợp với yêu cầu từ khóa đề bài và cấu trúc bảng số liệu.'}
           </p>
-          <div class="flex items-center justify-between text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold px-1">
+          <div class="flex items-center justify-between text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold px-1">
             <span>💡 Chuẩn kiến thức: Trích dẫn quy tắc cẩm nang Biểu đồ Địa lí THPT</span>
             <span class="font-mono bg-emerald-200/60 dark:bg-emerald-900/60 px-1.5 py-0.5 rounded">Đúng quy chuẩn</span>
           </div>
@@ -834,14 +834,14 @@ const ChartTrainer = (function () {
                   ${getChartLabel(selectedType)}: ${ambig.title}
                 </h4>
               </div>
-              <span class="text-[9px] px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
+              <span class="text-[11px] px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
                 Chấp nhận được
               </span>
             </div>
             <p class="text-xs leading-relaxed bg-white/80 dark:bg-slate-900/80 p-2.5 rounded-lg border border-amber-200 dark:border-amber-900 text-slate-800 dark:text-slate-200 font-medium">
               ${ambig.explanation}
             </p>
-            <div class="flex items-center justify-between text-[10px] text-amber-800 dark:text-amber-400 font-semibold px-1">
+            <div class="flex items-center justify-between text-[11px] text-amber-800 dark:text-amber-400 font-semibold px-1">
               <span>💡 Căn cứ: Tài liệu biểu đồ.docx & Thực tế chấm thi tốt nghiệp THPT</span>
               <span class="font-mono bg-amber-200/60 dark:bg-amber-900/60 px-1.5 py-0.5 rounded">Điểm bảo lưu</span>
             </div>
@@ -859,14 +859,14 @@ const ChartTrainer = (function () {
                 ${getChartLabel(selectedType)}: Chưa tối ưu hoặc Sai quy tắc vẽ!
               </h4>
             </div>
-            <span class="text-[9px] px-2 py-0.5 rounded-full font-bold bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300">
+            <span class="text-[11px] px-2 py-0.5 rounded-full font-bold bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300">
               Cần sửa đổi
             </span>
           </div>
           <p class="text-xs leading-relaxed bg-white/80 dark:bg-slate-900/80 p-2.5 rounded-lg border border-rose-200 dark:border-rose-900 text-slate-800 dark:text-slate-200 font-medium">
             ${critique}
           </p>
-          <div class="text-[10px] text-rose-800 dark:text-rose-300 font-medium flex items-center space-x-1.5 pt-0.5">
+          <div class="text-[11px] text-rose-800 dark:text-rose-300 font-medium flex items-center space-x-1.5 pt-0.5">
             <span>👉</span>
             <span>Hãy nhìn biểu đồ vừa vẽ bên trái để thấy rõ sự bất hợp lý về mặt hình học và tỉ xích!</span>
           </div>
@@ -962,6 +962,11 @@ const ChartTrainer = (function () {
 
     const modernColors = ['#2563EB', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#EF4444', '#14B8A6'];
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+    // Nhãn hình quạt: một hình thì ghi tên và phần trăm; nhiều hình thì chỉ ghi phần trăm (tên đã có ở chú giải), tránh bị cắt chữ
+    const pieLabel = showName => ({
+      formatter: p => `${showName ? p.name + "\n" : ""}${formatNumber(p.percent, 1)}%`,
+      lineHeight: 15, fontSize: showName ? 11 : 12, fontWeight: showName ? "normal" : "bold", fontFamily: 'Be Vietnam Pro', color: textColor
+    });
 
     let option = {
       color: modernColors,
@@ -1175,7 +1180,7 @@ const ChartTrainer = (function () {
           avoidLabelOverlap: true,
           labelLine: { length: 8, length2: 12 },
           data: rows.map(r => ({ name: r.name, value: r.values[0] || 0 })),
-          label: { formatter: p => `${p.name}: ${formatNumber(p.percent, 1)}%`, fontSize: 11, fontFamily: 'Be Vietnam Pro', color: textColor }
+          label: pieLabel(true)
         }];
       } else if (numYears === 2) {
         // Số liệu gốc: bán kính tỉ lệ với căn bậc hai của quy mô. Số liệu %: không biết quy mô nên vẽ bằng nhau.
@@ -1209,7 +1214,7 @@ const ChartTrainer = (function () {
             avoidLabelOverlap: true,
             labelLine: { length: 6, length2: 10 },
             data: rows.map(r => ({ name: r.name, value: r.values[0] || 0 })),
-            label: { formatter: p => `${p.name}: ${formatNumber(p.percent, 1)}%`, fontSize: 10, fontFamily: 'Be Vietnam Pro', color: textColor }
+            label: pieLabel(false)
           },
           {
             name: categories[1],
@@ -1219,7 +1224,7 @@ const ChartTrainer = (function () {
             avoidLabelOverlap: true,
             labelLine: { length: 6, length2: 10 },
             data: rows.map(r => ({ name: r.name, value: r.values[1] || 0 })),
-            label: { formatter: p => `${p.name}: ${formatNumber(p.percent, 1)}%`, fontSize: 10, fontFamily: 'Be Vietnam Pro', color: textColor }
+            label: pieLabel(false)
           }
         ];
       } else if (numYears === 3) {
@@ -1256,7 +1261,7 @@ const ChartTrainer = (function () {
             avoidLabelOverlap: true,
             labelLine: { length: 4, length2: 8 },
             data: rows.map(r => ({ name: r.name, value: r.values[0] || 0 })),
-            label: { formatter: p => `${formatNumber(p.percent, 1)}%`, fontSize: 10, color: textColor }
+            label: { formatter: p => `${formatNumber(p.percent, 1)}%`, fontSize: 11, color: textColor }
           },
           {
             name: categories[1],
@@ -1266,7 +1271,7 @@ const ChartTrainer = (function () {
             avoidLabelOverlap: true,
             labelLine: { length: 4, length2: 8 },
             data: rows.map(r => ({ name: r.name, value: r.values[1] || 0 })),
-            label: { formatter: p => `${formatNumber(p.percent, 1)}%`, fontSize: 10, color: textColor }
+            label: { formatter: p => `${formatNumber(p.percent, 1)}%`, fontSize: 11, color: textColor }
           },
           {
             name: categories[2],
@@ -1276,7 +1281,7 @@ const ChartTrainer = (function () {
             avoidLabelOverlap: true,
             labelLine: { length: 4, length2: 8 },
             data: rows.map(r => ({ name: r.name, value: r.values[2] || 0 })),
-            label: { formatter: p => `${formatNumber(p.percent, 1)}%`, fontSize: 10, color: textColor }
+            label: { formatter: p => `${formatNumber(p.percent, 1)}%`, fontSize: 11, color: textColor }
           }
         ];
       } else {
@@ -1394,7 +1399,7 @@ const ChartTrainer = (function () {
 
     const cardsHtml = keywordGuide.map(item => {
       const kws = (item.golden_keywords || []).map(k => `
-        <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 mr-1 mb-1 border border-blue-200 dark:border-blue-800">
+        <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 mr-1 mb-1 border border-blue-200 dark:border-blue-800">
           "${k}"
         </span>
       `).join("");
@@ -1406,29 +1411,29 @@ const ChartTrainer = (function () {
               <span class="text-base">${getChartIcon(item.chart_type)}</span>
               <span>${item.chart_name}</span>
             </h4>
-            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            <span class="text-[11px] px-2 py-0.5 rounded-full font-bold bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
               ${item.time_rule}
             </span>
           </div>
 
           <div>
-            <span class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Từ Khóa Vàng Nhận Dạng:</span>
+            <span class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Từ Khóa Vàng Nhận Dạng:</span>
             <div class="flex flex-wrap">${kws}</div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
             <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-              <span class="text-[10px] font-bold text-slate-400 block">Đơn vị thường gặp:</span>
+              <span class="text-[11px] font-bold text-slate-400 block">Đơn vị thường gặp:</span>
               <span class="text-slate-700 dark:text-slate-200 font-medium">${(item.typical_units || []).join(", ") || "N/A"}</span>
             </div>
             <div class="p-2 rounded-lg bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60">
-              <span class="text-[10px] font-bold text-amber-700 dark:text-amber-400 block">Bẫy THPT cần tránh:</span>
-              <span class="text-amber-900 dark:text-amber-200 font-medium text-[10px] leading-tight block">${item.critical_traps}</span>
+              <span class="text-[11px] font-bold text-amber-700 dark:text-amber-400 block">Bẫy THPT cần tránh:</span>
+              <span class="text-amber-900 dark:text-amber-200 font-medium text-[11px] leading-tight block">${item.critical_traps}</span>
             </div>
           </div>
 
           ${item.example_prompt ? `
-            <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 text-[10px] text-slate-600 dark:text-slate-300">
+            <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300">
               <span class="font-bold text-slate-800 dark:text-slate-200">Ví dụ chuẩn SGK & Atlat: </span>
               ${item.example_prompt}
             </div>
@@ -1973,12 +1978,12 @@ const ChartTrainer = (function () {
               <span>📷</span>
               <span>Tải Ảnh Bảng Số Liệu & Gợi Ý Dạng Biểu Đồ</span>
             </h3>
-            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/30">
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/30">
               Sư Phạm THPT 2026
             </span>
           </div>
           <p class="text-[11px] text-emerald-100 leading-relaxed">
-            Chụp hoặc tải ảnh đề bài, bảng số liệu (kéo thả hoặc nhấn <kbd class="px-1.5 py-0.5 bg-white/20 rounded font-mono text-[10px] font-bold">Ctrl+V</kbd> để dán ảnh chụp màn hình). Máy đọc chữ ngay trên trình duyệt, cần có mạng ở lần đầu. Nhớ so lại số liệu với ảnh trước khi dùng.
+            Chụp hoặc tải ảnh đề bài, bảng số liệu (kéo thả hoặc nhấn <kbd class="px-1.5 py-0.5 bg-white/20 rounded font-mono text-[11px] font-bold">Ctrl+V</kbd> để dán ảnh chụp màn hình). Máy đọc chữ ngay trên trình duyệt, cần có mạng ở lần đầu. Nhớ so lại số liệu với ảnh trước khi dùng.
           </p>
         </div>
 
@@ -1989,7 +1994,7 @@ const ChartTrainer = (function () {
               <span>🖼️</span>
               <span>Tải Lên Hoặc Dán Ảnh Chụp Đề Bài / Bảng Số Liệu:</span>
             </span>
-            <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Ctrl+V Dán Nhanh</span>
+            <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">Ctrl+V Dán Nhanh</span>
           </div>
 
           <!-- Dropzone -->
@@ -2001,6 +2006,7 @@ const ChartTrainer = (function () {
             <input 
               type="file" 
               id="table-image-file-input" 
+              aria-label="Chọn ảnh chụp bảng số liệu"
               accept="image/*" 
               capture="environment"
               class="hidden" 
@@ -2013,7 +2019,7 @@ const ChartTrainer = (function () {
               <div class="text-xs font-bold text-slate-800 dark:text-slate-200">
                 Bấm để chọn ảnh từ máy / điện thoại, hoặc kéo thả vào đây
               </div>
-              <p class="text-[10px] text-slate-400 mt-0.5">
+              <p class="text-[11px] text-slate-400 mt-0.5">
                 Hỗ trợ PNG, JPG, WebP hoặc Chụp ảnh trực tiếp từ Camera điện thoại
               </p>
             </div>
@@ -2023,29 +2029,29 @@ const ChartTrainer = (function () {
         <!-- 4 đề mẫu tự soạn: số liệu có sẵn, không qua OCR -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold uppercase text-slate-400">Thử Nhanh Với Đề Mẫu Tự Soạn:</span>
-            <span class="text-[9px] text-slate-400">Số liệu minh họa</span>
+            <span class="text-[11px] font-bold uppercase text-slate-400">Thử Nhanh Với Đề Mẫu Tự Soạn:</span>
+            <span class="text-[11px] text-slate-400">Số liệu minh họa</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
-            <button onclick="ChartTrainer.loadExamImagePreset(1)" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-[10px] font-semibold text-slate-700 dark:text-slate-300 text-left transition shadow-sm flex flex-col justify-between">
+            <button onclick="ChartTrainer.loadExamImagePreset(1)" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-300 text-left transition shadow-sm flex flex-col justify-between">
               <span class="font-bold text-emerald-600 dark:text-emerald-400">📷 Đề 1</span>
               <span class="truncate">Cơ cấu 4 năm</span>
-              <span class="text-[9px] text-slate-400">→ Biểu đồ Miền</span>
+              <span class="text-[11px] text-slate-400">→ Biểu đồ Miền</span>
             </button>
-            <button onclick="ChartTrainer.loadExamImagePreset(2)" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-[10px] font-semibold text-slate-700 dark:text-slate-300 text-left transition shadow-sm flex flex-col justify-between">
+            <button onclick="ChartTrainer.loadExamImagePreset(2)" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-300 text-left transition shadow-sm flex flex-col justify-between">
               <span class="font-bold text-blue-600 dark:text-blue-400">📷 Đề 2</span>
               <span class="truncate">Tốc độ tăng trưởng</span>
-              <span class="text-[9px] text-slate-400">→ Biểu đồ Đường</span>
+              <span class="text-[11px] text-slate-400">→ Biểu đồ Đường</span>
             </button>
-            <button onclick="ChartTrainer.loadExamImagePreset(3)" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-slate-700 text-[10px] font-semibold text-slate-700 dark:text-slate-300 text-left transition shadow-sm flex flex-col justify-between">
+            <button onclick="ChartTrainer.loadExamImagePreset(3)" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-300 text-left transition shadow-sm flex flex-col justify-between">
               <span class="font-bold text-amber-600 dark:text-amber-400">📷 Đề 3</span>
               <span class="truncate">Quy mô & cơ cấu 2 năm</span>
-              <span class="text-[9px] text-slate-400">→ Biểu đồ Tròn</span>
+              <span class="text-[11px] text-slate-400">→ Biểu đồ Tròn</span>
             </button>
-            <button onclick="ChartTrainer.loadExamImagePreset(4)" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-purple-50 dark:hover:bg-slate-700 text-[10px] font-semibold text-slate-700 dark:text-slate-300 text-left transition shadow-sm flex flex-col justify-between">
+            <button onclick="ChartTrainer.loadExamImagePreset(4)" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-purple-50 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-300 text-left transition shadow-sm flex flex-col justify-between">
               <span class="font-bold text-purple-600 dark:text-purple-400">📷 Đề 4</span>
               <span class="truncate">Khác 2 đơn vị</span>
-              <span class="text-[9px] text-slate-400">→ Kết Hợp</span>
+              <span class="text-[11px] text-slate-400">→ Kết Hợp</span>
             </button>
           </div>
         </div>
@@ -2058,7 +2064,7 @@ const ChartTrainer = (function () {
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 scanning-pulse shrink-0"></span>
                 <span id="ocr-status-badge" role="status" class="text-emerald-300">${escapeHtml(currentScanningStatus || 'Đã nạp ảnh.')}</span>
               </span>
-              <button onclick="ChartTrainer.clearUploadedImage()" title="Đổi ảnh khác" class="text-slate-300 hover:text-white px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold transition shrink-0">
+              <button onclick="ChartTrainer.clearUploadedImage()" title="Đổi ảnh khác" class="text-slate-300 hover:text-white px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-bold transition shrink-0">
                 ✕ Đổi ảnh khác
               </button>
             </div>
@@ -2070,9 +2076,9 @@ const ChartTrainer = (function () {
 
         <!-- Ô nhập yêu cầu đề bài (Từ khóa nhận biết) -->
         <div class="space-y-1">
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-between">
+          <label for="custom-table-prompt" class="block text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-between">
             <span>Yêu cầu đề bài (Từ khóa nhận biết bóc tách từ ảnh):</span>
-            <span class="text-[10px] text-slate-400 font-normal">Có thể chỉnh sửa</span>
+            <span class="text-[11px] text-slate-400 font-normal">Có thể chỉnh sửa</span>
           </label>
           <input 
             type="text" 
@@ -2085,15 +2091,15 @@ const ChartTrainer = (function () {
         <!-- Ô dán bảng dữ liệu (Bóc tách từ ảnh hoặc copy từ Word / Excel) -->
         <div class="space-y-1">
           <div class="flex items-center justify-between">
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
+            <label for="custom-table-data" class="block text-xs font-bold text-slate-700 dark:text-slate-300">
               Nội dung bảng số liệu trích xuất:
             </label>
-            <span class="text-[10px] text-slate-400">Hỗ trợ Tab, Phẩy, Khoảng trắng</span>
+            <span class="text-[11px] text-slate-400">Hỗ trợ Tab, Phẩy, Khoảng trắng</span>
           </div>
           <textarea 
             id="custom-table-data" 
             rows="5"
-            placeholder="Năm&#9;2015&#9;2018&#9;2021&#9;2024&#10;Nông nghiệp (%)&#9;17.0&#9;15.5&#9;13.2&#9;11.8&#10;Công nghiệp (%)&#9;36.7&#9;37.2&#9;38.1&#9;37.6&#10;Dịch vụ (%)&#9;46.3&#9;47.3&#9;48.7&#9;50.6"
+            placeholder="Năm&#9;2015&#9;2018&#9;2021&#9;2024&#10;Nông nghiệp (%)&#9;17,0&#9;15,5&#9;13,2&#9;11,8&#10;Công nghiệp (%)&#9;36,7&#9;37,2&#9;38,1&#9;37,6&#10;Dịch vụ (%)&#9;46,3&#9;47,3&#9;48,7&#9;50,6"
             class="w-full p-2.5 text-xs font-mono rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-inner"
           ></textarea>
         </div>
@@ -2459,11 +2465,11 @@ const ChartTrainer = (function () {
           }"
         >
           <div class="flex items-center justify-between w-full">
-            <span class="flex items-center space-x-1.5 font-bold truncate">
+            <span class="flex items-center space-x-1.5 font-bold min-w-0">
               <span>${c.icon}</span>
-              <span class="truncate">${c.label}</span>
+              <span class="text-left leading-tight">${c.label}</span>
             </span>
-            <span class="text-[9px] px-1.5 py-0.5 rounded-full font-bold ${
+            <span class="text-[11px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ${
               isOptimal 
                 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' 
                 : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
@@ -2471,7 +2477,7 @@ const ChartTrainer = (function () {
               ${isOptimal ? 'Tối ưu' : 'Thử'}
             </span>
           </div>
-          <div class="text-[10px] text-slate-400 mt-1 truncate text-left font-normal">
+          <div class="text-[11px] text-slate-400 mt-1 truncate text-left font-normal">
             ${c.sublabel}
           </div>
         </button>
@@ -2487,11 +2493,11 @@ const ChartTrainer = (function () {
               <span class="text-base">🏆</span>
               <span>GỢI Ý: ${q.optimal_chart_name.toUpperCase()}</span>
             </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 dark:bg-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-800">
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 dark:bg-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-800">
               ${q.basis}
             </span>
           </div>
-          <p class="text-xs leading-relaxed text-slate-800 dark:text-slate-200 bg-white/90 dark:bg-slate-900/90 p-2.5 rounded-lg border border-emerald-200 dark:border-emerald-900 font-medium shadow-2xs">
+          <p class="text-xs leading-relaxed text-slate-800 dark:text-slate-200 bg-white/90 dark:bg-slate-900/90 p-2.5 rounded-lg border border-emerald-200 dark:border-emerald-900 font-medium shadow-sm">
             ${q.pedagogical_explanation}
           </p>
           ${q.warnings.length ? `
@@ -2506,8 +2512,8 @@ const ChartTrainer = (function () {
         <!-- 6 Nút chuyển đổi thử nghiệm đồ thị ECharts -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold uppercase text-slate-400">Thử Vẽ & Đọc Phản Biện 6 Dạng Biểu Đồ:</span>
-            <span class="text-[10px] text-slate-400">Bấm để xem đồ thị</span>
+            <span class="text-[11px] font-bold uppercase text-slate-400">Thử Vẽ & Đọc Phản Biện 6 Dạng Biểu Đồ:</span>
+            <span class="text-[11px] text-slate-400">Bấm để xem đồ thị</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
             ${buttonsHtml}

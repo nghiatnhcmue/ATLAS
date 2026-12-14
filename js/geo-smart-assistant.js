@@ -831,7 +831,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
   function copyAIResponse(btn) {
     try {
       const container = btn ? btn.closest('.p-4') : null;
-      const textEl = container ? container.querySelector('.prose') : null;
+      const textEl = container ? container.querySelector('.assistant-answer') : null;
       const text = textEl ? textEl.innerText : '';
       if (text && navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
@@ -868,7 +868,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
     modal.setAttribute("aria-label", "Trợ lí Địa lí");
-    modal.className = "hidden fixed inset-0 z-[9500] bg-slate-950/75 backdrop-blur-md flex items-start justify-center pt-8 sm:pt-14 p-3 sm:p-4 animate-in fade-in duration-200";
+    modal.className = "hidden fixed inset-0 z-[9500] bg-slate-950/75 backdrop-blur-md flex items-start justify-center pt-8 sm:pt-14 p-3 sm:p-4";
     modal.innerHTML = `
       <div class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[88vh]">
         <!-- Header Thanh Nhập Liệu Thông Minh -->
@@ -936,7 +936,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
         </div>
 
         <!-- Các thẻ gợi ý mẫu (Quick Tags) -->
-        <div class="px-3.5 sm:px-4 py-2 border-b border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 flex items-center space-x-1.5 overflow-x-auto no-scrollbar shrink-0 text-[10px] sm:text-[11px]">
+        <div class="px-3.5 sm:px-4 py-2 border-b border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 flex items-center space-x-1.5 overflow-x-auto no-scrollbar shrink-0 text-[11px] sm:text-[11px]">
           <span class="text-slate-400 font-bold shrink-0">Gợi ý nhanh:</span>
           <button onclick="GeoSmartAssistant.setSearch('thể hiện tốc độ tăng trưởng lúa qua 4 năm')" class="px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900 shrink-0 hover:bg-blue-100 font-medium transition">📈 Tốc độ tăng trưởng</button>
           <button onclick="GeoSmartAssistant.setSearch('quy mô và cơ cấu từ năm 2018 đến 2024')" class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900 shrink-0 hover:bg-indigo-100 font-medium transition">📊 Quy mô & cơ cấu</button>
@@ -1030,7 +1030,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
     modal.setAttribute("aria-label", "Cấu hình Gemini AI");
-    modal.className = "hidden fixed inset-0 z-[9600] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200";
+    modal.className = "hidden fixed inset-0 z-[9600] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4";
     modal.innerHTML = `
       <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
         <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
@@ -1069,7 +1069,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
             </select>
           </div>
 
-          <div class="text-[10px] text-slate-500 dark:text-slate-400">
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">
             👉 Chưa có khóa? Nhận miễn phí trong 30 giây tại: <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="text-indigo-600 dark:text-indigo-400 font-bold underline">Google AI Studio ↗</a>
           </div>
         </div>
@@ -1287,9 +1287,9 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
           <div class="text-xs font-bold text-indigo-700 dark:text-indigo-300 flex items-center space-x-1.5">
             <span>🧠</span> <span>Lời Giải Chuyên Gia Google Gemini AI</span>
           </div>
-          <span class="text-[9px] px-2 py-0.5 rounded-full bg-indigo-600 text-white font-mono font-bold">${geminiModel}</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-600 text-white font-mono font-bold">${geminiModel}</span>
         </div>
-        <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed prose prose-sm dark:prose-invert max-w-none space-y-2">
+        <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed assistant-answer space-y-2">
           ${renderMarkdown(res.text)}
         </div>
         <p class="text-[11px] text-slate-500 dark:text-slate-400">AI có thể sai. Hãy đối chiếu số liệu với Atlat và sách giáo khoa.</p>
@@ -1363,7 +1363,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
               <span>🎓</span>
               <span>Kiến Thức Trọng Tâm THPT</span>
             </span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-600 text-white shadow-sm">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-600 text-white shadow-sm">
               AI Sư Phạm Tự Động
             </span>
           </div>
@@ -1385,7 +1385,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
               <span>${c.icon}</span>
               <span>1. Quy Tắc Biểu Đồ & Chẩn Đoán Đề Thi</span>
             </span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shadow-sm">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white shadow-sm">
               Khuyên dùng: ${c.name.split('(')[0].trim()}
             </span>
           </div>
@@ -1440,7 +1440,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
               <span>📍</span>
               <span>2. Định Vị Bản Đồ Số GIS & Dữ Liệu Thực Tế</span>
             </span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white shadow-sm">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shadow-sm">
               ${top.category}
             </span>
           </div>
@@ -1448,7 +1448,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
           <div class="bg-white/80 dark:bg-slate-800/80 p-3 rounded-lg border border-emerald-100 dark:border-emerald-900/40 space-y-1.5 text-xs">
             <div class="font-bold text-slate-900 dark:text-white text-sm flex items-center space-x-2">
               <span>${top.name}</span>
-              <span class="font-mono text-[10px] text-slate-400 font-normal">(${top.lat.toFixed(4)}°B, ${top.lng.toFixed(4)}°Đ)</span>
+              <span class="font-mono text-[11px] text-slate-400 font-normal">(${top.lat.toFixed(4).replace(".", ",")}°B, ${top.lng.toFixed(4).replace(".", ",")}°Đ)</span>
             </div>
             <div class="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
               ${top.highlights}
@@ -1485,7 +1485,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
               <span>📖</span>
               <span>3. Chỉ Dẫn Trang Atlat Địa Lí Việt Nam (Bản In Chuẩn)</span>
             </span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-600 text-white shadow-sm">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-600 text-white shadow-sm">
               Trang ${primaryPage}
             </span>
           </div>
@@ -1581,7 +1581,7 @@ Nếu không chắc về một số liệu thì nói rõ là cần tra lại, kh
         .setContent(`
           <div class="p-2 space-y-1">
             <div class="font-bold text-xs text-blue-700 dark:text-blue-300">${escapeHtml(name)}</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">${lat.toFixed(4)}°B, ${lng.toFixed(4)}°Đ</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">${lat.toFixed(4).replace(".", ",")}°B, ${lng.toFixed(4).replace(".", ",")}°Đ</div>
           </div>
         `)
         .openOn(map);

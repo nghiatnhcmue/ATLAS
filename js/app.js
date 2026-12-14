@@ -169,7 +169,7 @@ window.showOfflineToast = function () {
     <span class="text-base">🛡️</span>
     <div>
       <div class="font-bold">Đang chạy Chế độ Dự phòng Nội tuyến (Tier 3 Seed Data)</div>
-      <div class="text-[10px] text-amber-100 font-normal">Toàn bộ 3 phân hệ hoạt động 100% trơn tru không cần kết nối mạng.</div>
+      <div class="text-[11px] text-amber-100 font-normal">Toàn bộ 3 phân hệ hoạt động 100% trơn tru không cần kết nối mạng.</div>
     </div>
     <button onclick="this.parentElement.remove()" class="ml-2 hover:bg-amber-600 rounded-lg p-1 text-white">✕</button>
   `;

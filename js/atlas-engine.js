@@ -367,269 +367,6 @@ const AtlasEngine = (function () {
     }
   };
 
-  // Tra cứu Đơn vị Hành chính cấp Quận / Huyện / Thị xã (Upgrade 5 Drill-down)
-  const PROVINCE_DISTRICTS = {
-    "Hà Nội": {
-      total: 30,
-      desc: "12 Quận, 1 Thị xã, 17 Huyện",
-      units: [
-        { name: "Ba Đình", type: "Quận" }, { name: "Hoàn Kiếm", type: "Quận" }, { name: "Tây Hồ", type: "Quận" },
-        { name: "Long Biên", type: "Quận" }, { name: "Cầu Giấy", type: "Quận" }, { name: "Đống Đa", type: "Quận" },
-        { name: "Hai Bà Trưng", type: "Quận" }, { name: "Hoàng Mai", type: "Quận" }, { name: "Thanh Xuân", type: "Quận" },
-        { name: "Nam Từ Liêm", type: "Quận" }, { name: "Bắc Từ Liêm", type: "Quận" }, { name: "Hà Đông", type: "Quận" },
-        { name: "Sơn Tây", type: "Thị xã" },
-        { name: "Ba Vì", type: "Huyện" }, { name: "Chương Mỹ", type: "Huyện" }, { name: "Đan Phượng", type: "Huyện" },
-        { name: "Đông Anh", type: "Huyện" }, { name: "Gia Lâm", type: "Huyện" }, { name: "Hoài Đức", type: "Huyện" },
-        { name: "Mê Linh", type: "Huyện" }, { name: "Mỹ Đức", type: "Huyện" }, { name: "Phú Xuyên", type: "Huyện" },
-        { name: "Phúc Thọ", type: "Huyện" }, { name: "Quốc Oai", type: "Huyện" }, { name: "Sóc Sơn", type: "Huyện" },
-        { name: "Thạch Thất", type: "Huyện" }, { name: "Thanh Oai", type: "Huyện" }, { name: "Thanh Trì", type: "Huyện" },
-        { name: "Thường Tín", type: "Huyện" }, { name: "Ứng Hòa", type: "Huyện" }
-      ]
-    },
-    "Thành phố Hà Nội": {
-      total: 30,
-      desc: "12 Quận, 1 Thị xã, 17 Huyện",
-      units: [
-        { name: "Ba Đình", type: "Quận" }, { name: "Hoàn Kiếm", type: "Quận" }, { name: "Tây Hồ", type: "Quận" },
-        { name: "Long Biên", type: "Quận" }, { name: "Cầu Giấy", type: "Quận" }, { name: "Đống Đa", type: "Quận" },
-        { name: "Hai Bà Trưng", type: "Quận" }, { name: "Hoàng Mai", type: "Quận" }, { name: "Thanh Xuân", type: "Quận" },
-        { name: "Nam Từ Liêm", type: "Quận" }, { name: "Bắc Từ Liêm", type: "Quận" }, { name: "Hà Đông", type: "Quận" },
-        { name: "Sơn Tây", type: "Thị xã" },
-        { name: "Ba Vì", type: "Huyện" }, { name: "Chương Mỹ", type: "Huyện" }, { name: "Đan Phượng", type: "Huyện" },
-        { name: "Đông Anh", type: "Huyện" }, { name: "Gia Lâm", type: "Huyện" }, { name: "Hoài Đức", type: "Huyện" },
-        { name: "Mê Linh", type: "Huyện" }, { name: "Mỹ Đức", type: "Huyện" }, { name: "Phú Xuyên", type: "Huyện" },
-        { name: "Phúc Thọ", type: "Huyện" }, { name: "Quốc Oai", type: "Huyện" }, { name: "Sóc Sơn", type: "Huyện" },
-        { name: "Thạch Thất", type: "Huyện" }, { name: "Thanh Oai", type: "Huyện" }, { name: "Thanh Trì", type: "Huyện" },
-        { name: "Thường Tín", type: "Huyện" }, { name: "Ứng Hòa", type: "Huyện" }
-      ]
-    },
-    "TP. Hồ Chí Minh": {
-      total: 22,
-      desc: "16 Quận, 1 Thành phố, 5 Huyện",
-      units: [
-        { name: "Thủ Đức", type: "Thành phố" },
-        { name: "Quận 1", type: "Quận" }, { name: "Quận 3", type: "Quận" }, { name: "Quận 4", type: "Quận" },
-        { name: "Quận 5", type: "Quận" }, { name: "Quận 6", type: "Quận" }, { name: "Quận 7", type: "Quận" },
-        { name: "Quận 8", type: "Quận" }, { name: "Quận 10", type: "Quận" }, { name: "Quận 11", type: "Quận" },
-        { name: "Quận 12", type: "Quận" }, { name: "Bình Thạnh", type: "Quận" }, { name: "Gò Vấp", type: "Quận" },
-        { name: "Phú Nhuận", type: "Quận" }, { name: "Tân Bình", type: "Quận" }, { name: "Tân Phú", type: "Quận" },
-        { name: "Bình Tân", type: "Quận" },
-        { name: "Củ Chi", type: "Huyện" }, { name: "Hóc Môn", type: "Huyện" }, { name: "Bình Chánh", type: "Huyện" },
-        { name: "Nhà Bè", type: "Huyện" }, { name: "Cần Giờ", type: "Huyện" }
-      ]
-    },
-    "Thành phố Hồ Chí Minh": {
-      total: 22,
-      desc: "16 Quận, 1 Thành phố, 5 Huyện",
-      units: [
-        { name: "Thủ Đức", type: "Thành phố" },
-        { name: "Quận 1", type: "Quận" }, { name: "Quận 3", type: "Quận" }, { name: "Quận 4", type: "Quận" },
-        { name: "Quận 5", type: "Quận" }, { name: "Quận 6", type: "Quận" }, { name: "Quận 7", type: "Quận" },
-        { name: "Quận 8", type: "Quận" }, { name: "Quận 10", type: "Quận" }, { name: "Quận 11", type: "Quận" },
-        { name: "Quận 12", type: "Quận" }, { name: "Bình Thạnh", type: "Quận" }, { name: "Gò Vấp", type: "Quận" },
-        { name: "Phú Nhuận", type: "Quận" }, { name: "Tân Bình", type: "Quận" }, { name: "Tân Phú", type: "Quận" },
-        { name: "Bình Tân", type: "Quận" },
-        { name: "Củ Chi", type: "Huyện" }, { name: "Hóc Môn", type: "Huyện" }, { name: "Bình Chánh", type: "Huyện" },
-        { name: "Nhà Bè", type: "Huyện" }, { name: "Cần Giờ", type: "Huyện" }
-      ]
-    },
-    "Hải Phòng": {
-      total: 15,
-      desc: "7 Quận, 8 Huyện (gồm 2 huyện đảo)",
-      units: [
-        { name: "Hồng Bàng", type: "Quận" }, { name: "Ngô Quyền", type: "Quận" }, { name: "Lê Chân", type: "Quận" },
-        { name: "Hải An", type: "Quận" }, { name: "Kiến An", type: "Quận" }, { name: "Đồ Sơn", type: "Quận" },
-        { name: "Dương Kinh", type: "Quận" },
-        { name: "An Dương", type: "Huyện" }, { name: "An Lão", type: "Huyện" }, { name: "Bạch Long Vĩ", type: "Huyện đảo" },
-        { name: "Cát Hải", type: "Huyện đảo" }, { name: "Kiến Thụy", type: "Huyện" }, { name: "Thủy Nguyên", type: "Huyện" },
-        { name: "Tiên Lãng", type: "Huyện" }, { name: "Vĩnh Bảo", type: "Huyện" }
-      ]
-    },
-    "Thành phố Hải Phòng": {
-      total: 15,
-      desc: "7 Quận, 8 Huyện (gồm 2 huyện đảo)",
-      units: [
-        { name: "Hồng Bàng", type: "Quận" }, { name: "Ngô Quyền", type: "Quận" }, { name: "Lê Chân", type: "Quận" },
-        { name: "Hải An", type: "Quận" }, { name: "Kiến An", type: "Quận" }, { name: "Đồ Sơn", type: "Quận" },
-        { name: "Dương Kinh", type: "Quận" },
-        { name: "An Dương", type: "Huyện" }, { name: "An Lão", type: "Huyện" }, { name: "Bạch Long Vĩ", type: "Huyện đảo" },
-        { name: "Cát Hải", type: "Huyện đảo" }, { name: "Kiến Thụy", type: "Huyện" }, { name: "Thủy Nguyên", type: "Huyện" },
-        { name: "Tiên Lãng", type: "Huyện" }, { name: "Vĩnh Bảo", type: "Huyện" }
-      ]
-    },
-    "Đà Nẵng": {
-      total: 8,
-      desc: "6 Quận, 2 Huyện (gồm huyện đảo Hoàng Sa thiêng liêng)",
-      units: [
-        { name: "Hải Châu", type: "Quận" }, { name: "Thanh Khê", type: "Quận" }, { name: "Sơn Trà", type: "Quận" },
-        { name: "Ngũ Hành Sơn", type: "Quận" }, { name: "Liên Chiểu", type: "Quận" }, { name: "Cẩm Lệ", type: "Quận" },
-        { name: "Hòa Vang", type: "Huyện" }, { name: "Hoàng Sa (Huyện đảo)", type: "Huyện đảo" }
-      ]
-    },
-    "Thành phố Đà Nẵng": {
-      total: 8,
-      desc: "6 Quận, 2 Huyện (gồm huyện đảo Hoàng Sa thiêng liêng)",
-      units: [
-        { name: "Hải Châu", type: "Quận" }, { name: "Thanh Khê", type: "Quận" }, { name: "Sơn Trà", type: "Quận" },
-        { name: "Ngũ Hành Sơn", type: "Quận" }, { name: "Liên Chiểu", type: "Quận" }, { name: "Cẩm Lệ", type: "Quận" },
-        { name: "Hòa Vang", type: "Huyện" }, { name: "Hoàng Sa (Huyện đảo)", type: "Huyện đảo" }
-      ]
-    },
-    "Cần Thơ": {
-      total: 9,
-      desc: "5 Quận, 4 Huyện",
-      units: [
-        { name: "Ninh Kiều", type: "Quận" }, { name: "Bình Thủy", type: "Quận" }, { name: "Cái Răng", type: "Quận" },
-        { name: "Ô Môn", type: "Quận" }, { name: "Thốt Nốt", type: "Quận" },
-        { name: "Phong Điền", type: "Huyện" }, { name: "Cờ Đỏ", type: "Huyện" }, { name: "Thới Lai", type: "Huyện" },
-        { name: "Vĩnh Thạnh", type: "Huyện" }
-      ]
-    },
-    "Thành phố Cần Thơ": {
-      total: 9,
-      desc: "5 Quận, 4 Huyện",
-      units: [
-        { name: "Ninh Kiều", type: "Quận" }, { name: "Bình Thủy", type: "Quận" }, { name: "Cái Răng", type: "Quận" },
-        { name: "Ô Môn", type: "Quận" }, { name: "Thốt Nốt", type: "Quận" },
-        { name: "Phong Điền", type: "Huyện" }, { name: "Cờ Đỏ", type: "Huyện" }, { name: "Thới Lai", type: "Huyện" },
-        { name: "Vĩnh Thạnh", type: "Huyện" }
-      ]
-    },
-    "Thừa Thiên Huế": {
-      total: 9,
-      desc: "1 Thành phố, 2 Thị xã, 6 Huyện",
-      units: [
-        { name: "TP. Huế", type: "Thành phố" }, { name: "Hương Thủy", type: "Thị xã" }, { name: "Hương Trà", type: "Thị xã" },
-        { name: "Phong Điền", type: "Huyện" }, { name: "Quảng Điền", type: "Huyện" }, { name: "Phú Vang", type: "Huyện" },
-        { name: "Phú Lộc", type: "Huyện" }, { name: "A Lưới", type: "Huyện" }, { name: "Nam Đông", type: "Huyện" }
-      ]
-    },
-    "Thành phố Huế": {
-      total: 9,
-      desc: "1 Thành phố, 2 Thị xã, 6 Huyện",
-      units: [
-        { name: "TP. Huế", type: "Thành phố" }, { name: "Hương Thủy", type: "Thị xã" }, { name: "Hương Trà", type: "Thị xã" },
-        { name: "Phong Điền", type: "Huyện" }, { name: "Quảng Điền", type: "Huyện" }, { name: "Phú Vang", type: "Huyện" },
-        { name: "Phú Lộc", type: "Huyện" }, { name: "A Lưới", type: "Huyện" }, { name: "Nam Đông", type: "Huyện" }
-      ]
-    },
-    "Quảng Ninh": {
-      total: 13,
-      desc: "4 Thành phố, 2 Thị xã, 7 Huyện (gồm Cô Tô, Vân Đồn)",
-      units: [
-        { name: "Hạ Long", type: "Thành phố" }, { name: "Cẩm Phả", type: "Thành phố" }, { name: "Uông Bí", type: "Thành phố" },
-        { name: "Móng Cái", type: "Thành phố" }, { name: "Quảng Yên", type: "Thị xã" }, { name: "Đông Triều", type: "Thị xã" },
-        { name: "Vân Đồn", type: "Huyện đảo" }, { name: "Cô Tô", type: "Huyện đảo" }, { name: "Ba Chẽ", type: "Huyện" },
-        { name: "Bình Liêu", type: "Huyện" }, { name: "Đầm Hà", type: "Huyện" }, { name: "Hải Hà", type: "Huyện" },
-        { name: "Tiên Yên", type: "Huyện" }
-      ]
-    },
-    "Khánh Hoà": {
-      total: 9,
-      desc: "2 Thành phố, 1 Thị xã, 6 Huyện (gồm huyện đảo Trường Sa thiêng liêng)",
-      units: [
-        { name: "Nha Trang", type: "Thành phố" }, { name: "Cam Ranh", type: "Thành phố" }, { name: "Ninh Hòa", type: "Thị xã" },
-        { name: "Vạn Ninh", type: "Huyện" }, { name: "Diên Khánh", type: "Huyện" }, { name: "Khánh Vĩnh", type: "Huyện" },
-        { name: "Khánh Sơn", type: "Huyện" }, { name: "Cam Lâm", type: "Huyện" }, { name: "Trường Sa (Huyện đảo)", type: "Huyện đảo" }
-      ]
-    },
-    "Tỉnh Khánh Hoà": {
-      total: 9,
-      desc: "2 Thành phố, 1 Thị xã, 6 Huyện (gồm huyện đảo Trường Sa thiêng liêng)",
-      units: [
-        { name: "Nha Trang", type: "Thành phố" }, { name: "Cam Ranh", type: "Thành phố" }, { name: "Ninh Hòa", type: "Thị xã" },
-        { name: "Vạn Ninh", type: "Huyện" }, { name: "Diên Khánh", type: "Huyện" }, { name: "Khánh Vĩnh", type: "Huyện" },
-        { name: "Khánh Sơn", type: "Huyện" }, { name: "Cam Lâm", type: "Huyện" }, { name: "Trường Sa (Huyện đảo)", type: "Huyện đảo" }
-      ]
-    },
-    "Bà Rịa - Vũng Tàu": {
-      total: 8,
-      desc: "2 Thành phố, 1 Thị xã, 5 Huyện (gồm huyện đảo Côn Đảo)",
-      units: [
-        { name: "Vũng Tàu", type: "Thành phố" }, { name: "Bà Rịa", type: "Thành phố" }, { name: "Phú Mỹ", type: "Thị xã" },
-        { name: "Côn Đảo", type: "Huyện đảo" }, { name: "Châu Đức", type: "Huyện" }, { name: "Đất Đỏ", type: "Huyện" },
-        { name: "Long Điền", type: "Huyện" }, { name: "Xuyên Mộc", type: "Huyện" }
-      ]
-    },
-    "Đồng Nai": {
-      total: 11,
-      desc: "2 Thành phố, 9 Huyện (Cụm đô thị - công nghiệp sân bay quốc tế Long Thành)",
-      units: [
-        { name: "Biên Hòa", type: "Thành phố" }, { name: "Long Khánh", type: "Thành phố" },
-        { name: "Long Thành", type: "Huyện" }, { name: "Nhơn Trạch", type: "Huyện" }, { name: "Trảng Bom", type: "Huyện" },
-        { name: "Vĩnh Cửu", type: "Huyện" }, { name: "Định Quán", type: "Huyện" }, { name: "Tân Phú", type: "Huyện" },
-        { name: "Thống Nhất", type: "Huyện" }, { name: "Cẩm Mỹ", type: "Huyện" }, { name: "Xuân Lộc", type: "Huyện" }
-      ]
-    },
-    "Thành phố Đồng Nai": {
-      total: 11,
-      desc: "2 Thành phố, 9 Huyện (Cụm đô thị - công nghiệp sân bay quốc tế Long Thành)",
-      units: [
-        { name: "Biên Hòa", type: "Thành phố" }, { name: "Long Khánh", type: "Thành phố" },
-        { name: "Long Thành", type: "Huyện" }, { name: "Nhơn Trạch", type: "Huyện" }, { name: "Trảng Bom", type: "Huyện" },
-        { name: "Vĩnh Cửu", type: "Huyện" }, { name: "Định Quán", type: "Huyện" }, { name: "Tân Phú", type: "Huyện" },
-        { name: "Thống Nhất", type: "Huyện" }, { name: "Cẩm Mỹ", type: "Huyện" }, { name: "Xuân Lộc", type: "Huyện" }
-      ]
-    },
-    "Bình Dương": {
-      total: 9,
-      desc: "5 Thành phố, 4 Huyện",
-      units: [
-        { name: "Thủ Dầu Một", type: "Thành phố" }, { name: "Thuận An", type: "Thành phố" }, { name: "Dĩ An", type: "Thành phố" },
-        { name: "Tân Uyên", type: "Thành phố" }, { name: "Bến Cát", type: "Thành phố" },
-        { name: "Bắc Tân Uyên", type: "Huyện" }, { name: "Bàu Bàng", type: "Huyện" }, { name: "Dầu Tiếng", type: "Huyện" },
-        { name: "Phú Giáo", type: "Huyện" }
-      ]
-    },
-    "Kiên Giang": {
-      total: 15,
-      desc: "3 Thành phố, 12 Huyện (gồm TP. Phú Quốc & Kiên Hải)",
-      units: [
-        { name: "Rạch Giá", type: "Thành phố" }, { name: "Hà Tiên", type: "Thành phố" }, { name: "Phú Quốc", type: "Thành phố đảo" },
-        { name: "Kiên Hải", type: "Huyện đảo" }, { name: "An Biên", type: "Huyện" }, { name: "An Minh", type: "Huyện" },
-        { name: "Châu Thành", type: "Huyện" }, { name: "Giang Thành", type: "Huyện" }, { name: "Giồng Riềng", type: "Huyện" },
-        { name: "Gò Quao", type: "Huyện" }, { name: "Hòn Đất", type: "Huyện" }, { name: "Kiên Lương", type: "Huyện" },
-        { name: "Tân Hiệp", type: "Huyện" }, { name: "U Minh Thượng", type: "Huyện" }, { name: "Vĩnh Thuận", type: "Huyện" }
-      ]
-    },
-    "Nghệ An": {
-      total: 21,
-      desc: "1 Thành phố, 3 Thị xã, 17 Huyện (tỉnh rộng nhất nước)",
-      units: [
-        { name: "Vinh", type: "Thành phố" }, { name: "Cửa Lò", type: "Thị xã" }, { name: "Thái Hòa", type: "Thị xã" }, { name: "Hoàng Mai", type: "Thị xã" },
-        { name: "Diễn Châu", type: "Huyện" }, { name: "Quỳnh Lưu", type: "Huyện" }, { name: "Yên Thành", type: "Huyện" },
-        { name: "Đô Lương", type: "Huyện" }, { name: "Nghi Lộc", type: "Huyện" }, { name: "Hưng Nguyên", type: "Huyện" },
-        { name: "Nam Đàn", type: "Huyện" }, { name: "Thanh Chương", type: "Huyện" }, { name: "Tân Kỳ", type: "Huyện" },
-        { name: "Anh Sơn", type: "Huyện" }, { name: "Con Cuông", type: "Huyện" }, { name: "Tương Dương", type: "Huyện" },
-        { name: "Kỳ Sơn", type: "Huyện" }, { name: "Quỳ Hợp", type: "Huyện" }, { name: "Quỳ Châu", type: "Huyện" },
-        { name: "Quế Phong", type: "Huyện" }, { name: "Nghĩa Đàn", type: "Huyện" }
-      ]
-    },
-    "Lâm Đồng": {
-      total: 12,
-      desc: "2 Thành phố, 10 Huyện",
-      units: [
-        { name: "Đà Lạt", type: "Thành phố" }, { name: "Bảo Lộc", type: "Thành phố" },
-        { name: "Lạc Dương", type: "Huyện" }, { name: "Đơn Dương", type: "Huyện" }, { name: "Đức Trọng", type: "Huyện" },
-        { name: "Lâm Hà", type: "Huyện" }, { name: "Bảo Lâm", type: "Huyện" }, { name: "Di Linh", type: "Huyện" },
-        { name: "Đạ Huoai", type: "Huyện" }, { name: "Đạ Tẻh", type: "Huyện" }, { name: "Cát Tiên", type: "Huyện" },
-        { name: "Đam Rông", type: "Huyện" }
-      ]
-    },
-    "Đắk Lắk": {
-      total: 15,
-      desc: "1 Thành phố, 1 Thị xã, 13 Huyện (thủ phủ cà phê)",
-      units: [
-        { name: "Buôn Ma Thuột", type: "Thành phố" }, { name: "Buôn Hồ", type: "Thị xã" },
-        { name: "Ea H'leo", type: "Huyện" }, { name: "Ea Súp", type: "Huyện" }, { name: "Krông Năng", type: "Huyện" },
-        { name: "Krông Búk", type: "Huyện" }, { name: "Buôn Đôn", type: "Huyện" }, { name: "Cư M'gar", type: "Huyện" },
-        { name: "Ea Kar", type: "Huyện" }, { name: "M'Drắk", type: "Huyện" }, { name: "Krông Pắc", type: "Huyện" },
-        { name: "Krông Ana", type: "Huyện" }, { name: "Krông Bông", type: "Huyện" }, { name: "Lắk", type: "Huyện" },
-        { name: "Cư Kuin", type: "Huyện" }
-      ]
-    }
-  };
-
   // Ký hiệu Khoáng sản chuẩn Atlat GD, tr.13
   // Ký hiệu Khoáng sản chuẩn Atlat GD, tr.3 & tr.13
   function getMineralSvg(symbolType) {
@@ -857,7 +594,7 @@ const AtlasEngine = (function () {
     map.on("mousemove", (e) => {
       const coordEl = document.getElementById("cursor-coords");
       if (coordEl) {
-        coordEl.innerText = `${e.latlng.lat.toFixed(4)}°B, ${e.latlng.lng.toFixed(4)}°Đ`;
+        coordEl.innerText = `${formatVNNum(e.latlng.lat, 4)}°B, ${formatVNNum(e.latlng.lng, 4)}°Đ`;
       }
     });
 
@@ -1109,7 +846,7 @@ const AtlasEngine = (function () {
         <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
           Đơn vị hành chính: <strong>Đặc khu Hoàng Sa, TP. Đà Nẵng</strong>. Vùng biển có vị trí chiến lược và tiềm năng ngư trường lớn của Tổ quốc.
         </p>
-        <div class="mt-2 text-[10px] font-bold text-blue-600 dark:text-blue-400">Tham chiếu: Atlat GD, tr.4-5</div>
+        <div class="mt-2 text-[11px] font-bold text-blue-600 dark:text-blue-400">Tham chiếu: Atlat GD, tr.4-5</div>
       </div>
     `);
 
@@ -1136,7 +873,7 @@ const AtlasEngine = (function () {
         <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
           Đơn vị hành chính: <strong>Đặc khu Trường Sa, Tỉnh Khánh Hoà</strong>. Điểm tựa vững chắc phát triển kinh tế biển đảo của Tổ quốc.
         </p>
-        <div class="mt-2 text-[10px] font-bold text-blue-600 dark:text-blue-400">Tham chiếu: Atlat GD, tr.4-5</div>
+        <div class="mt-2 text-[11px] font-bold text-blue-600 dark:text-blue-400">Tham chiếu: Atlat GD, tr.4-5</div>
       </div>
     `);
   }
@@ -1185,7 +922,7 @@ const AtlasEngine = (function () {
           layer.bindTooltip(`
             <div class="p-1 font-sans">
               <div class="font-bold text-xs text-red-600">🇻🇳 Đường cơ sở bờ biển Việt Nam</div>
-              <div class="text-[10px] text-slate-500">Nối liền các mốc từ A1 (Hòn Nhạn, An Giang) qua đảo Cồn Cỏ (A11) đến Mũi Trà Cổ (A24, Quảng Ninh) theo chuẩn Atlat GD</div>
+              <div class="text-[11px] text-slate-500">Nối liền các mốc từ A1 (Hòn Nhạn, An Giang) qua đảo Cồn Cỏ (A11) đến Mũi Trà Cổ (A24, Quảng Ninh) theo chuẩn Atlat GD</div>
             </div>
           `, { permanent: false, sticky: true });
         } else {
@@ -1201,7 +938,7 @@ const AtlasEngine = (function () {
                 <div>Tọa độ: <strong>${lat}°B, ${lng}°Đ</strong></div>
                 <div>Mô tả: ${p.desc}</div>
               </div>
-              <div class="mt-2 text-[10px] font-bold text-blue-600 dark:text-blue-400">Tham chiếu: Atlat GD, tr.7</div>
+              <div class="mt-2 text-[11px] font-bold text-blue-600 dark:text-blue-400">Tham chiếu: Atlat GD, tr.7</div>
             </div>
           `);
         }
@@ -1301,7 +1038,7 @@ const AtlasEngine = (function () {
       if (btn63) btn63.className = "px-2.5 py-1.5 rounded-md font-semibold transition text-center flex items-center justify-center space-x-1 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800";
       if (badge) {
         badge.innerText = "34 Đơn Vị (Chuẩn Atlat GD, tr.4-5)";
-        badge.className = "text-[9px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300";
+        badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300";
       }
       if (hint) {
         hint.innerText = "Chuẩn Atlat GD 2026, tr.4-5 (Bảng diện tích, dân số 34 đơn vị hành chính; ranh giới tổng hợp nội suy).";
@@ -1311,7 +1048,7 @@ const AtlasEngine = (function () {
       if (btn34) btn34.className = "px-2.5 py-1.5 rounded-md font-semibold transition text-center flex items-center justify-center space-x-1 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800";
       if (badge) {
         badge.innerText = "63 Tỉnh / Thành (Trước 01/7/2025 - Tham khảo)";
-        badge.className = "text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300";
+        badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300";
       }
       if (hint) {
         hint.innerText = "Ranh giới trước 01/7/2025 (Nguồn tham khảo: geoBoundaries CC-BY). Bấm vào tỉnh để xem số liệu.";
@@ -1349,7 +1086,7 @@ const AtlasEngine = (function () {
       if (!mapContainer) return;
       legend = document.createElement("div");
       legend.id = "choropleth-legend";
-      legend.className = "absolute bottom-8 left-3 z-[890] hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm p-2.5 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 text-[10px] font-sans max-w-[280px]";
+      legend.className = "absolute bottom-8 left-3 z-[890] hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm p-2.5 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 text-[11px] font-sans max-w-[280px]";
       mapContainer.appendChild(legend);
     }
 
@@ -1366,13 +1103,13 @@ const AtlasEngine = (function () {
           <span>🎨</span>
           <span>${pal.title}</span>
         </span>
-        <button onclick="AtlasEngine.setChoroplethMode('none')" class="text-rose-500 hover:text-rose-700 text-[10px] font-bold ml-2">✕ Tắt</button>
+        <button onclick="AtlasEngine.setChoroplethMode('none')" class="text-rose-500 hover:text-rose-700 text-[11px] font-bold ml-2">✕ Tắt</button>
       </div>
-      <div class="text-[9px] text-blue-600 dark:text-blue-400 font-semibold mb-1">${pal.source}</div>
+      <div class="text-[11px] text-blue-600 dark:text-blue-400 font-semibold mb-1">${pal.source}</div>
       <div class="space-y-1">
         ${pal.ranges.map(r => `
           <div class="flex items-center space-x-2">
-            <span class="w-3.5 h-3 rounded-xs inline-block shrink-0 border border-black/10" style="background:${r.color}"></span>
+            <span class="w-3.5 h-3 rounded-sm inline-block shrink-0 border border-black/10" style="background:${r.color}"></span>
             <span class="truncate">${r.label}</span>
           </div>
         `).join("")}
@@ -1537,12 +1274,12 @@ const AtlasEngine = (function () {
 
         // Hover-only Tooltip sạch sẽ, KHÔNG DÙNG permanent: true
         const subInfo = provinceMode === "34" 
-          ? (p.merged_from_desc ? `<div class="text-[10px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5">${p.merged_from_desc}</div>` : '')
-          : (p.merged_into ? `<div class="text-[10px] text-blue-600 dark:text-blue-400 mt-0.5">➡️ Sắp xếp mới: ${p.merged_into}</div>` : '');
+          ? (p.merged_from_desc ? `<div class="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5">${p.merged_from_desc}</div>` : '')
+          : (p.merged_into ? `<div class="text-[11px] text-blue-600 dark:text-blue-400 mt-0.5">➡️ Sắp xếp mới: ${p.merged_into}</div>` : '');
 
         let choroplethBadge = '';
         if (currentChoroplethMode === "density") {
-          choroplethBadge = `<div class="text-[10px] text-rose-600 dark:text-rose-400 font-bold mt-0.5">👥 Mật độ: ${formatVNNum(p.density)} người/km²</div>`;
+          choroplethBadge = `<div class="text-[11px] text-rose-600 dark:text-rose-400 font-bold mt-0.5">👥 Mật độ: ${formatVNNum(p.density)} người/km²</div>`;
         } else if (currentChoroplethMode === "grdp") {
           // Màu nền là GRDP BÌNH QUÂN đầu người; quy mô (tổng) GRDP ghi riêng để không lẫn hai chỉ tiêu.
           // GRDP_LOOKUP là tổng GRDP của từng tỉnh CŨ nên chỉ dùng ở chế độ 63 tỉnh.
@@ -1552,10 +1289,10 @@ const AtlasEngine = (function () {
           if (tiers.scale) lines.push(`🏦 Quy mô GRDP: ${GRDP_SCALE_LABELS[tiers.scale]}`);
           else if (oldTotal) lines.push(`🏦 Tổng GRDP (tham khảo): ${formatVNNum(oldTotal)} nghìn tỉ đồng`);
           choroplethBadge = lines
-            .map(line => `<div class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">${line}</div>`)
+            .map(line => `<div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">${line}</div>`)
             .join("");
         } else if (currentChoroplethMode === "area") {
-          choroplethBadge = `<div class="text-[10px] text-purple-600 dark:text-purple-400 font-bold mt-0.5">📐 Diện tích: ${formatVNNum(p.area)} km²</div>`;
+          choroplethBadge = `<div class="text-[11px] text-purple-600 dark:text-purple-400 font-bold mt-0.5">📐 Diện tích: ${formatVNNum(p.area)} km²</div>`;
         }
 
         const isCity = checkIsCity(p);
@@ -1566,7 +1303,7 @@ const AtlasEngine = (function () {
               <span>${iconType}</span>
               <span>${p.name}</span>
             </div>
-            <div class="text-[10px] text-slate-500 dark:text-slate-300 font-medium">${p.region_name || ''}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-300 font-medium">${p.region_name || ''}</div>
             ${choroplethBadge}
             ${subInfo}
           </div>
@@ -1641,8 +1378,8 @@ const AtlasEngine = (function () {
                 <span>🇻🇳</span>
                 <span>${p.name}</span>
               </div>
-              <div class="text-[10px] text-slate-600 dark:text-slate-300 font-medium">${p.desc || 'Chủ quyền thiêng liêng của Tổ quốc'}</div>
-              <div class="text-[9px] text-blue-600 font-bold mt-0.5">Trực thuộc: ${p.name.includes('Hoàng Sa') ? 'TP. Đà Nẵng' : 'Tỉnh Khánh Hoà'}</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-300 font-medium">${p.desc || 'Chủ quyền thiêng liêng của Tổ quốc'}</div>
+              <div class="text-[11px] text-blue-600 font-bold mt-0.5">Trực thuộc: ${p.name.includes('Hoàng Sa') ? 'TP. Đà Nẵng' : 'Tỉnh Khánh Hoà'}</div>
             </div>
           `, { permanent: false, sticky: false, opacity: 0.95 });
         }
@@ -1774,14 +1511,14 @@ const AtlasEngine = (function () {
                 <span class="font-bold text-xs text-sky-700 dark:text-sky-300 flex items-center space-x-1">
                   <span>🌊</span> <span>${p.name}</span>
                 </span>
-                <span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900 text-sky-800 dark:text-sky-200 font-semibold">Sông chính</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900 text-sky-800 dark:text-sky-200 font-semibold">Sông chính</span>
               </div>
               <div class="text-[11px] space-y-1 text-slate-700 dark:text-slate-200 py-0.5">
                 ${p.length_in_vn_km ? `<div>Chiều dài ở VN: <strong class="text-sky-600 font-mono">${p.length_in_vn_km} km</strong></div>` : ''}
                 ${p.basin_area_vn_km2 ? `<div>Diện tích lưu vực ở VN: <strong class="text-blue-600 font-mono">${p.basin_area_vn_km2} km²</strong></div>` : ''}
                 ${p.flow_volume_bil_m3 ? `<div>Tổng lượng dòng chảy: <strong class="text-cyan-600 font-mono">${p.flow_volume_bil_m3} tỉ m³</strong></div>` : ''}
               </div>
-              <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight italic">${p.desc || ''}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight italic">${p.desc || ''}</p>
             </div>
           `);
 
@@ -1820,7 +1557,7 @@ const AtlasEngine = (function () {
           layer.bindTooltip(`
             <div class="p-1 text-left">
               <div class="font-bold text-xs text-slate-900 dark:text-white">${p.name}</div>
-              <div class="text-[10px] text-slate-500">${p.desc || ''}</div>
+              <div class="text-[11px] text-slate-500">${p.desc || ''}</div>
             </div>
           `, { permanent: false, sticky: false });
         }
@@ -2017,14 +1754,14 @@ const AtlasEngine = (function () {
             <div class="p-3 bg-white dark:bg-slate-900 rounded-xl min-w-[240px] space-y-1.5 shadow-lg border border-slate-200 dark:border-slate-800">
               <div class="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800">
                 <span class="font-bold text-xs text-blue-600 dark:text-blue-400">🌡️ ${p.name}</span>
-                <span class="text-[9px] px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 font-semibold">Trạm Khí Tượng</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 font-semibold">Trạm Khí Tượng</span>
               </div>
               <div class="text-[11px] grid grid-cols-2 gap-1 text-slate-700 dark:text-slate-200 py-0.5">
                 <div>Nhiệt độ TB: <strong class="text-blue-600 dark:text-blue-400">${p.avg_temp}</strong></div>
                 <div>Biên độ nhiệt: <strong class="text-amber-600 dark:text-amber-400">${p.temp_range || 'N/A'}</strong></div>
                 <div class="col-span-2">Tổng lượng mưa: <strong class="text-cyan-600 dark:text-cyan-400">${p.rainfall}</strong></div>
               </div>
-              <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight italic">${p.climate_type || p.desc || ''}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight italic">${p.climate_type || p.desc || ''}</p>
             </div>
           `);
         } else if (p.category === "hydro_station") {
@@ -2032,7 +1769,7 @@ const AtlasEngine = (function () {
             <div class="p-3 bg-white dark:bg-slate-900 rounded-xl min-w-[260px] space-y-1.5 shadow-lg border border-cyan-200 dark:border-cyan-800">
               <div class="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800">
                 <span class="font-bold text-xs text-cyan-700 dark:text-cyan-300">💧 ${p.name}</span>
-                <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-100 dark:bg-cyan-900 text-cyan-800 dark:text-cyan-200 font-semibold">Trạm Thủy Văn</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded bg-cyan-100 dark:bg-cyan-900 text-cyan-800 dark:text-cyan-200 font-semibold">Trạm Thủy Văn</span>
               </div>
               <div class="text-[11px] space-y-1 text-slate-700 dark:text-slate-200 py-0.5">
                 <div>Hệ thống sông: <strong class="text-blue-600 dark:text-blue-400">${p.river_system}</strong></div>
@@ -2043,7 +1780,7 @@ const AtlasEngine = (function () {
                   <div>Đỉnh lưu lượng: <strong class="text-cyan-600 font-mono">${p.peak_flow}</strong></div>
                 </div>
               </div>
-              <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight italic">${p.regime_desc || p.desc || ''}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight italic">${p.regime_desc || p.desc || ''}</p>
             </div>
           `);
         } else if (p.category === "reservoir_lake") {
@@ -2051,14 +1788,14 @@ const AtlasEngine = (function () {
             <div class="p-3 bg-white dark:bg-slate-900 rounded-xl min-w-[260px] space-y-1.5 shadow-lg border border-teal-200 dark:border-teal-800">
               <div class="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800">
                 <span class="font-bold text-xs text-teal-700 dark:text-teal-300">🏞️ ${p.name}</span>
-                <span class="text-[9px] px-1.5 py-0.5 rounded bg-teal-100 dark:bg-teal-900 text-teal-800 dark:text-teal-200 font-semibold">${p.sub_type === 'lake' ? 'Hồ tự nhiên' : 'Hồ thủy lợi / thủy điện'}</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded bg-teal-100 dark:bg-teal-900 text-teal-800 dark:text-teal-200 font-semibold">${p.sub_type === 'lake' ? 'Hồ tự nhiên' : 'Hồ thủy lợi / thủy điện'}</span>
               </div>
               <div class="text-[11px] space-y-1 text-slate-700 dark:text-slate-200 py-0.5">
                 <div>Lưu vực: <strong>${p.basin}</strong></div>
                 <div>Dung tích / Diện tích: <strong class="text-emerald-600 font-mono">${p.capacity || p.area_km2 || 'Lớn'}</strong></div>
                 <div>Vai trò thủy văn: <strong>${p.role}</strong></div>
               </div>
-              <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight italic">${p.desc || ''}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight italic">${p.desc || ''}</p>
             </div>
           `);
         } else {
@@ -2130,13 +1867,13 @@ const AtlasEngine = (function () {
               <span>${p.icon_emoji || '🌾'}</span>
               <span>${p.name}</span>
             </div>
-            <div class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold mb-1">
+            <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mb-1">
               ${p.crop_type} • ${p.province || ''}
             </div>
             <div class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug border-t border-slate-100 dark:border-slate-800 pt-1">
               ${p.desc || ''}
             </div>
-            <div class="text-[9px] text-slate-400 mt-1 font-mono">${p.source || 'Atlat GD, tr.19-21'}</div>
+            <div class="text-[11px] text-slate-400 mt-1 font-mono">${p.source || 'Atlat GD, tr.19-21'}</div>
           </div>
         `, { permanent: false, sticky: false });
 
@@ -2190,14 +1927,14 @@ const AtlasEngine = (function () {
                   <span>💎</span>
                   <span>${p.name}</span>
                 </div>
-                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shrink-0">Atlat tr.13</span>
+                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shrink-0">Atlat tr.13</span>
               </div>
               <div class="text-[11px] text-slate-700 dark:text-slate-300 space-y-1">
                 <div>Loại khoáng sản: <strong class="text-slate-900 dark:text-white">${p.mineral_type || p.name}</strong></div>
                 ${p.group ? `<div>Nhóm: <strong class="text-slate-900 dark:text-white">${p.group}</strong></div>` : ''}
                 ${provLabel ? `<div>Địa bàn phân bố: <strong class="text-slate-900 dark:text-white">${provLabel}</strong></div>` : ''}
               </div>
-              <div class="pt-1 border-t border-slate-100 dark:border-slate-800 text-[9px] text-slate-500 dark:text-slate-400 italic">
+              <div class="pt-1 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 italic">
                 ${p.source || 'Atlat GD, tr.13 (Khoáng sản Việt Nam)'}
               </div>
             </div>
@@ -2285,14 +2022,14 @@ const AtlasEngine = (function () {
                   <span>${starIcon}</span>
                   <span>${p.name}</span>
                 </div>
-                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${badgeClass} shrink-0">Atlat tr.23</span>
+                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-full ${badgeClass} shrink-0">Atlat tr.23</span>
               </div>
               <div class="text-[11px] text-slate-700 dark:text-slate-300 space-y-1">
                 <div>Loại năng lượng: <strong class="text-slate-900 dark:text-white">${pType}</strong></div>
                 <div>Quy mô công suất: <strong class="${capColor} font-bold">${capText}</strong></div>
                 ${p.river_fuel ? `<div>Nguồn nhiên liệu / Sông: <strong class="text-slate-900 dark:text-white">${p.river_fuel}</strong> ${cleanProv ? `<span class="text-slate-500 dark:text-slate-400">(${cleanProv})</span>` : ''}</div>` : (cleanProv ? `<div>Địa bàn: <strong class="text-slate-900 dark:text-white">${cleanProv}</strong></div>` : '')}
               </div>
-              <div class="pt-1 border-t border-slate-100 dark:border-slate-800 text-[9px] text-slate-500 dark:text-slate-400 leading-tight italic">
+              <div class="pt-1 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 leading-tight italic">
                 ${p.source || 'Atlat GD, tr.23 (Công nghiệp năng lượng: Phân cấp > 1000 MW và < 1000 MW)'}
               </div>
             </div>
@@ -2371,7 +2108,7 @@ const AtlasEngine = (function () {
       onEachFeature: (feature, layer) => {
         const p = feature.properties;
         const sectorsText = (p.sectors || []).map(s => `
-          <div class="flex items-center justify-between space-x-2 text-[10px]">
+          <div class="flex items-center justify-between space-x-2 text-[11px]">
             <span class="flex items-center space-x-1"><span class="w-2 h-2 rounded-full inline-block shrink-0" style="background:${s.color}"></span><span>${s.sector || s.name}</span></span>
             <span class="font-bold font-mono">${p.share_note ? "≈ " : ""}${formatVNNum(s.share)}%</span>
           </div>
@@ -2383,11 +2120,11 @@ const AtlasEngine = (function () {
               <span>🏭</span>
               <span>${p.name}</span>
             </div>
-            <div class="text-[10px] text-purple-600 dark:text-purple-400 font-semibold mb-1">${p.scale_desc || p.scale_label || ''}</div>
+            <div class="text-[11px] text-purple-600 dark:text-purple-400 font-semibold mb-1">${p.scale_desc || p.scale_label || ''}</div>
             <div class="space-y-0.5 pt-1 border-t border-slate-100 dark:border-slate-800 text-slate-700 dark:text-slate-300">
               ${sectorsText}
             </div>
-            <div class="text-[9px] text-slate-400 mt-1">${p.share_note || p.source || 'Atlat GD, tr.18'}</div>
+            <div class="text-[11px] text-slate-400 mt-1">${p.share_note || p.source || 'Atlat GD, tr.18'}</div>
           </div>
         `, { permanent: false, sticky: false });
 
@@ -2582,8 +2319,8 @@ const AtlasEngine = (function () {
               <span>${iconChar}</span>
               <span>${p.name}</span>
             </div>
-            <div class="text-[10px] text-blue-600 dark:text-blue-400 font-semibold mt-0.5">${p.desc || ''}</div>
-            <div class="text-[9px] text-slate-500 mt-0.5">${p.source || 'Atlat GD, tr.24'}</div>
+            <div class="text-[11px] text-blue-600 dark:text-blue-400 font-semibold mt-0.5">${p.desc || ''}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${p.source || 'Atlat GD, tr.24'}</div>
           </div>
         `, { permanent: false, sticky: false, opacity: 0.95 });
       }
@@ -2652,9 +2389,9 @@ const AtlasEngine = (function () {
           className: "measure-result-badge",
           html: `
             <div class="bg-slate-900/95 text-white p-2 rounded-xl text-center shadow-lg border border-slate-700 text-xs whitespace-nowrap">
-              <div class="font-bold text-blue-400 font-mono text-sm">${distKm.toFixed(1)} km</div>
-              <div class="text-[10px] text-slate-300">≈ ${distAtlatCm.toFixed(2)} cm (Tỷ lệ 1:6.000.000)</div>
-              <button onclick="AtlasEngine.clearMeasure()" class="mt-1 px-2 py-0.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[9px] font-bold">Xóa đo</button>
+              <div class="font-bold text-blue-400 font-mono text-sm">${formatVNNum(distKm, 1)} km</div>
+              <div class="text-[11px] text-slate-300">≈ ${formatVNNum(distAtlatCm, 2)} cm (Tỷ lệ 1:6.000.000)</div>
+              <button onclick="AtlasEngine.clearMeasure()" class="mt-1 px-2 py-0.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold">Xóa đo</button>
             </div>
           `,
           iconSize: [160, 60],
@@ -2967,7 +2704,7 @@ const AtlasEngine = (function () {
             </button>
           `).join("")}
         </div>
-        <div id="silhouette-feedback" class="text-[10px] min-h-[24px]"></div>
+        <div id="silhouette-feedback" class="text-[11px] min-h-[24px]"></div>
       </div>
     `;
     updateGameDisplay();
@@ -3028,7 +2765,7 @@ const AtlasEngine = (function () {
             </button>
           `).join("")}
         </div>
-        <div id="symbol-feedback" class="text-[10px] min-h-[30px] leading-snug"></div>
+        <div id="symbol-feedback" class="text-[11px] min-h-[30px] leading-snug"></div>
       </div>
     `;
     updateGameDisplay();
@@ -3090,7 +2827,7 @@ const AtlasEngine = (function () {
     if (container) {
       container.innerHTML = `
         <div class="bg-amber-50 dark:bg-amber-950/40 p-3 rounded-xl border border-amber-200 dark:border-amber-900/60 text-center space-y-1">
-          <span class="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400">Hãy tìm & bấm chọn trên bản đồ:</span>
+          <span class="text-[11px] font-bold uppercase text-amber-700 dark:text-amber-400">Hãy tìm & bấm chọn trên bản đồ:</span>
           <div id="game-target-name" class="text-base font-black text-blue-700 dark:text-blue-300">${miniGameTarget.name}</div>
         </div>
       `;
@@ -3413,28 +3150,28 @@ const AtlasEngine = (function () {
               <h4 class="font-bold text-xs text-sky-700 dark:text-sky-300 flex items-center space-x-1.5">
                 <span>🌊</span> <span>${props.name}</span>
               </h4>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300">Sông chính (Atlat GD, tr.10)</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300">Sông chính (Atlat GD, tr.10)</span>
             </div>
             <div class="grid grid-cols-2 gap-2 text-center text-xs">
               <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <span class="text-[9px] text-slate-400 block font-bold">Chiều dài ở VN</span>
+                <span class="text-[11px] text-slate-400 block font-bold">Chiều dài ở VN</span>
                 <span class="font-bold text-sky-600 dark:text-sky-400 text-[11px] font-mono">${props.length_in_vn_km ? props.length_in_vn_km + ' km' : 'N/A'}</span>
               </div>
               <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <span class="text-[9px] text-slate-400 block font-bold">Diện tích lưu vực</span>
+                <span class="text-[11px] text-slate-400 block font-bold">Diện tích lưu vực</span>
                 <span class="font-bold text-blue-600 dark:text-blue-400 text-[11px] font-mono">${props.basin_area_vn_km2 ? props.basin_area_vn_km2 + ' km²' : 'N/A'}</span>
               </div>
               <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <span class="text-[9px] text-slate-400 block font-bold">Lượng dòng chảy</span>
+                <span class="text-[11px] text-slate-400 block font-bold">Lượng dòng chảy</span>
                 <span class="font-bold text-cyan-600 dark:text-cyan-400 text-[11px] font-mono">${props.flow_volume_bil_m3 ? props.flow_volume_bil_m3 + ' tỉ m³' : 'N/A'}</span>
               </div>
               <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <span class="text-[9px] text-slate-400 block font-bold">Tổng chiều dài</span>
+                <span class="text-[11px] text-slate-400 block font-bold">Tổng chiều dài</span>
                 <span class="font-bold text-slate-700 dark:text-slate-300 text-[11px] font-mono">${props.total_length_km ? props.total_length_km + ' km' : 'N/A'}</span>
               </div>
             </div>
             <div class="p-2.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-900/50 space-y-1">
-              <div class="text-[10px] font-bold text-sky-800 dark:text-sky-300 flex items-center space-x-1">
+              <div class="text-[11px] font-bold text-sky-800 dark:text-sky-300 flex items-center space-x-1">
                 <span>📘</span> <span>Kiến thức địa lí trọng tâm</span>
               </div>
               <p class="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">${props.desc || ''}</p>
@@ -3450,7 +3187,7 @@ const AtlasEngine = (function () {
             <h4 class="font-bold text-xs text-amber-800 dark:text-amber-300 flex items-center space-x-1.5">
               <span>⛰️</span> <span>${props.name}</span>
             </h4>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">${props.source || 'Atlat GD, tr.7 & tr.10'}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">${props.source || 'Atlat GD, tr.7 & tr.10'}</span>
           </div>
           <div class="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">${props.desc || ''}</div>
           ${props.elevation_m ? `<div class="p-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-xs">Độ cao tuyệt đối: <strong>${props.elevation_m} m</strong> • Dãy: <strong>${props.mountain_range || ''}</strong></div>` : ''}
@@ -3466,7 +3203,7 @@ const AtlasEngine = (function () {
             <h4 class="font-bold text-xs text-emerald-800 dark:text-emerald-300 flex items-center space-x-1.5">
               <span>${props.icon_emoji || '🌾'}</span> <span>${props.name}</span>
             </h4>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">${props.source || 'Atlat GD, tr.19 - 21'}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">${props.source || 'Atlat GD, tr.19 - 21'}</span>
           </div>
           <p class="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">${props.desc || ''}</p>
         </div>
@@ -3482,32 +3219,32 @@ const AtlasEngine = (function () {
               <h4 class="font-bold text-xs text-cyan-700 dark:text-cyan-300 flex items-center space-x-1.5">
                 <span>💧</span> <span>${props.name}</span>
               </h4>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-300">${props.source || 'Atlat GD, tr.10'}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-300">${props.source || 'Atlat GD, tr.10'}</span>
             </div>
             <div class="grid grid-cols-2 gap-2 text-center text-xs">
               <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <span class="text-[9px] text-slate-400 block font-bold">Hệ thống sông</span>
+                <span class="text-[11px] text-slate-400 block font-bold">Hệ thống sông</span>
                 <span class="font-bold text-blue-600 dark:text-blue-400 text-[11px]">${props.river_system || 'Sông lớn'}</span>
               </div>
               <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <span class="text-[9px] text-slate-400 block font-bold">Đỉnh lũ cao nhất</span>
+                <span class="text-[11px] text-slate-400 block font-bold">Đỉnh lũ cao nhất</span>
                 <span class="font-bold text-rose-600 dark:text-rose-400 text-[11px]">${props.peak_month || 'N/A'}</span>
               </div>
               <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <span class="text-[9px] text-slate-400 block font-bold">Mùa lũ chính</span>
+                <span class="text-[11px] text-slate-400 block font-bold">Mùa lũ chính</span>
                 <span class="font-bold text-rose-700 dark:text-rose-300 text-[11px]">${props.flood_season || 'N/A'}</span>
               </div>
               <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <span class="text-[9px] text-slate-400 block font-bold">Đỉnh lưu lượng</span>
+                <span class="text-[11px] text-slate-400 block font-bold">Đỉnh lưu lượng</span>
                 <span class="font-bold text-cyan-600 font-mono text-[11px]">${props.peak_flow || 'N/A'}</span>
               </div>
             </div>
             <div class="p-2.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-900/50 space-y-1">
-              <div class="text-[10px] font-bold text-cyan-800 dark:text-cyan-300 flex items-center space-x-1">
+              <div class="text-[11px] font-bold text-cyan-800 dark:text-cyan-300 flex items-center space-x-1">
                 <span>🌊</span> <span>Chế độ dòng chảy theo Atlat GD tr.10</span>
               </div>
               <p class="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">${props.regime_desc || props.desc || ''}</p>
-              ${props.monthly_flow_pattern ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 italic">${props.monthly_flow_pattern}</p>` : ''}
+              ${props.monthly_flow_pattern ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 italic">${props.monthly_flow_pattern}</p>` : ''}
             </div>
           </div>
         `;
@@ -3521,20 +3258,20 @@ const AtlasEngine = (function () {
               <h4 class="font-bold text-xs text-teal-700 dark:text-teal-300 flex items-center space-x-1.5">
                 <span>🏞️</span> <span>${props.name}</span>
               </h4>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">${props.sub_type === 'lake' ? 'Hồ Tự Nhiên' : 'Hồ Điều Tiết Thủy Lợi / Thủy Điện'}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">${props.sub_type === 'lake' ? 'Hồ Tự Nhiên' : 'Hồ Điều Tiết Thủy Lợi / Thủy Điện'}</span>
             </div>
             <div class="grid grid-cols-2 gap-2 text-center text-xs">
               <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <span class="text-[9px] text-slate-400 block font-bold">Lưu vực sông</span>
+                <span class="text-[11px] text-slate-400 block font-bold">Lưu vực sông</span>
                 <span class="font-bold text-blue-600 dark:text-blue-400 text-[11px]">${props.basin || 'N/A'}</span>
               </div>
               <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <span class="text-[9px] text-slate-400 block font-bold">Dung tích / Quy mô</span>
+                <span class="text-[11px] text-slate-400 block font-bold">Dung tích / Quy mô</span>
                 <span class="font-bold text-emerald-600 dark:text-emerald-400 font-mono text-[11px]">${props.capacity || props.area_km2 || 'Lớn'}</span>
               </div>
             </div>
             <div class="p-2.5 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-900/50 space-y-1">
-              <div class="text-[10px] font-bold text-teal-800 dark:text-teal-300 flex items-center space-x-1">
+              <div class="text-[11px] font-bold text-teal-800 dark:text-teal-300 flex items-center space-x-1">
                 <span>🏞️</span> <span>Vai trò điều tiết thủy văn (Atlat GD tr.10)</span>
               </div>
               <p class="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">${props.role || props.desc || ''}</p>
@@ -3551,20 +3288,20 @@ const AtlasEngine = (function () {
             <h4 class="font-bold text-xs text-blue-700 dark:text-blue-300 flex items-center space-x-1.5">
               <span>🌡️</span> <span>${props.name}</span>
             </h4>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">${props.source || 'Atlat GD, tr.8 & tr.9'}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">${props.source || 'Atlat GD, tr.8 & tr.9'}</span>
           </div>
           ${props.avg_temp ? `
             <div class="grid grid-cols-3 gap-2 text-center text-xs">
               <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <span class="text-[9px] text-slate-400 block font-bold">Nhiệt độ TB</span>
+                <span class="text-[11px] text-slate-400 block font-bold">Nhiệt độ TB</span>
                 <span class="font-bold text-blue-600">${props.avg_temp}</span>
               </div>
               <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <span class="text-[9px] text-slate-400 block font-bold">Biên độ nhiệt</span>
+                <span class="text-[11px] text-slate-400 block font-bold">Biên độ nhiệt</span>
                 <span class="font-bold text-amber-600">${props.temp_range || 'N/A'}</span>
               </div>
               <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <span class="text-[9px] text-slate-400 block font-bold">Lượng mưa</span>
+                <span class="text-[11px] text-slate-400 block font-bold">Lượng mưa</span>
                 <span class="font-bold text-cyan-600">${props.rainfall}</span>
               </div>
             </div>
@@ -3592,13 +3329,13 @@ const AtlasEngine = (function () {
             <h4 class="font-bold text-xs text-purple-700 dark:text-purple-300 flex items-center space-x-1.5">
               <span>🏭</span> <span>${props.name}</span>
             </h4>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300">${props.source || 'Atlat GD, tr.18 & tr.22'}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300">${props.source || 'Atlat GD, tr.18 & tr.22'}</span>
           </div>
           <div class="text-[11px] text-slate-600 dark:text-slate-400">
             Quy mô GRDP: <strong class="text-purple-700 dark:text-purple-300">${props.scale_desc || props.scale_tier || ''}</strong>
           </div>
           <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Cơ cấu GRDP năm 2024:</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Cơ cấu GRDP năm 2024:</div>
             ${sectorsHtml}
             ${props.share_note ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">${props.share_note}</div>` : ''}
           </div>
@@ -3614,7 +3351,7 @@ const AtlasEngine = (function () {
             <h4 class="font-bold text-xs text-slate-900 dark:text-white flex items-center space-x-1.5">
               <span>💎</span> <span>${props.name}</span>
             </h4>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">${props.source || 'Atlat GD, tr.13'}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">${props.source || 'Atlat GD, tr.13'}</span>
           </div>
           <div class="text-[11px] text-slate-700 dark:text-slate-300">
             Loại khoáng sản: <strong>${props.mineral_type}</strong> (${props.group || 'Nhiên liệu / Kim loại'})<br>
@@ -3665,7 +3402,7 @@ const AtlasEngine = (function () {
             <h4 class="font-bold text-xs text-slate-900 dark:text-white flex items-center space-x-1.5">
               <span>${iconChar}</span> <span>${props.name}</span>
             </h4>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300">${props.source || 'Atlat GD, tr.24'}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300">${props.source || 'Atlat GD, tr.24'}</span>
           </div>
           <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5 text-[11px]">
             <div><strong>Phân loại:</strong> ${props.type || 'Hạ tầng giao thông huyết mạch'}</div>
@@ -3675,7 +3412,7 @@ const AtlasEngine = (function () {
             ${props.province ? `<div><strong>Địa bàn:</strong> ${withCurrentProvince(props.province)}</div>` : ''}
             ${props.role ? `<div><strong>Vai trò chiến lược:</strong> ${props.role}</div>` : ''}
           </div>
-          <div class="p-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-[10px] text-amber-800 dark:text-amber-300">
+          <div class="p-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-[11px] text-amber-800 dark:text-amber-300">
             💡 <strong>Trọng tâm thi THPT (Atlat tr.23):</strong> ${props.exam_tip || props.desc || 'Tuyến huyết mạch gắn kết các vùng kinh tế và đảm bảo an ninh quốc phòng.'}
           </div>
         </div>
@@ -3687,8 +3424,8 @@ const AtlasEngine = (function () {
     const is34 = provinceMode === "34" || props.resolution;
     const isCity = checkIsCity(props);
     const adminTypeBadge = isCity 
-      ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 font-bold">Thành phố Trực thuộc TW</span>'
-      : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 font-bold">Tỉnh</span>';
+      ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 font-bold">Thành phố Trực thuộc TW</span>'
+      : '<span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 font-bold">Tỉnh</span>';
 
     const examTipsMap = {
       "Thành phố Quảng Ninh": "Thành phố trực thuộc Trung ương (NQ Quốc hội 24/8/2026). Trữ lượng than đá lớn nhất cả nước (bể than Đông Bắc), có cảng nước sâu Cái Lân, đảo Cô Tô và di sản thiên nhiên thế giới Vịnh Hạ Long (chuyển đổi mô hình tăng trưởng xanh, kiểm soát chặt chẽ hoạt động xây dựng ven bờ và vùng đệm).",
@@ -3714,7 +3451,7 @@ const AtlasEngine = (function () {
           <span>Sắp xếp theo Nghị quyết 202/2025/QH15:</span>
         </div>
         <p class="text-[11px] text-amber-700 dark:text-amber-400 font-medium">${props.merged_from_desc || 'Giữ nguyên ranh giới không sáp nhập'}</p>
-        ${props.merged_from && props.merged_from.length > 1 ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Gồm các đơn vị cũ: <strong>${props.merged_from.join(", ")}</strong></div>` : ''}
+        ${props.merged_from && props.merged_from.length > 1 ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Gồm các đơn vị cũ: <strong>${props.merged_from.join(", ")}</strong></div>` : ''}
       </div>
     ` : `
       <div class="bg-blue-50 dark:bg-blue-950/40 p-2.5 rounded-lg border border-blue-200 dark:border-blue-900/60 text-xs">
@@ -3723,7 +3460,7 @@ const AtlasEngine = (function () {
           <span>Kiến thức Atlat Địa lí THPT (Atlat GD, tr.4-5):</span>
         </div>
         <div class="text-[11px] text-blue-700 dark:text-blue-400">Đơn vị hành chính truyền thống ôn thi tốt nghiệp.</div>
-        ${props.merged_into ? `<div class="text-[10px] text-slate-600 dark:text-slate-300 mt-1 font-semibold">➡️ Từ 01/7/2025 sáp nhập thành: <span class="text-blue-600 dark:text-blue-400">${props.merged_into}</span></div>` : ''}
+        ${props.merged_into ? `<div class="text-[11px] text-slate-600 dark:text-slate-300 mt-1 font-semibold">➡️ Từ 01/7/2025 sáp nhập thành: <span class="text-blue-600 dark:text-blue-400">${props.merged_into}</span></div>` : ''}
       </div>
     `;
 
@@ -3739,12 +3476,12 @@ const AtlasEngine = (function () {
               <span class="text-lg">🇻🇳</span>
               <h4 class="font-bold text-sm text-red-600 dark:text-red-400">${props.name}</h4>
             </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300">Chủ Quyền Quốc Gia</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300">Chủ Quyền Quốc Gia</span>
           </div>
           <div class="p-3 rounded-xl bg-red-50/60 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
             <div>Đơn vị quản lý: <strong>${props.name.includes('Hoàng Sa') ? 'Đặc khu Hoàng Sa, trực thuộc UBND TP. Đà Nẵng' : 'Đặc khu Trường Sa, trực thuộc UBND Tỉnh Khánh Hoà'}</strong></div>
             <div>Vị trí chiến lược: <strong>Vùng biển đảo thiêng liêng tiền tiêu của Tổ quốc trên Biển Đông</strong></div>
-            <div class="text-[10px] text-blue-600 dark:text-blue-400 font-bold mt-1">Căn cứ pháp lý: Nghị quyết Quốc hội & Tuyên bố Chính phủ 12/11/1982 • Atlat GD tr.4-5</div>
+            <div class="text-[11px] text-blue-600 dark:text-blue-400 font-bold mt-1">Căn cứ pháp lý: Nghị quyết Quốc hội & Tuyên bố Chính phủ 12/11/1982 • Atlat GD tr.4-5</div>
           </div>
         </div>
       `;
@@ -3761,22 +3498,22 @@ const AtlasEngine = (function () {
             </div>
             <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 font-medium inline-block mt-1">${props.region_name || props.region}</span>
           </div>
-          <span class="text-[10px] font-bold text-slate-400">${is34 ? 'NQ 202/2025' : 'Atlat GD, tr.4-5'}</span>
+          <span class="text-[11px] font-bold text-slate-400">${is34 ? 'NQ 202/2025' : 'Atlat GD, tr.4-5'}</span>
         </div>
 
         ${mergedBlock}
 
         <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
           <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700">
-            <span class="text-[9px] text-slate-400 block uppercase font-medium">Diện tích (tr.5)</span>
+            <span class="text-[11px] text-slate-400 block uppercase font-medium">Diện tích (tr.5)</span>
             <span class="font-bold tabular-nums text-slate-800 dark:text-slate-100 text-[11px]">${formatVNNum(props.area)} km²</span>
           </div>
           <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700">
-            <span class="text-[9px] text-slate-400 block uppercase font-medium">Dân số (tr.5)</span>
+            <span class="text-[11px] text-slate-400 block uppercase font-medium">Dân số (tr.5)</span>
             <span class="font-bold tabular-nums text-slate-800 dark:text-slate-100 text-[11px]">${formatVNNum(props.pop)} nghìn người</span>
           </div>
           <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700">
-            <span class="text-[9px] text-slate-400 block uppercase font-medium">Mật độ (tr.17)</span>
+            <span class="text-[11px] text-slate-400 block uppercase font-medium">Mật độ (tr.17)</span>
             <span class="font-bold text-blue-600 dark:text-blue-400 tabular-nums text-[11px]">${formatVNNum(props.density)} ng/km²</span>
           </div>
         </div>
@@ -3823,11 +3560,11 @@ const AtlasEngine = (function () {
       const pal = CHOROPLETH_PALETTES.density;
       sections.push(`
         <div class="legend-section space-y-1">
-          <div class="text-[10px] font-bold uppercase text-rose-700 dark:text-rose-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
             ${pal.title} (${pal.source})
           </div>
-          <div class="space-y-0.5 text-[10px]">
-            ${pal.ranges.map(r => `<div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:${r.color}; border: 1px solid rgba(0,0,0,0.1)"></span><span>${r.label}</span></div>`).join("")}
+          <div class="space-y-0.5 text-[11px]">
+            ${pal.ranges.map(r => `<div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${r.color}; border: 1px solid rgba(0,0,0,0.1)"></span><span>${r.label}</span></div>`).join("")}
           </div>
         </div>
       `);
@@ -3835,54 +3572,54 @@ const AtlasEngine = (function () {
       const pal = CHOROPLETH_PALETTES.grdp;
       sections.push(`
         <div class="legend-section space-y-1">
-          <div class="text-[10px] font-bold uppercase text-indigo-700 dark:text-indigo-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-indigo-700 dark:text-indigo-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
             ${pal.title} (${pal.source})
           </div>
-          <div class="space-y-0.5 text-[10px]">
-            ${pal.ranges.concat(provinceMode === "34" ? [] : [{ color: NO_DATA_COLOR, label: "Chưa có số liệu" }]).map(r => `<div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:${r.color}; border: 1px solid rgba(0,0,0,0.1)"></span><span>${r.label}</span></div>`).join("")}
+          <div class="space-y-0.5 text-[11px]">
+            ${pal.ranges.concat(provinceMode === "34" ? [] : [{ color: NO_DATA_COLOR, label: "Chưa có số liệu" }]).map(r => `<div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${r.color}; border: 1px solid rgba(0,0,0,0.1)"></span><span>${r.label}</span></div>`).join("")}
           </div>
         </div>
       `);
     } else if (currentBaseMapMode === "physical") {
       sections.push(`
         <div class="legend-section space-y-1">
-          <div class="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-amber-700 dark:text-amber-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
             Phân Tầng Độ Cao (Atlat GD, tr.3 & tr.7)
           </div>
-          <div class="grid grid-cols-2 gap-1 text-[10px]">
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#86efac"></span><span>< 50 m</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#bef264"></span><span>50 - 200 m</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#fde047"></span><span>200 - 500 m</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#fb923c"></span><span>500 - 1000 m</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#ea580c"></span><span>1000 - 1500 m</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#9a3412"></span><span>> 1500 m</span></div>
+          <div class="grid grid-cols-2 gap-1 text-[11px]">
+            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#86efac"></span><span>< 50 m</span></div>
+            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#bef264"></span><span>50 - 200 m</span></div>
+            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#fde047"></span><span>200 - 500 m</span></div>
+            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#fb923c"></span><span>500 - 1000 m</span></div>
+            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#ea580c"></span><span>1000 - 1500 m</span></div>
+            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#9a3412"></span><span>> 1500 m</span></div>
           </div>
         </div>
       `);
     } else if (currentBaseMapMode === "climate") {
       sections.push(`
         <div class="legend-section space-y-1">
-          <div class="text-[10px] font-bold uppercase text-blue-700 dark:text-blue-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-blue-700 dark:text-blue-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
             2 Miền & 7 Vùng Khí Hậu (Atlat GD, tr.8)
           </div>
-          <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px]">
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#a7f3d0"></span><span class="truncate">Tây Bắc</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#6ee7b7"></span><span class="truncate">Đông Bắc</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#93c5fd"></span><span class="truncate">ĐB Bắc Bộ</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#38bdf8"></span><span class="truncate">Bắc Trung Bộ</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#fde047"></span><span class="truncate">Nam Trung Bộ</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#fb923c"></span><span class="truncate">Tây Nguyên</span></div>
-            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#f472b6"></span><span class="truncate">Nam Bộ</span></div>
+          <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px]">
+            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#a7f3d0"></span><span class="truncate">Tây Bắc</span></div>
+            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#6ee7b7"></span><span class="truncate">Đông Bắc</span></div>
+            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#93c5fd"></span><span class="truncate">ĐB Bắc Bộ</span></div>
+            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#38bdf8"></span><span class="truncate">Bắc Trung Bộ</span></div>
+            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#fde047"></span><span class="truncate">Nam Trung Bộ</span></div>
+            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#fb923c"></span><span class="truncate">Tây Nguyên</span></div>
+            <div class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#f472b6"></span><span class="truncate">Nam Bộ</span></div>
           </div>
         </div>
       `);
     } else if (currentBaseMapMode === "economic") {
       sections.push(`
         <div class="legend-section space-y-1">
-          <div class="text-[10px] font-bold uppercase text-purple-700 dark:text-purple-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-purple-700 dark:text-purple-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
             Quy Mô GRDP Tỉnh (Atlat GD, tr.18)
           </div>
-          <div class="space-y-0.5 text-[10px]">
+          <div class="space-y-0.5 text-[11px]">
             <div class="flex items-center space-x-1.5"><span class="w-3.5 h-3.5 rounded-full border border-purple-600 inline-block shrink-0"></span><span>≥ 1 000 nghìn tỉ</span></div>
             <div class="flex items-center space-x-1.5"><span class="w-3 h-3 rounded-full border border-purple-600 inline-block shrink-0"></span><span>300 - < 1 000 nghìn tỉ</span></div>
             <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full border border-purple-600 inline-block shrink-0"></span><span>100 - < 300 nghìn tỉ</span></div>
@@ -3893,16 +3630,16 @@ const AtlasEngine = (function () {
     } else if (activeLayers.provinces) {
       sections.push(`
         <div class="legend-section space-y-1">
-          <div class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
             6 Vùng Kinh Tế (Atlat GD, tr.4-5 & tr.18)
           </div>
-          <div class="space-y-0.5 text-[10px]">
-            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#10b981"></span><span class="truncate">I. Trung du và miền núi phía Bắc</span></div>
-            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#3b82f6"></span><span class="truncate">II. Đồng bằng sông Hồng</span></div>
-            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#06b6d4"></span><span class="truncate">III. Bắc Trung Bộ</span></div>
-            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#f59e0b"></span><span class="truncate">IV. Duyên hải Nam Trung Bộ & Tây Nguyên</span></div>
-            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#ec4899"></span><span class="truncate">V. Đông Nam Bộ</span></div>
-            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:#8b5cf6"></span><span class="truncate">VI. Đồng bằng sông Cửu Long</span></div>
+          <div class="space-y-0.5 text-[11px]">
+            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#10b981"></span><span class="truncate">I. Trung du và miền núi phía Bắc</span></div>
+            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#3b82f6"></span><span class="truncate">II. Đồng bằng sông Hồng</span></div>
+            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#06b6d4"></span><span class="truncate">III. Bắc Trung Bộ</span></div>
+            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#f59e0b"></span><span class="truncate">IV. Duyên hải Nam Trung Bộ & Tây Nguyên</span></div>
+            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#ec4899"></span><span class="truncate">V. Đông Nam Bộ</span></div>
+            <div class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#8b5cf6"></span><span class="truncate">VI. Đồng bằng sông Cửu Long</span></div>
           </div>
         </div>
       `);
@@ -3912,13 +3649,13 @@ const AtlasEngine = (function () {
     if (activeLayers.topography) {
       sections.push(`
         <div class="legend-section space-y-1">
-          <div class="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-amber-700 dark:text-amber-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
             Địa hình & Sông (Atlat GD, tr.7 & tr.10)
           </div>
-          <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px]">
-            <div class="flex items-center space-x-1"><span class="text-black dark:text-white font-black text-[10px]">▲</span> <span>Đỉnh núi cao</span></div>
+          <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
+            <div class="flex items-center space-x-1"><span class="text-black dark:text-white font-black text-[11px]">▲</span> <span>Đỉnh núi cao</span></div>
             <div class="flex items-center space-x-1"><span class="w-4 h-0.5 border-t-2 border-dashed border-amber-800 inline-block"></span> <span>Dãy núi / Cánh cung</span></div>
-            <div class="flex items-center space-x-1"><span class="w-3 h-2 bg-amber-800 rounded-xs inline-block"></span> <span>Cao nguyên badan</span></div>
+            <div class="flex items-center space-x-1"><span class="w-3 h-2 bg-amber-800 rounded-sm inline-block"></span> <span>Cao nguyên badan</span></div>
             <div class="flex items-center space-x-1"><span class="w-3 h-1 bg-sky-600 inline-block"></span> <span>Sông chính</span></div>
           </div>
         </div>
@@ -3928,10 +3665,10 @@ const AtlasEngine = (function () {
     if (activeLayers.climate) {
       sections.push(`
         <div class="legend-section space-y-1">
-          <div class="text-[10px] font-bold uppercase text-blue-700 dark:text-blue-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-blue-700 dark:text-blue-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
             Khí Hậu & Thủy Văn (Atlat GD, tr.8 - 10)
           </div>
-          <div class="text-[10px] space-y-0.5">
+          <div class="text-[11px] space-y-0.5">
             <div class="flex items-center space-x-1.5"><svg width="8" height="8" viewBox="0 0 10 10" class="shrink-0"><circle cx="5" cy="5" r="4.5" fill="#ffffff" stroke="#dc2626" stroke-width="2"/><circle cx="5" cy="5" r="2" fill="#dc2626"/></svg> <span>Trạm khí tượng (Nhiệt - Mưa Atlat tr.8)</span></div>
             <div class="flex items-center space-x-1.5"><svg width="8" height="8" viewBox="0 0 10 10" class="shrink-0"><circle cx="5" cy="5" r="4.5" fill="#ffffff" stroke="#0284c7" stroke-width="2"/><circle cx="5" cy="5" r="2" fill="#0284c7"/></svg> <span>Trạm thủy văn (Lưu lượng nước tr.10)</span></div>
             <div class="flex items-center space-x-1.5"><svg width="8" height="8" viewBox="0 0 10 10" class="shrink-0"><rect x="1" y="2" width="8" height="6" rx="2" fill="#0d9488"/></svg> <span>Hồ thủy văn & điều tiết lũ/kiệt</span></div>
@@ -3948,10 +3685,10 @@ const AtlasEngine = (function () {
     if (activeLayers.minerals_power) {
       sections.push(`
         <div class="legend-section space-y-1">
-          <div class="text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 pb-0.5 border-b border-slate-100 dark:border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-slate-700 dark:text-slate-300 pb-0.5 border-b border-slate-100 dark:border-slate-800">
             Ký hiệu Khoáng Sản & Điện (Tr.3, 13, 23)
           </div>
-          <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px]">
+          <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
             <div class="flex items-center space-x-1">${getMineralSvg("coal")} <span>Than</span></div>
             <div class="flex items-center space-x-1">${getMineralSvg("oil")} <span>Dầu mỏ</span></div>
             <div class="flex items-center space-x-1">${getMineralSvg("gas")} <span>Khí đốt</span></div>
@@ -3970,10 +3707,10 @@ const AtlasEngine = (function () {
     if (activeLayers.agriculture) {
       sections.push(`
         <div class="legend-section space-y-1">
-          <div class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
             Nông, Lâm & Thủy Sản (Atlat GD, tr.3 & tr.19-21)
           </div>
-          <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px]">
+          <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px]">
             <div class="flex items-center space-x-1"><span>🌾</span> <span>Lúa & lương thực</span></div>
             <div class="flex items-center space-x-1"><span>☕</span> <span>Cà phê, cao su, chè</span></div>
             <div class="flex items-center space-x-1"><span>🐃</span> <span>Trâu, bò</span></div>
@@ -3988,10 +3725,10 @@ const AtlasEngine = (function () {
     if (activeLayers.transportation) {
       sections.push(`
         <div class="legend-section space-y-1">
-          <div class="text-[10px] font-bold uppercase text-red-700 dark:text-red-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-red-700 dark:text-red-400 pb-0.5 border-b border-slate-100 dark:border-slate-800">
             Giao Thông Vận Tải (Atlat GD, tr.3 & tr.24)
           </div>
-          <div class="text-[10px] space-y-0.5">
+          <div class="text-[11px] space-y-0.5">
             <div class="flex items-center space-x-1.5"><span class="w-4 h-1 bg-red-600 inline-block rounded-full"></span> <span>Quốc lộ 1A (Trục Bắc - Nam)</span></div>
             <div class="flex items-center space-x-1.5"><span class="w-4 h-1 bg-green-600 inline-block rounded-full"></span> <span>Đường Hồ Chí Minh</span></div>
             <div class="flex items-center space-x-1.5"><span class="w-4 h-0.5 border-t-2 border-dashed border-slate-900 dark:border-slate-100 inline-block"></span> <span>Đường sắt Thống Nhất</span></div>
@@ -4015,7 +3752,7 @@ const AtlasEngine = (function () {
             <span>📖</span> <span>Chú Giải Atlat</span>
           </span>
           <div class="flex items-center space-x-1">
-            <span class="text-[9px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 px-1.5 py-0.2 rounded-full">THPT</span>
+            <span class="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 px-1.5 py-0.2 rounded-full">THPT</span>
             <button id="btn-legend-collapse" onclick="AtlasEngine.toggleLegendCollapse(); event.stopPropagation();" title="Thu gọn / Mở rộng bảng chú giải" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold leading-none px-1">${isLegendCollapsed ? "▼" : "▲"}</button>
           </div>
         </div>
@@ -4903,7 +4640,7 @@ const AtlasEngine = (function () {
 
       <!-- Trọng tâm thi THPT -->
       <div class="space-y-1.5 bg-blue-50/60 dark:bg-blue-950/30 p-2.5 rounded-xl border border-blue-100 dark:border-blue-900/40">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 flex items-center space-x-1">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 flex items-center space-x-1">
           <span>🎯</span>
           <span>Trọng tâm thi tốt nghiệp THPT:</span>
         </span>
@@ -4914,7 +4651,7 @@ const AtlasEngine = (function () {
 
       <!-- Điểm then chốt cần nhận dạng -->
       <div class="space-y-1.5">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center space-x-1">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center space-x-1">
           <span>🔍</span>
           <span>Đối tượng cốt lõi & Cách đọc:</span>
         </span>
@@ -4925,7 +4662,7 @@ const AtlasEngine = (function () {
 
       <!-- Bẫy đề thi kinh điển -->
       <div class="space-y-1 bg-amber-50 dark:bg-amber-950/40 p-2.5 rounded-xl border border-amber-200 dark:border-amber-900/60">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center space-x-1">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center space-x-1">
           <span>⚠️</span>
           <span>Bẫy đề thi & Dễ nhầm lẫn:</span>
         </span>

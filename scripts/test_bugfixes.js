@@ -179,7 +179,7 @@ test("BUG-11", "Biểu đồ: Không lộ đáp án trước khi học sinh ch�
   const trainerCode = fs.readFileSync("js/chart-trainer.js", "utf-8");
 
   assert(trainerCode.includes("activeChartType = null;"), "Sets activeChartType to null on renderQuestion");
-  assert(trainerCode.includes('badgeHtml = `<span class="choice-tag text-[9px] px-1.5 py-0.5 rounded-full font-medium shrink-0 bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">Chọn</span>`;'), "Shows neutral 'Chọn' badge initially");
+  assert(trainerCode.includes('badgeHtml = `<span class="choice-tag text-[11px] px-1.5 py-0.5 rounded-full font-medium shrink-0 bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">Chọn</span>`;'), "Shows neutral 'Chọn' badge initially");
 });
 
 // BUG-12 (P2): Search priority & Fansipan/Phanxipăng
